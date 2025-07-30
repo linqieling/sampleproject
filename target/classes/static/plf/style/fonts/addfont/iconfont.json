@@ -1,0 +1,149 @@
+{
+  "id": "",
+  "name": "",
+  "font_family": "iconfont",
+  "css_prefix_text": "icon-",
+  "description": "",
+  "glyphs": [
+    {
+      "icon_id": "13228838",
+      "name": "mc_menu1",
+      "font_class": "mc_menu",
+      "unicode": "e651",
+      "unicode_decimal": 58961
+    },
+    {
+      "icon_id": "13228839",
+      "name": "mc_menu5",
+      "font_class": "mc_menu1",
+      "unicode": "e652",
+      "unicode_decimal": 58962
+    },
+    {
+      "icon_id": "13228840",
+      "name": "mc_menu6",
+      "font_class": "mc_menu2",
+      "unicode": "e653",
+      "unicode_decimal": 58963
+    },
+    {
+      "icon_id": "13228841",
+      "name": "mc_menu8",
+      "font_class": "mc_menu3",
+      "unicode": "e654",
+      "unicode_decimal": 58964
+    },
+    {
+      "icon_id": "13228842",
+      "name": "mc_menu4",
+      "font_class": "mc_menu4",
+      "unicode": "e655",
+      "unicode_decimal": 58965
+    },
+    {
+      "icon_id": "13228843",
+      "name": "mc_menu10",
+      "font_class": "mc_menu5",
+      "unicode": "e656",
+      "unicode_decimal": 58966
+    },
+    {
+      "icon_id": "13228844",
+      "name": "mc_menu16",
+      "font_class": "mc_menu6",
+      "unicode": "e657",
+      "unicode_decimal": 58967
+    },
+    {
+      "icon_id": "13228845",
+      "name": "mc_menu2",
+      "font_class": "mc_menu7",
+      "unicode": "e658",
+      "unicode_decimal": 58968
+    },
+    {
+      "icon_id": "13228846",
+      "name": "mc_menu11",
+      "font_class": "mc_menu8",
+      "unicode": "e659",
+      "unicode_decimal": 58969
+    },
+    {
+      "icon_id": "13228847",
+      "name": "mc_menu14",
+      "font_class": "mc_menu9",
+      "unicode": "e65a",
+      "unicode_decimal": 58970
+    },
+    {
+      "icon_id": "13228848",
+      "name": "mc_menu12",
+      "font_class": "mc_menu10",
+      "unicode": "e65b",
+      "unicode_decimal": 58971
+    },
+    {
+      "icon_id": "13228849",
+      "name": "mc_menu15",
+      "font_class": "mc_menu11",
+      "unicode": "e65c",
+      "unicode_decimal": 58972
+    },
+    {
+      "icon_id": "13228850",
+      "name": "mc_menu18",
+      "font_class": "mc_menu12",
+      "unicode": "e65d",
+      "unicode_decimal": 58973
+    },
+    {
+      "icon_id": "13228851",
+      "name": "mc_menu20",
+      "font_class": "mc_menu13",
+      "unicode": "e65e",
+      "unicode_decimal": 58974
+    },
+    {
+      "icon_id": "13228852",
+      "name": "mc_menu13",
+      "font_class": "mc_menu14",
+      "unicode": "e65f",
+      "unicode_decimal": 58975
+    },
+    {
+      "icon_id": "13228853",
+      "name": "mc_menu9",
+      "font_class": "mc_menu15",
+      "unicode": "e660",
+      "unicode_decimal": 58976
+    },
+    {
+      "icon_id": "13228854",
+      "name": "mc_menu17",
+      "font_class": "mc_menu16",
+      "unicode": "e661",
+      "unicode_decimal": 58977
+    },
+    {
+      "icon_id": "13228855",
+      "name": "mc_menu7",
+      "font_class": "mc_menu17",
+      "unicode": "e662",
+      "unicode_decimal": 58978
+    },
+    {
+      "icon_id": "13228856",
+      "name": "mc_menu19",
+      "font_class": "mc_menu18",
+      "unicode": "e663",
+      "unicode_decimal": 58979
+    },
+    {
+      "icon_id": "13228857",
+      "name": "mc_menu3",
+      "font_class": "mc_menu19",
+      "unicode": "e664",
+      "unicode_decimal": 58980
+    }
+  ]
+}

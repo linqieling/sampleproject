@@ -1,0 +1,1241 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<sroot>
+    <codet>
+        <id>jclz</id>
+        <name>JCLZ SAMPLE</name>
+        <author>zzl</author>
+        <version>1.0</version>
+        <module>JCLZ</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.timer.JobExecutionException;
+import com.more.fw.api.timer.ExecutionWorkContext;
+import com.more.fw.api.timer.Job;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements Job {
+  /**
+   * ExecutionWorkContext 任务执行上下文
+   *  Map<String,Object> params 传人参数
+   *  Object result 返回内容
+  */
+  @Override
+  public void execute(ExecutionWorkContext context) throws JobExecutionException {
+	// TODO
+
+  }
+}
+]]></code>
+        <description>定时任务JAVA类管理</description>
+    </codet>
+
+
+    <codet>
+        <id>suanfacanku</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package com.more.;
+/**
+  	*该类必须使用public修饰
+  	*/
+public class
+{
+  /**
+  	*该方法必须使用public修饰
+  	*/
+  public void convert()
+  {
+
+
+  }
+}
+]]></code>
+        <description>算法仓库</description>
+    </codet>
+
+    <codet>
+        <id>editSuperCode</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.FuncService;
+/**
+  * 1:该抽象类中定义公用方法
+  * 2:视图操作功能对应的自定义类中通过拓展公用父类的方式实现自定义类，即可调用的视图公用父类中定义的方法
+  * @author ${author}
+  * ${date}
+  */
+public abstract class SuperServer implements FuncService
+{
+	//定义公用方法
+
+}
+]]></code>
+        <description>视图公用类</description>
+    </codet>
+
+    <codet>
+        <id>editCode</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.FuncService;
+import com.more.fw.api.buss.view.ModelRequestContext;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements FuncService
+{
+
+  /**
+       * 自定义视图类
+       * @context 业务模型相关请求上下文
+       * @return T
+   */
+  @Override
+	public <T> T exeFunc(ModelRequestContext context) {
+
+		return null;
+
+	}
+}
+]]></code>
+        <description>自定义视图类</description>
+    </codet>
+
+    <codet>
+        <id>editCodeBf</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.ViewShowBeforeService;
+import com.more.fw.api.buss.orm.model.CommListDataDto;
+import com.more.fw.api.buss.orm.model.CommSearchDto;
+import com.more.fw.api.buss.view.ModelRequestContext;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements ViewShowBeforeService
+{
+
+  /**
+   * @description 视图/数据显示前执行类
+   * @param context 业务模型相关请求上下文.
+   * @param commSearchDto 视图查询传参bean对象
+   * @param commListDataDto 平台默认查询结果数据对象
+   * @return CommListDataDto 查询结果列表数据bean对象(二开处理后)
+   */
+   @Override
+   public CommListDataDto exeFunc(ModelRequestContext context, CommSearchDto commSearchDto, CommListDataDto commListDataDto){
+		return commListDataDto;
+	}
+}
+]]></code>
+        <description>视图/数据显示前执行类</description>
+    </codet>
+
+    <codet>
+        <id>defaultCustomEditCode</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.ViewShowBeforeService;
+import com.more.fw.api.buss.orm.model.CommListDataDto;
+import com.more.fw.api.buss.orm.model.CommSearchDto;
+import com.more.fw.api.buss.view.ModelRequestContext;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class ${Classx} implements ViewShowBeforeService
+{
+
+  /**
+   * @description 视图/数据显示前执行类
+   * @param context 业务模型相关请求上下文.
+   * @param commSearchDto 视图查询传参bean对象
+   * @param commListDataDto 平台默认查询结果数据对象
+   * @return CommListDataDto 查询结果列表数据bean对象(二开处理后)${exeFuncCode}
+   */
+   @Override
+   public CommListDataDto exeFunc(ModelRequestContext context, CommSearchDto commSearchDto, CommListDataDto commListDataDto){
+
+		return commListDataDto;
+	}
+}
+]]></code>
+        <description>视图/数据显示前执行类</description>
+    </codet>
+
+    <codet>
+        <id>editSuperCodeChild</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.FuncService;
+import com.more.fw.api.buss.view.ModelRequestContext;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements FuncService
+{
+   /**
+       * 操作功能类源码
+       * @context 业务模型相关请求上下文
+       * @return T
+   */
+    @Override
+	public <T> T exeFunc(ModelRequestContext context) {
+
+		return null;
+	}
+}
+]]></code>
+        <description>视图模型/操作功能/源码</description>
+    </codet>
+
+    <codet>
+        <id>FUNC_BUTTON_TYPE_4</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+function custom(){
+	var isDataAuth = dataAuthentication();
+	if(!isDataAuth){return false;}
+	var selCount = getNewSelectedCount();
+	if(selCount==1){
+		var formId = $("#formId1").val();
+		var url = "@{funcUrl}&formId="+formId+"&dataId="+_selectedEditTr.attr("id")+"&iframeId="+_currentFrame;
+		showPopWinFp(url, 900, 540,null,"%{getText("操作")}");
+	}else{
+		return false;
+	}
+}
+]]></code>
+        <description>视图模型/操作功能/新增</description>
+    </codet>
+
+    <codet>
+        <id>editPropertyPlaceholder</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.service.PropertyPlaceholderService;
+/**
+ * sql自定义占位符用户需要实现PropertyPlaceholderService接口，其中getParamVal是获取占位符参数值的方法
+ * @author ${author}
+ * ${date}
+ */
+public class  implements PropertyPlaceholderService
+{
+	@Override
+	public String getParamVal() {
+
+		return null;
+	}
+}
+]]></code>
+        <description>系统/sql自定义占位符/实现类</description>
+    </codet>
+
+    <codet>
+        <id>dataValible</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import java.util.Map;
+import com.more.fw.api.buss.orm.model.M2OperResult;
+import com.more.fw.api.buss.service.ValidateFuncService;
+import com.more.fw.api.buss.view.ModelRequestContext;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements ValidateFuncService{
+  /**
+   * 有效性验证类源码
+   * @param formId 表单ID
+   * @param paraMap 页面表单传参
+   * @param context 业务模型相关请求上下文
+   * @param objs 其它传参
+   * @return M2OperResult 效验结果返回对象
+   */
+
+	@Override
+	public M2OperResult valJavaFun(String formId, Map paraMap,
+			ModelRequestContext context, Object... objs) {
+
+		return null;
+	}
+
+}
+]]></code>
+        <description>有效性验证类源码</description>
+    </codet>
+
+
+    <codet>
+        <id>httpImpl</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.http.IHttpServiceContext;
+import com.more.fw.api.http.IHttpService;
+
+/**
+ *
+ * IHttpService<T> 根据面板配置的返回值类型（JSON,对象,Xml）自行定义此泛型
+ * @author ${author}
+ * ${date}
+ */
+public class implements IHttpService<T> {
+
+	@Override
+	public T exeFunc(IHttpServiceContext context) {
+		return null;
+	}
+
+}
+]]></code>
+        <description>http接口</description>
+    </codet>
+
+    <codet>
+        <id>webserviceImpl</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import java.util.Map;
+
+import com.more.fw.api.webservice.IWebService;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class ${Classx} implements IWebService{
+/**
+ *
+ * @param objs : 可变数组 ：
+ *                      Object name = objs[0]; 第一个参数
+ *                      Object ages = objs[1]; 第二个参数。。。
+ * @return
+ * @see com.more.fw.api.webservice.IWebService#execute(java.lang.Object[])
+ */
+	@Override
+	public Map<String, Object> execute(Object... objs) {
+
+		return null;
+	}
+
+}
+]]></code>
+        <description>webservice接口</description>
+    </codet>
+
+    <codet>
+        <id>commCodePage</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.buss.view.ModelRequestContext;
+import com.more.fw.api.pager.McPager;
+import com.more.fw.api.pager.PagingResult;
+import com.more.fw.api.buss.service.FuncService;
+import com.more.fw.common.tools.JsonKit;
+import com.more.fw.common.tools.StrKit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import com.more.fw.api.result.Result;
+import java.util.Set;
+import java.util.Iterator;
+import com.more.fw.common.tools.MapKit;
+
+/**
+ * 视图公用类
+ * @author ${author}
+ * ${date}
+ */
+public class ${Classx} implements FuncService
+{
+    private static final Logger log = LoggerFactory.getLogger(${Classx}.class);
+
+    @Override
+    public <T> T exeFunc(ModelRequestContext context) {
+        HttpServletRequest request= context.getRequest();
+        String pageStr = context.getRequestPostData(request);
+
+        //分页
+        log.info("pageStr:"+pageStr);
+        Map searchMap =null;
+        if(StrKit.isNotBlank(pageStr)){
+            try{
+                searchMap = JsonKit.fromJson(pageStr, Map.class);
+            }catch(Exception e){
+                log.error("exeFunc-pageMap-异常：", e);
+            }
+        }
+
+        Map pageMap = (Map) searchMap.get("page");
+        int currentPage=1;
+        int pageRecord=20;
+        if(StrKit.isNotBlank(pageMap)){
+            String currentPageStr=StrKit.toString(pageMap.get("currentPage"));
+            if(StrKit.isNotBlank(currentPageStr)){
+                currentPage=StrKit.toInt(currentPageStr,1);
+            }
+
+            String pageRecordStr=StrKit.toString(pageMap.get("pageRecord"));
+            if(StrKit.isNotBlank(pageRecordStr)){
+                pageRecord=StrKit.toInt(pageRecordStr,20);
+            }
+
+        }
+
+        McPager page=McPager.byPage(currentPage, pageRecord);
+        page.setPage(true);
+        page.setLimit(pageRecord);
+
+        //分页查询
+        Object[] sqlWhereArgs=new Object[]{};
+        StringBuffer sql = new StringBuffer();
+        sql.append("select id,name,phone from sy_user where 1=1 ");
+
+        //查询条件
+        Map pageSearchMap = searchMap.get("pageSearch")==null?null:(Map) searchMap.get("pageSearch");
+        Map<String, String> mapParam = MapKit.newHashMap();
+        if(StrKit.isNotBlank(pageSearchMap)){
+            String userName=StrKit.toString(pageSearchMap.get("input"));
+            if(StrKit.isNotBlank(userName)){
+                sql.append(" and name like :key_name ");
+                mapParam.put("key_name", "%" + userName + "%");
+            }
+        }
+
+        PagingResult pagingResult=context.getDaoSupport().pageForMapList(sql.toString(),page,mapParam);
+        List<Map> list = pagingResult.getItems();
+        List<Map> listNew = new ArrayList<Map>(list.size());
+        for (Map map : list) {
+            Map mapNew = new HashMap();
+            Iterator it = map.keySet().iterator();
+            while (it.hasNext()) {
+                String key = it.next().toString();
+                Object value = map.get(key);
+                String keyNew = StrKit.lowerCase(key);
+                keyNew = StrKit.toCamelCase(keyNew);
+                mapNew.put(keyNew, value);
+            }
+            listNew.add(mapNew);
+        }
+        pagingResult.setItems(listNew);
+
+        //表头
+        List titleList=new ArrayList();
+        Map titleMap1=new HashMap();
+        titleMap1.put("field","id");
+        titleMap1.put("headerName","用户编码");
+        titleList.add(titleMap1);
+        Map titleMap2=new HashMap();
+        titleMap2.put("field","name");
+        titleMap2.put("headerName","用户名称");
+        titleList.add(titleMap2);
+        Map titleMap3=new HashMap();
+        titleMap3.put("field","phone");
+        titleMap3.put("headerName","用户电话");
+        titleList.add(titleMap3);
+
+        Map map=new HashMap();
+        map.put("page",pagingResult);
+        map.put("title",titleList);
+
+        return (T)Result.success("成功",map);
+    }
+
+    /**
+     * 公用列表控件，在修改查看页面时，通过数据库保存的值获取页面显示值
+     * @param value 数据库保存的值
+     * @return  页面显示值
+     */
+    public <T> String getShowValue(T value) {
+        return "";
+    }
+
+}
+]]></code>
+        <description>公用类管理/公用类</description>
+    </codet>
+
+    <codet>
+        <id>autoListener</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.timer.ExecutionTriggerContext;
+import com.more.fw.api.timer.JobListener;
+import com.more.fw.api.timer.JobExecutionException;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements JobListener {
+
+    /**
+     * 获取监听器名称.需要保证唯一性
+     *
+     * @return 监听器名称
+     */
+    public String getName() {
+        return null;
+    }
+
+    /**
+     * 当定时器任务每次被执行前调用
+     *
+     * @param context 触发器上下文信息
+     */
+    public void jobToBeExecuted(ExecutionTriggerContext context) {
+
+    }
+
+
+    /**
+     * 当定时器任务被停止时调用.
+     *
+     * @param context 触发器上下文信息
+     */
+    public void jobExecutionVetoed(ExecutionTriggerContext context) {
+
+    }
+
+
+    /**
+     * 当定时器任务每次被执行后调用，context为定时器上线文内容；
+     * 其中定义一个对象 triggerResult，作为定时器的执行返回结果，用于接收如webService的返回值得内容；
+     * 获取方式： TriggerExecuteResult result = context.getExecuteResult();
+     *  自定义java类型执行结果 ：Map<String, Object> object = (Map<String, Object>) result.getResult();
+     *  Http接口请求类型执行结果 ：org.apache.http.HttpResponse response = (HttpResponse) result.getResult();
+     *  Webservice类型执行结构：需根据实际返回对象进行转换  Object obj = result.getResult();
+     *
+     * @param context      触发器上下文信息
+     * @param jobException 任务执行异常
+     */
+    public void jobWasExecuted(ExecutionTriggerContext context, JobExecutionException jobException) {
+
+    }
+}
+]]></code>
+        <description>自定义监听器</description>
+    </codet>
+
+    <codet>
+        <id>mqttListener</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.mqtt.MqttTaskListener;
+import com.more.fw.api.mqtt.ExecutionMqttContext;
+import com.more.fw.api.timer.JobExecutionException;
+import com.more.fw.api.message.model.MessagePayload;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements MqttTaskListener<T> {
+
+    /**
+     * 解析Mqtt消息，将Mqtt消息解析为对象
+     * 此对象需要支持序列化
+     * 如果返回null，则表示不发送WebSocket消息, 并且后续的exceute方法也不执行
+     * 如果抛出异常，则表示不发送WebSocket消息, 并且后续的exceute方法也不执行
+     *
+     * <p>从5.1.1版本开始，内置了一个消息序列化为JavaBean的工具包：iot-mqtt-msg-serialize.jar,</p>
+     * <p>用户可以使用IotUtils.byte2DevicesMap(mqttMessage.getPayload(), "UTF-8");将消息转换为Map<String, DeviceEntity>.<p/>
+     *
+     * @param mqttMessage
+     * @param context
+     * @return
+     * @throws Exception
+     */
+     @Override
+     public T parse(MqttMessage mqttMessage, ExecutionMqttContext context) throws Exception {
+        return null;
+     }
+
+    /**
+     * mqtt订阅消息处理，可以入库/分发消息等。
+     * 平台提供的方法默认为空实现，即不执行任何逻辑
+     * 集群环境下，根据useDefaultPolicy方法的返回值的来判断是否使用平台提供的消息消费策略。
+     * 如果不使用平台提供的消息消费策略，那么二次开发需要重写useDefaultPolicy方法返回false，并在此方法中自己控制消息重复消费逻辑。
+     * 此方法平台默认会开启事务
+     * @param object
+     * @param context
+     * @throws JobExecutionException
+     */
+     @Override
+     public void execute(T object, ExecutionMqttContext context) throws JobExecutionException {
+
+     }
+}
+]]></code>
+        <description>mqtt自定义监听器</description>
+    </codet>
+
+    <codet>
+        <id>autoTrigger</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.timer.Trigger;
+
+import java.util.Date;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements Trigger {
+    /**
+     * 获取触发器开始时间.
+     *
+     * @return 触发器开始时间
+     */
+    @Override
+    public Date getStartTime() {
+        return null;
+    }
+
+    /**
+     * 获取触发器结束时间(超过此时间触发器将会停止).
+     *
+     * @return 触发器结束时间
+     * @see #getFinalFireTime()
+     */
+    @Override
+    public Date getEndTime() {
+        return null;
+    }
+
+    /**
+     * 在给定的时间之后,返回触发器下一次触发的时间.
+     * <p>如果触发器在给定的时间之后没有触发，则返回null。</p>
+     *
+     * @param afterTime 给定时间
+     * @return 下次触发时间
+     */
+    @Override
+    public Date getFireTimeAfter(Date afterTime) {
+        return null;
+    }
+
+}
+]]></code>
+        <description>自定义触发器</description>
+    </codet>
+
+
+    <codet>
+        <id>mChartInterface</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import java.util.*;
+import com.more.fw.api.buss.view.ModelRequestContext;
+import com.more.fw.api.buss.service.ChartsInterface;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements ChartsInterface
+{
+
+  @Override
+  public List<Map<String, Object>> getJavaSourcesData(ModelRequestContext context)
+  {
+	//SQL示例
+    List<Map<String, Object>> list = context.getDaoSupport().queryForMapList("sqlDemo");
+	return list;
+  }
+
+}
+]]></code>
+        <description>图表接口类</description>
+    </codet>
+
+    <codet>
+        <id>autoParam</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.timer.WebServiceParameter;
+
+import java.util.Map;
+import java.util.HashMap;
+
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements WebServiceParameter {
+
+    /**
+     * 获取参数值集合.
+     *
+     * @return 参数值集合
+     */
+    @Override
+    public Map<String, Object> getParameterMap() {
+        Map<String, Object> map = new HashMap<>();
+        //需要传递的参数保存在这个map中
+
+        return map;
+    }
+}
+]]></code>
+        <description>自定义参数</description>
+    </codet>
+
+    <codet>
+        <id>autoKeyParam</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+import com.more.fw.api.buss.service.MethodClassCodeService;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements MethodClassCodeService
+{
+
+  @Override
+  public String exeFunc()
+  {
+    // TODO Auto-generated method stub
+    return null;
+  }
+
+}
+]]></code>
+        <description>关键数据指标</description>
+    </codet>
+
+    <codet>
+        <id>wssImpl</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  {
+
+        /**
+        * 注意：禁止在方法上抛出异常,异常需要在方法内部try catch了。
+        */
+		public String getUserName(String name){
+
+			return "";
+		}
+
+}
+]]></code>
+        <description>http接口</description>
+    </codet>
+
+    <codet>
+        <id>algorithmTemplate</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package com.algorithm.;
+
+import java.util.Map;
+import com.algorithm.base.BaseAlgorithm;
+import com.algorithm.interfaces.IAlgorithm;
+
+public class  extends BaseAlgorithm implements IAlgorithm {
+
+	/**
+	 * 继承BaseAlgorithm类，实现IAlgorithm接口的execute()函数。
+	 *
+	 * 1.添加算法参数：
+	 * 	 可在构造函数中定义业务逻辑参数。getFuncParams()为获取算法的参数集合;AlgorParamType为参数类型，In入参，Out出参。
+	 *   如：//构造函数
+	 *       public () {
+	 *       	getFuncParams().put("", AlgorParamType.);
+	 *       }
+	 * 2.execute()函数参数：
+	 *   inParams 为业务逻辑入参集合。若算法未配置任何参数，dmp会给与该对象相关的所有业务逻辑参数，建议明确配置参数。
+	 *   outParams 为业务逻辑出参集合，消息属性的名称固定为RES。dmp会将这些参数保持到业务逻辑出参集合中，并将RES输出。
+	 * 3.算法类内置函数：
+	 *   getAlgorEnvOperation() 为获取数据操作对象。可调用以下方法：
+	 *   查询函数：
+	 *   	@param sql：sql语句
+	 *   	@param param：占位符?对应参数
+	 *   	@return 查询结果集
+	 *   	private List query(String sql, Object[] param);
+	 *   执行函数：
+	 *   	@param sql：sql语句
+	 *  	@param param：占位符?对应参数
+	 *   	@return 执行结果
+	 *   	private int execSql(String sql, Object[] param);
+	 *   调用存储过程：
+	 *  	@param name：存储过程名称
+	 *   	@param param：存储过程入参
+	 *   	@return 存储过程出参
+	 *   	private Object[] doProcedure(String name, List<Object[]> param);
+	 *   打印日志：
+	 *  	@param msg：内容
+	 *   	private void logInfo(String msg);
+	 *   	@param msg：内容
+	 *   	@param e：报错信息
+	 *   	private void logError(String msg, Exception e);
+	 * 4.注意：在编写过程中尽量养成对execute函数添加try-catch异常捕获，并把尽可能详细的信息记入到RES参数中。
+	 */
+	public boolean execute(Map<String, Object> inParams,Map<String, Object> outParams)
+	{
+
+     /**
+      * 自定义执行逻辑
+      */
+     //生成出参
+     outParams.put("RES","OK");
+     return true;
+   }
+}
+]]></code>
+        <description>dmp类接口</description>
+    </codet>
+
+    <codet>
+        <id>wskImpl</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+
+import com.more.fw.api.wbs.WbsEndpoint;
+import com.more.fw.api.wbs.WbsSession;
+import com.more.fw.api.wbs.WbsEndpointConfig;
+import com.more.fw.api.wbs.WbsCloseReason;
+import java.nio.ByteBuffer;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements WbsEndpoint
+{
+
+    @Override
+    public void onOpen(WbsSession session, WbsEndpointConfig config)
+    {
+    }
+
+    @Override
+    public void onClose(WbsSession session, WbsCloseReason reason)
+    {
+    }
+
+    @Override
+    public void onTextMessage(String str)
+    {
+    }
+
+    @Override
+    public void onBinaryMessage(ByteBuffer buff)
+    {
+    }
+
+}
+]]></code>
+        <description>webSocket接口</description>
+    </codet>
+    <codet>
+        <id>starter</id>
+        <name>动态启动类模板</name>
+        <version>1.0</version>
+        <code><![CDATA[package ${packageName};
+import java.lang.reflect.Method;
+import com.more.fw.common.tools.ArrayKit;
+
+public class ${className} {
+	public static void main(String args[]) throws Exception {
+		String appHomeClassName = ${className}.class.getName();
+		String[] startArgs = new String[] {
+				"--run.mode=ide",
+				"--app.home.class=" + appHomeClassName
+		};
+
+		Class<?> clazz = Class.forName("com.more.fw.engine.McEngineApplication");
+		Method method = clazz.getDeclaredMethod("main",  String[].class);
+		method.invoke(null, new Object[] {ArrayKit.append(args, startArgs)});
+	}
+}
+]]></code>
+        <description>动态启动类模板</description>
+    </codet>
+    <codet>
+        <id>webserviceConfigTpl</id>
+        <name>webservice服务配置</name>
+        <version>1.0</version>
+        <code><![CDATA[<?xml version="1.0" encoding="utf-8"?>
+<service name="<%接口名称%>">
+    <description>
+        <%接口说明%>
+    </description>
+    <parameter name="ServiceClass">
+        <%类源码对应类名%>
+    </parameter>
+    <messageReceivers>
+        <messageReceiver mep="http://www.w3.org/2004/08/wsdl/in-out"
+        class="org.apache.axis2.rpc.receivers.RPCMessageReceiver" />
+        <messageReceiver mep="http://www.w3.org/2004/08/wsdl/in-only"
+        class="org.apache.axis2.rpc.receivers.RPCInOnlyMessageReceiver" />
+    </messageReceivers>
+    <!-- <operation name="getGreeting">
+        <messageReceiver  class="org.apache.axis2.rpc.receivers.RPCMessageReceiver" />
+    </operation>
+    <operation name="getGreeting">
+        <messageReceiver  class="org.apache.axis2.rpc.receivers.RPCInOnlyMessageReceiver" />
+    </operation> -->
+</service>
+        ]]></code>
+    </codet>
+    <codet>
+        <id>flowClassService</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+import javax.servlet.http.HttpServletRequest;
+import com.more.fw.api.flow.IFlowCustomService;
+import com.more.fw.api.buss.view.ModelRequestContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.json.JSONObject;
+import com.more.fw.api.result.Result;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements IFlowCustomService<T> {
+
+    private static final Logger log = LoggerFactory.getLogger(.class);
+
+    /**
+    * 流程自定义逻辑
+    * @param context 业务模型相关请求上下文
+    * @param request http请求对象
+    * @param jsonBody 流程引擎相关变量数据Json格式
+    * @return 返回数据
+    */
+    @Override
+    public Result<T> exeFunc(ModelRequestContext context, HttpServletRequest request, String jsonBody) {
+        // 自定义业务逻辑
+        JSONObject jsonObject = new JSONObject(jsonBody);
+        if (jsonObject.has("operationType")) {
+			String operationType = jsonObject.get("operationType").toString();
+			switch (operationType) {
+			case "START":
+				break;
+			case "AGREE":
+				break;
+			case "REFUSE":
+				break;
+			default:
+				break;
+			}
+		}
+        return Result.success("成功", "返回数据");
+    }
+}
+]]></code>
+        <description>流程-自定义类</description>
+    </codet>
+
+    <codet>
+        <id>flowServiceTaskClass</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${dbType};
+import javax.servlet.http.HttpServletRequest;
+import com.more.fw.api.flow.IFlowCustomService;
+import com.more.fw.api.buss.view.ModelRequestContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.json.JSONObject;
+import com.more.fw.api.result.Result;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements IFlowCustomService<T> {
+
+    private static final Logger log = LoggerFactory.getLogger(.class);
+
+    /**
+    * 流程自定义逻辑
+    * @param context 业务模型相关请求上下文
+    * @param request http请求对象
+    * @param jsonBody 流程引擎相关变量数据Json格式
+    * @return 返回数据
+    */
+    @Override
+    public Result<T> exeFunc(ModelRequestContext context, HttpServletRequest request, String jsonBody) {
+        // 自定义业务逻辑，流程变量存在于jsonObject的variables属性中，值是json字符串，需要转换成json对象使用
+        JSONObject jsonObject = new JSONObject(jsonBody);
+        return Result.success("成功", "返回数据");
+    }
+}
+]]></code>
+        <description>流程-服务任务类</description>
+    </codet>
+
+    <codet>
+        <id>emptyClassCode</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[package ${dbType};
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  {
+
+}
+]]></code>
+        <description>空类模板</description>
+    </codet>
+
+    <codet>
+        <id>controller</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[package ${dbType};
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.more.fw.api.result.Response;
+import com.more.fw.api.result.Result;
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+@RestController
+@RequestMapping("/webmvc/api/")
+public class  {
+	/**
+	* 测试请求
+	* @return
+	*/
+	@GetMapping("/test")
+	public Response test() {
+		return Result.success();
+	}
+}
+]]></code>
+        <description>wisform控制器</description>
+    </codet>
+    <codet>
+        <id>dictEnumClass</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[package moredev.common.enums;
+
+/**
+* ${description}
+*
+* @author ${author}
+* ${date}
+*/
+public enum ${enumName} {
+
+${enumBody}
+
+    private String code;
+
+    private String value;
+
+    ${enumName} (String code,String value) {
+        this.code = code;
+        this.value = value;
+    }
+
+    public String getCode(){ return code; }
+
+    public String getValue(){ return value; }
+}
+]]></code>
+        <description>数据字典枚举类模版</description>
+    </codet>
+    <codet>
+        <id>messageListenerClass</id>
+        <name>autogeneraion</name>
+        <author>computer</author>
+        <version>1.0</version>
+        <module>auto</module>
+        <code><![CDATA[
+package ${package};
+
+import com.more.fw.api.message.listener.MessageListener;
+import com.more.fw.api.message.model.MessagePayload;
+import com.more.fw.api.buss.base.WebsocketRequestContext;
+import com.more.fw.api.message.listener.WebSocketMessageService;
+
+/**
+ *
+ * @author ${author}
+ * ${date}
+ */
+public class  implements MessageListener<T> {
+
+    /**
+     * 消息接收方法
+     * 如果MessagePayload的泛型结构太复杂，需要重写isParse，parseMessagePayload方法，一般简单的结构不需要
+     *
+     * @param messagePayload          消息内容
+     * @param context                 上下文
+     * @param webSocketMessageService websocket消息service（主要是发送消息）
+     * @see MessageListener#isParse()
+     * @see MessageListener#parseMessagePayload(java.lang.Object)
+     */
+    @Override
+    public void onMessage(MessagePayload<T> messagePayload, WebsocketRequestContext context, WebSocketMessageService webSocketMessageService) {
+
+    }
+
+    /**
+     * 异常处理
+     *
+     * @param e
+     * @param context
+     */
+    @Override
+    public void onError(Throwable e, WebsocketRequestContext context, WebSocketMessageService webSocketMessageService) {
+
+    }
+}
+]]></code>
+        <description>消息监听类模版</description>
+    </codet>
+
+</sroot>

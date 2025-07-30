@@ -1,0 +1,130 @@
+*{
+    padding: 0;
+    margin: 0;
+}
+html,body{
+  height: 100%;
+  width: 100%;
+  font: unset;
+  overflow: hidden;
+}
+.compile-add-page{
+  height: 100%;
+  width: 100%;
+  padding-bottom: 68px;
+  box-sizing: border-box;
+  font-size: 0px;
+  color: #666;
+  overflow: hidden;
+}
+.compile-add-page  .tree-content{
+  padding: 15px;
+  overflow: auto;
+  font-size: 14px;
+  box-sizing: border-box;
+  display: inline-block;
+  width: 20%;
+  height: 100%;
+  font-size: 16px;
+}
+.compile-add-page .need-select,
+.compile-add-page  .tree-select-content{
+  display: inline-block;
+  width: calc(50% - 1px);
+  vertical-align: top;
+  font-size: 16px;
+  height: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+  overflow: auto;
+}
+.compile-add-page  .tree-select-content{
+   width: calc(30% - 1px);
+}
+.compile-add-page  .area-line{
+  border-left: 1px dotted #e1e1e1;
+}
+.compile-add-page .name-title {
+  border-bottom: 1px solid #e1e1e1;
+}
+.compile-add-page .name-title span{
+ padding: 0 25px 10px 25px;
+ display: inline-block;
+ margin-right: 10px;
+ cursor: pointer;
+ color: #009688;
+ position: relative;
+}
+.compile-add-page  .name-title span::after{
+  display: block;
+  content: '';
+  width: 100%;
+  height: 2px;
+  background-color: #009688;
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+}
+.compile-add-page .table-content .layui-form-checkbox[lay-skin=primary]{
+  padding-left: 18px;
+}
+
+.select-file-content .file-item{
+  margin-top: 10px;
+}
+.select-file-content .file-item-name{
+  display: inline-block;
+  width: calc(100% - 30px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-file-content .file-item-btn{
+  border: 1px solid red;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  width: 16px;
+  display: inline-block;
+  height: 16px;
+  vertical-align: top;
+  cursor: pointer;
+  margin-top: 5px;
+}
+.select-file-content .file-item-btn::after{
+    display: inline-block;
+    content: '';
+    width: 10px;
+    height: 2px;
+    background-color: red;
+    vertical-align: top;
+    margin: 4px 0;
+}
+
+/* 查看日志 */
+.view-journal {
+  background: #E8E8E8;
+  padding: 20px;
+  overflow: auto;
+  color: #999;
+  box-sizing: border-box;
+  height: calc(100% - 38px - 32px);
+  font-size: 14px;
+}
+.view-journal .error-font{
+  color: red;
+}
+
+.log-page{
+    height: 100%;
+    overflow: hidden;
+    padding: 20px 20px 98px 20px;
+    box-sizing: border-box;
+}
+.log-page-content{
+    height: 100%;
+    overflow: auto;
+}
+.table-content tbody tr{
+    cursor: pointer;
+}

@@ -1,0 +1,37 @@
+package moredev.suhclass.productclass.web.controller;
+
+import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.result.Response;
+import com.more.fw.api.result.Result;
+import moredev.suhclass.productclass.service.PrintDcSnService;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ *
+ * @author 苏航
+ * 2025-05-19
+ */
+@RestController
+@RequestMapping("/webmvc/api/printdc")
+public class PrintDcSnController {
+
+	@Autowired
+	private PrintDcSnService printDcSnService;
+
+	/**
+	* 生成电测sn
+	* @return
+	*/
+	@PostMapping("/createDcSn")
+	@ResponseBody
+	public Response createDcSn() {
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(printDcSnService.createDcSn(data));
+	}
+}

@@ -1,0 +1,64 @@
+
+.task-page .iframe-content{
+  display: none;
+  height:100%;
+}
+.task-page .iframe-content.active{
+  display: block;
+}
+.task-page .iframe-content iframe{
+  border: none;
+  height: 100%;
+  width: 100%;
+}
+.task-page .layui-tab-content{
+  padding: 0;
+  height: calc(100% - 41px);
+}
+.task-page .layui-tab {
+  margin: 0;
+  height: 100%;
+}
+.interface-page-list.parm-page{
+  padding: 15px;
+  overflow: hidden;
+  font-size: 14px;
+}
+.parm-page .from-item-inline{
+  margin-bottom: 15px;
+}
+
+td .edit-input{
+  width: 100%;
+  position: absolute;
+  height: 38px;
+  top: 0;
+  border: 1px solid #1E9FFF;
+  padding: 0 15px;
+}
+
+.parameter-source-icon{
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background: url(./img/help.png) no-repeat center;
+  vertical-align: middle;
+  margin-left: 3px;
+}
+.parameter-icon1,
+.parameter-icon2{
+  display: inline-block;
+  vertical-align: middle;
+  width: 16px;
+  height: 16px;
+  margin-right: 5px;
+  background: url(./img/icon1.png) no-repeat center;
+  background-size: 100%;
+}
+.parameter-icon2{
+  background: url(./img/icon2.png) no-repeat center;
+  background-size: 100%;
+}
+.interface-page textarea[readonly]{
+    color: #d2d2d2 !important
+}

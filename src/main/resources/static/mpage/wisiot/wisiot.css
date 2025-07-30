@@ -1,0 +1,177 @@
+.pop-content-page {
+    /* bug40393 */
+    padding: 15px 30px;
+    height: calc(100% - 68px);
+}
+
+.area-info-title {
+    font-size: 16px;
+    color: #333;
+    font-weight: 900;
+    margin: 10px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.area-info-title .radio-items {
+    padding: 0 20px;
+}
+
+.mc-layui .layui-form-label {
+    width: 85px;
+    padding-left: 0;
+}
+
+.interface-page .layui-form-item {
+    margin-bottom: 10px;
+}
+
+.layui-form-item .layui-input-inline.layui-font-right {
+    width: calc(100% - 120px);
+}
+
+.layui-form-item .layui-input-inline.layui-font-right input {
+    width: 100%;
+    display: inline-block;
+}
+
+.layui-font-right .word-limit-font {
+    margin-top: 15px;
+}
+
+.layui-form-item .layui-input-inline.text-area {
+    width: calc(100% - 120px);
+}
+
+.layui-form-item .layui-input-inline input[readonly] {
+    color: #333 !important;
+}
+
+.layui-form {
+    margin-bottom: 0;
+}
+
+.table-add-btn button {
+    width: 100%;
+    background: #f2f2f2;
+    color: #666;
+}
+
+.table-add-btn button .layui-icon {
+    font-size: 20px;
+}
+
+.service-info-input-warp {
+    width: 44%;
+    vertical-align: top;
+    display: inline-block;
+}
+
+.service-info-input-warp .layui-form-label {
+    width: 125px;
+}
+
+.service-info-input-warp .service-info-input {
+    display: flex;
+    flex-direction: column;
+}
+
+.service-info-test-warp {
+    width: 10%;
+    vertical-align: top;
+    display: inline-block;
+}
+
+.service-info-test-warp .service-info-test {
+    margin: 0 15px;
+}
+
+.service-info-test .btn-test-warp {
+    width: 145px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 38px;
+    font-size: 14px;
+}
+
+.service-info-test .btn-test-warp .btn-test-icon {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    margin-right: 10px;
+}
+
+.service-info-test .btn-test-warp .layui-icon-loading {
+    margin-right: 10px;
+}
+
+.infos-line {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+}
+
+.infos-line .infos-line-icon {
+    width: 16px;
+    height: 16px;
+    margin: 2px 5px;
+    padding: 0 5px;
+}
+
+.more-line .infos-line-icon {
+    padding: 0 9px 0 8px;
+}
+
+.name-tip {
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+.name-tip .infos-line-icon {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.infos-document-link {
+    color: #3a77c8;
+    margin-left: 10px;
+    cursor: pointer;
+}
+
+.infos-document-link .document-link-icon {
+    width: 20px;
+    height: 20px;
+    padding: 0 10px;
+    margin: 0 5px;
+}
+
+.infos-line .infos-line-content {
+    font-size: 14px;
+    color: #aca7a7;
+}
+
+.device-list {
+    display: flex;
+    align-items: center;
+}
+
+.device-list div {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.device-list .device-item-add-icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+}
+
+.sub-list-delete {
+    color: f00;
+}

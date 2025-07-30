@@ -1,0 +1,39 @@
+/*�޸�����ͼƬ��ʽ*/
+.standartTreeImage2 img{
+    width: 10px !important;
+    height: 12px !important;
+    margin-right: 8px !important;
+}
+.containerTableStyle table tr{
+	line-height:24px;
+    
+}
+.containerTableStyle{
+	padding-left: 14px;
+    
+}
+
+/* 前后端分离版树样式 */
+.frs-tree .containerTableStyle table tr{
+    height:34px;
+}
+.frs-tree .containerTableStyle table .standartTreeImage2{
+    width: 30px!important;
+}
+.frs-tree .containerTableStyle table img{
+    height: unset!important;
+    width: unset!important;
+    max-height: 18px!important;
+    max-width: 18px!important;
+    margin-right: 4px !important;
+}
+.frs-tree .containerTableStyle>table>tbody>tr>td>table>tbody>tr>.standartTreeImage2>img{
+    margin-right: 24px !important;
+    margin-left: 10px!important;
+}
+.frs-tree .containerTableStyle>table>tbody>tr>td>table{
+    width:calc(100% - 20px);
+}
+.frs-tree .containerTableStyle>table>tbody>tr>td>table>tbody>tr:hover{
+    background-color:#F5FCFF;
+}

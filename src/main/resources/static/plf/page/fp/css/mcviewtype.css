@@ -1,0 +1,528 @@
+@CHARSET "UTF-8";
+/* 操作头部开始 */
+.query-hd .query-options-wrap .query-options-list {
+    float: right;
+    font-size: 0;
+}
+.query-hd .query-options-wrap .query-options-list > div {
+	font-size: 14px;
+	display: inline-block;
+	vertical-align: middle;
+}
+.query-hd .query-options-wrap .query-options-time {
+	float: left;
+	height:40px;
+}
+.query-hd .query-operation,.query-hd .query-card-group {
+	position: relative;
+}
+.query-hd .query-operation .query-operation-list,.query-hd .query-card-group .query-card-group-list{
+	width: auto;
+	max-width:113px;
+	min-width:60px;
+	position: absolute;
+	top: 30px;
+	left: 2px;
+	z-index: 99999;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid #dbdbdb;
+	white-space: nowrap;
+}
+
+.query-card-group .query-card-group-forbid{
+    cursor: no-drop;
+    display:none;
+    width: calc(100% - 4px);
+}
+.query-hd .query-operation .query-operation-do,.query-hd .query-card-group .query-card-group-do,.query-hd .query-card-group .query-card-group-forbid {
+	padding-top: 5px;
+	padding-bottom: 5px;
+	padding-left: 10px;
+	padding-right: 20px;
+}
+.query-hd .icon-query {
+	display: inline-block;;
+	width: 20px;
+	height: 20px;
+	cursor: pointer;
+}
+.query-hd .icon-query:hover {
+	background-color: #e8e8e8!important;
+}
+.query-hd .query-search .icon-query-serach {
+	background-image: url(../img/button/ico-search.png);
+	background-position: center center;
+	background-repeat: no-repeat;
+	margin: 0 6px;
+}
+.query-hd .query-help .icon-query-help {
+	background-image: url(../img/button/query-help.png);
+	background-position: center center;
+	background-repeat: no-repeat;
+	margin: 0 6px;
+}
+.query-hd .query-operation-do.query-arrow::after,.query-hd .query-card-arrow::after {
+	content:"";
+	display:block;
+	position: absolute;
+	right: 3px;
+	top: 5px;
+	width: 20px;
+	height: 20px;
+	background-image: url(../img/button/query-arrow-down.png);
+	background-position: center center;
+	background-repeat: no-repeat;
+}
+.query-hd .query-operation-do:hover,.query-hd .query-card-group-do:hover {
+	cursor: pointer;
+	background-color: #e8e8e8;
+} 
+.query-hd .query-operation-list,.query-hd .query-card-group-list {
+	border: 1px solid #e8e8e8;
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+} 
+.query-hd .query-operation-list .query-operation-ul li a {
+	cursor: pointer;
+    display: block;
+    text-align: center;
+    padding: 0 5px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.query-hd .query-card-group-list .query-card-group-ul li a {
+	cursor: pointer;
+    display: block;
+    text-align: left;
+    padding: 0px 16px 0px 8px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.query-hd .query-operation-list .query-operation-ul li a:hover,.query-hd .query-card-group-list .query-card-group-ul li a:hover {
+	background-color: #e8e8e8;
+}
+
+.query-hd .optn button  {
+	border: 1px solid transparent;
+    border-radius: 2px;
+    background-color: transparent;
+    color: #666;
+    height: auto;
+    line-height: 26px;
+    padding: 0;
+    margin-right: 0;
+    cursor: pointer;
+    max-width: 112px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    top: 0px;
+    position: relative;
+}
+.query-hd .optn button .ico {
+	display: inline-block;
+    width: 20px!important;
+    height: 20px!important;
+    cursor: pointer;
+    margin: 0 6px!important;
+    background-position: center center!important;
+}
+.query-hd .optn button:hover {
+	background-color: transparent!important;
+}
+.query-hd .optn #funFormClone button:hover {/*异步2.0按钮图标收起时的hover样式*/
+	background-color: #e8e8e8!important;
+}
+.query-hd .optn button:hover .ico {
+	background-position: center center!important;
+}
+.query-hd .query-card-group-ul .ico {
+	background: none;
+	margin-right:3px;
+}
+
+/* 操作头部结束 */
+
+.bd.query-bd {
+    padding-top: 0;
+}
+.query-condition {
+    font-size: 0;
+}
+.query-condition .query-content {
+    padding-top: 15px;
+}
+.query-condition .query-wrap,
+.query-condition .query-tags-wrap {
+    box-sizing: border-box;
+    display: inline-block;
+    font-size: 14px;
+}
+.query-condition .query-wrap{
+    overflow:hidden;
+}
+.query-condition .query-wrap {
+    width:calc(100% - 155px);
+    vertical-align: top;
+}
+
+/*查询条件 部分*/
+.query-condition .query-lists {
+    font-size: 0;
+}
+
+/*查询区域下拉框样式（去除边框） begin*/
+.query-condition .group-key .chosen-container-single .chosen-single,.query-condition .group-condition .chosen-container-single .chosen-single {
+	border:0;
+	border-bottom: 1px solid #ccc;
+}
+.query-condition .group-key .chosen-container-single .chosen-single span,.query-condition .group-condition .chosen-container-single .chosen-single span {
+    margin-right: 10px;
+}
+.query-condition .group-key .chosen-container-single .chosen-single div b,.query-condition .group-condition .chosen-container-single .chosen-single div b {
+	display:none;
+}
+/*查询区域下拉框样式（去除边框） end*/
+
+.query-condition .group {
+    font-size: 0;
+    width: 348px;
+    /*box-sizing: border-box;*/
+    vertical-align: top;
+	margin-left:20px;
+}
+.query-condition .group .dec {
+	width: 245px;
+	padding-left: 2px;
+}
+.query-condition .group .group-key,
+.query-condition .group .group-condition,
+.query-condition .group .group-value {
+    font-size: 14px;
+    display: inline-block;
+    margin: 0 3px;
+    vertical-align: top;
+}
+.query-condition .group .group-key,
+.query-condition .group .group-key select {
+    width: 108px;
+}
+.query-condition .group .group-condition,
+.query-condition .group .group-condition select {
+    width: 67px;
+}
+.query-condition .group .group-value>input {
+    width: 155px;
+    display: inline-block;
+    vertical-align: middle;
+}
+.query-condition .group .group-value{
+    position: relative;
+}
+.query-condition .group .group-value,
+.query-condition .group .group-value select {
+    width: 155px;
+    position: relative;
+}
+.query-condition .group .group-value>div {
+    width: 155px;
+    /*display: inline-block;*/
+    vertical-align: middle;
+}
+.query-condition .query-btns-list {
+    width: calc(100% - 96px);
+    text-align: center;
+    font-size: 0;
+}
+.query-condition .query-btns-more {
+    width: 30px;
+    height: 30px;
+    background: transparent;
+    position: absolute;
+    right: 0;
+    top: 15px;
+}
+.query-condition .query-btns-more a {
+    background-image:url(../img/button/query-more.png);
+    background-repeat: no-repeat;
+    background-position:center;
+    height:30px;
+    padding:5px 15px;
+    line-height: 30px;
+}
+.query-condition .query-btns-more-up {
+    transform: rotate(180deg);
+}
+.query-condition .query-btns-wrap .query-btn {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: middle;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.query-condition .query-btns-wrap .query-btn.query-btn-sure {
+    /*
+    color: #fff;
+    background-color: #0c64eb;
+    */
+}
+.query-condition .query-btns-wrap .query-btn.query-btn-save {
+    /*
+    color: #fff;
+    background-color: #16a8f8;*/
+    margin: 0 20px;
+}
+.query-condition .query-btns-wrap .query-btn.query-btn-save,
+.query-condition .query-btns-wrap .query-btn.query-btn-sure,
+.query-condition .query-btns-wrap .query-btn.query-btn-cancel {
+    color: #3c4353;
+    background-color: #fff;
+    border-color: #d6dae3;
+}
+.query-condition .query-btns-wrap a.query-btn.query-btn-sure {
+	color: #fff;
+    background-color: #aace36;
+    border-color: transparent;
+}
+.query-condition .query-btns-wrap .query-btn.query-btn-save:hover,
+.query-condition .query-btns-wrap .query-btn.query-btn-sure:hover,
+.query-condition .query-btns-wrap .query-btn.query-btn-cancel:hover {
+    color: #fff;
+    background-color: #aace36;
+    border-color: transparent;
+}
+.query-condition .query-btns-wrap {
+    position: relative;
+    padding-top: 15px;
+    padding-bottom: 15px;
+    background-color: #fff;
+}
+.query-condition .query-zdss {
+	position: fixed!important;
+	z-index: 999;
+}
+
+
+
+/*查询标签 部分*/
+.query-condition .query-tags-wrap {
+    width: 155px;
+    height: 100%;
+    padding-left: 10px;
+    border-left: 1px solid #eaeaea;
+}
+
+.query-condition .query-tags-wrap .query-tag-content {
+    position: relative;
+    height: 24px;
+    max-width: 136px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow:ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    box-sizing: border-box;
+    padding: 2px 24px 2px 6px;
+    border-radius: 12px;
+    background-color: #eaeaea;
+    cursor: pointer;
+}
+.query-condition .query-tags-wrap .query-tag {
+    margin-bottom: 5px;
+    margin-right: 8px;
+}
+.query-condition .query-tags-wrap .query-tag:hover .query-tag-content {
+	background-color: #aaa;
+	color: #fff;
+}
+.query-condition .query-tags-wrap .query-tag:hover .query-tag-content .query-tag-close {
+	background-image: url(../img/button/query-close-hover.png);
+	background-color: #aaa;
+}
+.query-condition .query-tags-wrap .query-tag:hover .query-tag-content .query-tag-close:hover {
+	background-color: #ff5d5d;
+	background-image: url(../img/button/query-close-hover.png);
+    background-position:center;
+    background-repeat: no-repeat;
+} 
+.query-condition .query-tags-wrap .query-tag.active .query-tag-content,
+.query-condition .query-tags-wrap .query-tag.active .query-tag-content .query-tag-close
+{
+	background-color: #aaa;
+	color: #fff;
+}
+.query-condition .query-tags-wrap .query-tag.active .query-tag-content .query-tag-close {
+	background-image: url(../img/button/query-close-hover.png);
+}
+.query-condition .query-tags-wrap .query-tag.active .query-tag-content .query-tag-close:hover {
+	background-color: #ff5d5d;
+	background-image: url(../img/button/query-close-hover.png);
+    background-position:center;
+    background-repeat: no-repeat;
+} 
+.query-condition .query-tags-wrap h3 {
+    padding-top: 3px;
+}
+.query-condition .query-tags-wrap .query-tags-list {
+    box-sizing: border-box;
+    padding-top: 3px;
+    overflow-y: auto;
+    height: calc(100% - 30px);
+}
+.query-condition .query-tags-wrap .query-tag .query-tag-close {
+    width: 20px;
+    height: 20px;
+    line-height: 24px;
+    text-align: center;
+    border-radius: 50%;
+    background-color: #eaeaea;
+    color: #333;
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    background-image: url(../img/button/query-close.png);
+    background-position:center;
+    background-repeat: no-repeat;
+}
+.query-condition .query-tags-wrap .query-tag .query-tag-close:hover {
+	background-image: url(../img/button/query-close-hover.png);
+    background-position:center;
+    background-repeat: no-repeat;
+}
+.query-condition .query-tags-wrap .query-tag .query-tag-close:hover {
+    background-color: #ff5d5d;
+}
+.search-box-hide{
+    display:none;
+}
+
+/* 异步查询列表新增、编辑、上移、下移历史搜索条件按钮 */
+.bd.add-query-condition .group .group-value button{
+	width:25px;
+	height: 25px;
+	vertical-align: middle;
+	cursor: pointer;
+}
+.bd.add-query-condition .group .group-value button:not(:first-child){
+	margin-left:5px;
+}
+.bd.add-query-condition .group .group-value button.query-add{
+	background:url(../img/button/query-add.png) no-repeat;
+    background-position:center;
+    outline: none;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-delete{
+	background:url(../img/button/query-reduce.png) no-repeat;
+    background-position:center;
+    outline: none;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-move-up{
+	background:url(../img/button/query-up.png) no-repeat;
+    background-position:center;
+    outline: none;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-move-down{
+	background:url(../img/button/query-down.png) no-repeat;
+    background-position:center;
+    outline: none;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-add:hover{
+	background:url(../img/button/query-add-hover.png) no-repeat;
+    background-position:center;
+    background-color:#ccc;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-delete:hover{
+	background:url(../img/button/query-reduce-hover.png) no-repeat;
+    background-position:center;
+    background-color:#ccc;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-move-up:hover{
+	background:url(../img/button/query-up-hover.png) no-repeat;
+    background-position:center;
+    background-color:#ccc;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .group-value button.query-move-down:hover{
+	background:url(../img/button/query-down-hover.png) no-repeat;
+    background-position:center;
+    background-color:#ccc;
+    border: 1px solid #ccc;
+}
+.bd.add-query-condition .group .query-default-info{
+	font-size: 14px;
+}
+.add-query-condition .add-query-condition-searchParaList{
+	width: 512px;
+	height: 360px;
+	padding-top: 5px;
+	display: inline-block;
+	box-sizing: border-box;
+	vertical-align: top;
+	overflow: auto;
+}
+.add-query-condition .add-query-tags-wrap{
+	margin-top: 5px;
+	width:250px;
+	margin-left: 10px;
+	height: 360px;
+	display: inline-block;
+	box-sizing: border-box;
+	border: 1px solid #eaeaea;
+}
+.add-query-condition .add-query-tags-wrap .add-query-tags-list{
+	width:230px;
+	height:320px;
+}
+.add-query-condition .add-query-tags-wrap .add-query-tags-list .query-tag span{
+	max-width:220px;
+}
+/* 右键自定义菜单样式 */
+div.customized-rmenu-container {
+   position:absolute; 
+   visibility:hidden;  
+   top:0;  
+   text-align: center; 
+   padding: 2px; 
+   min-width: 80px;
+   z-index: 100000;
+ }
+ div.customized-rmenu-container dl{
+      top:0;
+   padding: 0;
+   border: 1px solid #d2d2d2;
+   background-color: #fff;
+   border-radius: 2px;
+   box-shadow: 0 2px 4px rgba(0,0,0,.12);
+   box-sizing: border-box;
+ }
+ div.customized-rmenu-container dl dd{
+   padding: 0px 6px;
+   cursor: pointer;
+   line-height: 30px;
+ }
+ div.customized-rmenu-container dl dd:hover{
+   background-color:#ccc;
+      color:white;
+ }
+ div.customized-rmenu-container dl hr{
+ 	margin:0px;
+ 	background-color: #ccc;
+   height: 1px;
+   border: none;
+ }

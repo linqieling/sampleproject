@@ -1,0 +1,606 @@
+* {
+    padding: 0;
+    margin: 0;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    font: unset;
+    overflow: hidden;
+}
+
+.interface-page textarea[readonly],
+.interface-page input[readonly],
+.interface-page input[disabled] {
+    color: #d2d2d2 !important
+}
+
+.interface-page.edit .layui-form-select input[readonly] {
+    color: #333 !important;
+}
+
+.interface-page {
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 0px;
+    color: #666;
+    overflow: auto;
+}
+
+.interface-page .page-left,
+.interface-page .page-right {
+    display: inline-block;
+    width: 260px;
+    overflow: auto;
+    font-size: 14px;
+    vertical-align: top;
+    padding: 15px;
+    box-sizing: border-box;
+    height: 100%;
+}
+
+.interface-page .page-right {
+    width: calc(100% - 260px);
+    border-left: 1px solid #e1e1e1;
+    overflow-y: hidden;
+}
+
+.interface-page .page-left .ztree li span {
+    font-size: 14px;
+}
+
+.interface-page .ztree li span.button {
+    display: inline-block;
+    font-size: 15px;
+    margin-left: 5px;
+    color: #009688;
+    background: none;
+    font-family: layui-icon !important;
+    line-height: 15px;
+    margin: 0 2px 0 2px;
+    vertical-align: top;
+
+}
+
+.interface-page .ztree li span.button.tree-add {
+    border: 1px solid #009688;
+    text-align: center;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.interface-page .ztree li span.button.remove {
+    border: 1px solid red;
+    text-align: center;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    border-radius: 50%;
+}
+
+.interface-page .ztree li span.button.edit {
+    font-size: 18px;
+}
+
+.interface-page .ztree li span.button.tree-add:after {
+    /* content: "\e61f"; */
+    content: "\e654";
+}
+
+.interface-page .ztree li span.button.remove:after {
+    /*content: "\e624";*/
+    content: "\e654";
+    color: red;
+}
+
+.interface-page .ztree li span.button.edit:after {
+    content: "\e642";
+    color: #1E9FFF;
+}
+
+.ztree li a.curSelectedNode span.button {
+    display: none !important;
+}
+
+.ztree li a.curSelectedNode:hover span.button {
+    display: inline-block !important;
+}
+
+.interface-page .page-left .ztree li a:hover {
+    text-decoration: none;
+}
+
+.interface-page .form-area {
+    margin-bottom: 5px;
+}
+
+.interface-page .from-item-inline {
+    display: inline-block;
+    margin-right: 30px;
+}
+
+.interface-page .from-item-inline input {
+    width: 300px;
+}
+
+.layui-btn i {
+    margin-right: 5px;
+}
+
+.table-btn {
+    color: #13C2C2;
+    cursor: pointer;
+    margin-right: 5px;
+}
+
+.table-btn.normal {
+    color: #1E9FFF;
+}
+
+.table-btn.warm {
+    color: #FFB800;;
+}
+
+.table-btn.danger {
+    color: red;
+}
+
+.table-btn.defalut {
+    color: #009688;
+}
+
+.table-btn.disabled {
+    color: #919191;
+}
+
+/* 新增页面 */
+.interface-page.interface-page-add {
+    min-width: auto;
+}
+
+.mc-layui .layui-form-label {
+    width: 161px;
+}
+
+.layui-form-label.label-require::before {
+    display: inline-block;
+    content: "*";
+    color: #F5222D;
+}
+
+.layui-input-inline.big-size {
+    width: 400px;
+}
+
+.interface-page-add {
+    text-align: center;
+}
+
+.interface-page-add-from {
+    padding: 15px;
+    box-sizing: border-box;
+    height: 100%;
+    overflow: auto;
+}
+
+.readonly input[readonly] {
+    background-color: #fafafa;;
+}
+
+.interface-page-add-from .layui-form-item {
+    font-size: 14px;
+}
+
+.interface-page-add-from .layui-form-item.half-size {
+    display: inline-block;
+    width: 50%;
+    vertical-align: top;
+}
+
+/* 授权 */
+.interface-config {
+    height: 100%;
+    width: 50%;
+    box-sizing: border-box;
+    font-size: 0px;
+    color: #666;
+    overflow: hidden;
+    display: inline-block;
+    border-left: 1px dotted #e1e1e1;
+}
+
+.interface-config .name-title {
+    border-bottom: 1px solid #e1e1e1;
+}
+
+.interface-config .name-title span {
+    padding: 0 25px 10px 25px;
+    display: inline-block;
+    margin-right: 10px;
+    cursor: pointer;
+    color: #009688;
+    position: relative;
+}
+
+.interface-config .name-title span::after {
+    display: block;
+    content: '';
+    width: 100%;
+    height: 2px;
+    background-color: #009688;
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+}
+
+.interface-config .tree-content {
+    padding: 15px;
+    overflow: auto;
+    font-size: 14px;
+    box-sizing: border-box;
+    display: inline-block;
+    width: 50%;
+    height: 100%;
+}
+
+.interface-config .tree-content.line {
+    border-left: 1px dotted #e1e1e1;
+}
+
+.layui-form-item .custom-btn {
+    color: #009688;
+    border-color: #009688;
+}
+
+.layui-form-item .custom-btn:hover {
+    color: #fff;
+    background-color: #009688;
+}
+
+.layui-form-label .modal-help {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    background: url(./img/help.png) center no-repeat;
+    position: relative;
+    top: 2px;
+}
+
+.interface-page .layui-form-select {
+    width: auto;
+}
+
+.interface-page .layui-form-item {
+    margin-bottom: 24px;
+}
+
+.area-split-line {
+    width: 100%;
+    height: 1px;
+    background: #e1e1e1;
+    margin-bottom: 24px;
+}
+
+.layui-input-inline.select-with-input {
+    width: auto;
+}
+
+.layui-input-inline.select-with-input input {
+    width: 248px;
+    display: inline-block;
+}
+
+.select-with-input .select-content {
+    width: 80px;
+    margin: 0;
+}
+
+.interface-page .select-with-input .select-content .layui-form-select input {
+    width: 80px;
+    border: none;
+    background: #5FB878;
+    color: #fff !important;
+}
+
+.select-content .layui-form-select .layui-edge {
+    border-top-color: #ffffff;
+}
+
+.select-with-input .input-split {
+    margin: 0 10px;
+}
+
+.layui-input-inline.text-area {
+    width: calc(50% + 400px);
+}
+
+.tool-tips {
+    font-size: 14px;
+    border-left: 5px solid rgba(245, 34, 45, 100);
+    padding: 0 10px;
+    font-weight: 900;
+    margin-left: 160px;
+}
+
+.page-header {
+    font-size: 16px;
+    height: 40px;
+}
+
+.layui-input-inline.layui-word-aux {
+    min-width: 150px;
+    width: calc(100% - 611px);
+    box-sizing: border-box;
+}
+
+.layui-word-aux span {
+    display: inline-block;
+    margin: 8px 5px 0 0;
+}
+
+.layui-input-inline.search-input {
+    position: relative;
+}
+
+.layui-input-inline.search-input input {
+    padding-right: 38px;
+}
+
+.layui-input-inline.search-input .layui-icon-search {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.layui-input-inline.search-input .layui-icon-search.del-btn {
+    visibility: hidden;
+    right: 38px;
+    transform: rotate(45deg);
+    top: 5px;
+}
+
+.layui-input-inline.search-input.not-empty .layui-icon-search.del-btn {
+    visibility: visible;
+}
+
+.layui-input-inline.search-input.del-input input {
+    padding-right: 68px;
+}
+
+.layui-input-inline.search-input .layui-icon-search.del-btn {
+    right: 38px;
+    transform: rotate(45deg);
+    top: 5px;
+    font-weight: 900;
+}
+
+.layui-textarea {
+    resize: none;
+}
+
+.interface-page .only-show .layui-edge {
+    display: none;
+}
+
+.interface-page.edit .only-show .layui-form-select input[readonly] {
+    color: #d2d2d2 !important;
+}
+
+.search-area {
+    position: relative;
+}
+
+.search-area input {
+    padding-right: 30px;
+}
+
+.search-area i.layui-icon {
+    position: absolute;
+    top: 50%;
+    font-size: 18px;
+    transform: translateY(-50%);
+    right: 10px;
+    cursor: pointer;
+}
+
+.interface-page .search-content {
+    margin-top: 10px;
+    height: calc(100% - 60px);
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.search-content.no-data {
+    padding-top: 20px;
+    text-align: center;
+}
+
+.search-content.no-data i {
+    font-size: 60px;
+}
+
+.search-content.no-data p {
+    margin-top: 15px;
+}
+
+.search-content.no-data p a {
+    color: #1E9FFF;
+}
+
+.interface-page .require-font, .interface-page .error-tip {
+    color: red;
+}
+
+.ztree li a.curSelectedNode span.button.all-btn {
+    display: inline-block !important;
+}
+
+.interface-page .ztree li a {
+    width: calc(100% - 20px);
+    min-width: 100px;
+}
+
+.interface-page .ztree li a .node_name {
+    max-width: calc(100% - 70px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: inline-block;
+    margin-left:4px;
+    min-height:17px;
+    min-width: 30px;
+}
+
+.interface-page .ztree li a.curSelectedNode {
+    background-color: transparent;
+    border: none;
+}
+
+.interface-page .ztree li a.curSelectedNode .node_name {
+    background-color: #FFE6B0;
+    border: 1px #FFB951 solid;
+    opacity: 0.8;
+}
+
+.require-item.no-value input,
+.require-item.no-value textarea {
+    border-color: red;
+}
+
+.layui-input-inline.validate-error input.error-input,
+.layui-input-inline.validate-error textarea.error-input,
+.layui-input-inline.validate-error select.error-input {
+    border-color: red;
+}
+
+.interface-page .ztree li span.button.remove {
+    transform: rotate(45deg);
+    margin: 0;
+}
+
+.interface-page .ztree li span.button.edit {
+    margin: 0 4px 0 2px;
+}
+
+tbody, tfoot, thead, tr, th, td {
+    vertical-align: middle;
+}
+
+.input-limit {
+    color: #999;
+    font-size: 12px;
+}
+
+.word-limit-font {
+    display: inline-block;
+    width: 100%;
+    color: #999;
+    font-size: 12px;
+}
+
+.input-area {
+    display: inline-block;
+    vertical-align: top;
+}
+
+.layui-input-inline .input-area + .input-font {
+    display: inline-block;
+    padding: 10px;
+}
+
+.layui-input-inline.auto-size input {
+    display: inline-block;
+    width: 140px;
+}
+
+.input-area .input-limit {
+    display: block;
+    word-break: break-all;
+    max-width: 120px;
+}
+
+.input-limit.auto-font {
+    max-width:100%;
+}
+
+.input-area .error-input {
+    border: 1px solid red;
+}
+
+.input-limit.error-font {
+    color: red;
+    font-size: 14px;
+}
+
+
+.public-state::before {
+    display: inline-block;
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: #aaa;
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+.public-state.public-success::before {
+    background-color: #5FB878;
+}
+
+.public-state.public-error::before {
+    background-color: red;
+}
+
+.public-state.public-wait::before {
+    background-color: #5FB878;
+}
+
+
+.layui-table tbody tr.z-on {
+    background-color: #5FB878;
+}
+
+.pop-content-page {padding-bottom: 68px;}
+
+.interface-page.edit  .search-input input[readonly]{
+    color: #333 !important;
+}
+
+.ztree li a.curSelectedNode span.button.ico_docu{
+    display: inline-block !important;
+}
+
+.interface-page .ztree li a .button.ico_docu + .node_name{
+    margin-left:0;
+}
+
+.interface-page .ztree li a .node_name{
+
+}
+
+.layui-table-header .layui-table-cell{
+    text-align: center;
+}
+
+/* define .label-col and .wrapper-col style */
+.layui-row div[class*='layui-col-'].label-col {
+    overflow: hidden;
+    display: flex;
+}
+.layui-row div[class*='layui-col-'].label-col .layui-form-label {
+    width: 100%;
+}
+.layui-row div[class*='layui-col-'].label-col.align-right .layui-form-label {
+    text-align: right;
+}
+.layui-row div[class*='layui-col-'].wrapper-col {
+    display: flex;
+}

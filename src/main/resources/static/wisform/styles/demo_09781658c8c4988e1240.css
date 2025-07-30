@@ -1,0 +1,44 @@
+.drag-entrance-example-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.bar-code-2d-example {
+  display: flex;
+  flex-direction: column;
+}
+.bar-code-2d-example .canvas-container {
+  overflow: hidden;
+}
+
+.minimap-example-container {
+  height: 100%;
+}
+
+.__demo-entry__ {
+  width: 64px;
+  height: 40px;
+  border-radius: 32px;
+  position: fixed;
+  bottom: 32px;
+  right: -24px;
+  background: white;
+  border: 1px solid #e6eaf2;
+  box-shadow: 0 5px 25px #0000000a, 0 3.2px 12px #00000014;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  cursor: pointer;
+}
+.__demo-entry__ .close-icon {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  color: #aaa;
+}
+.demo-entry-modal .ant-modal-body .demo-tabs .ant-tabs-content {
+  height: 100%;
+}
+

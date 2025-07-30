@@ -1,0 +1,230 @@
+html,body{
+    height: 100%;
+}
+.export-page{
+    height: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.export-page .ew-tree-table-cell .layui-icon-layer,
+.export-page .ew-tree-table-cell .layui-icon-file,
+.export-page .ew-tree-table-cell .ew-tree-table-indent{
+   /* display: none; */
+}
+.ew-tree-table-cell.ew-tree-tips-open > .ew-tree-table-cell-content{
+    text-overflow: initial;
+    word-break: break-all;
+}
+.ew-tree-table .ew-tree-table-head .ew-tree-table-cell[align="left"]{
+    text-align:center;
+}
+.export-page .ew-tree-table-checkbox  + .layui-form-checkbox{
+    margin-right: 5px;
+}
+
+.export-page .ew-tree-table .ew-tree-pack {
+    cursor: pointer;
+    line-height:28px;
+    vertical-align: top;
+}
+
+.export-page-title{
+    font-weight: 900;
+    font-size: 16px;
+}
+.export-page-title-im{
+    color: red;
+    margin-left: 20px;
+    font-size: 14px;
+}
+.export-page-table{
+   flex-grow: 1;
+   overflow: hidden;
+}
+.export-page-table .row-btn{
+    cursor: pointer;
+    color: #0071ed;
+}
+.export-page-table .row-btn.danger{
+    color: red;
+}
+.export-page-footer{
+    text-align: center;
+}
+.custom-tree-node{
+    color: #0071ed;
+}
+
+.custom-tree-node .ew-tree-table-arrow {
+    color: #666;
+}
+
+/* 导出页面 */
+.add-export-page .export-tree li {
+    margin-bottom: 8px;
+
+}
+
+/*.add-export-page .export-tree li a{*/
+/*    overflow: hidden;*/
+/*    text-overflow: ellipsis;*/
+/*    white-space: nowrap;*/
+/*    width: 100%;*/
+/* */
+/*}*/
+.add-export-page .export-tree ul {
+    margin-top: 5px;
+}
+
+/*.add-export-page .export-tree li a.curSelectedNode {*/
+/*    background-color: transparent;*/
+/*    color: #0071ed;*/
+/*    border: none;*/
+/*    padding: 1px 3px 0 0;*/
+/*}*/
+
+.add-export-page-table .search-area .layui-input {
+    width: 200px;
+    display: inline-block;
+    vertical-align: top;
+}
+
+.add-export-page-select .select-item {
+    margin: 0 0 10px 0;
+    border-bottom: 1px solid #999;
+    padding-bottom: 5px;
+}
+
+.select-item .del-btn{
+    cursor: pointer;
+    font-weight: 900;
+}
+.select-item .del-btn:hover{
+    color: #0071ed;
+}
+
+.add-java-page-tree .ztree li a{
+    color: #fff;
+}
+.add-java-page-code{
+    display: inline-block;
+    width: calc(100% - 300px); 
+    height: 100%;
+    font-size: 16px;
+}
+.add-java-page-code textarea{
+    height: 100%;
+    width: 100%;
+}
+
+.select-item .select-item-name {
+    display: inline-block;
+    width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.add-export-page-tree {
+    display: inline-block;
+    width: 250px;
+    height: 100%;
+    vertical-align: top;
+    padding: 15px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.add-export-page-table {
+    display: inline-block;
+    height: 100%;
+    width: calc(100% - 500px);
+    padding: 15px;
+    box-sizing: border-box;
+    border-right: 1px solid #ccc;
+    border-left: 1px solid #ccc;
+    font-size: 14px;
+    vertical-align: top;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.add-export-page-select {
+    display: inline-block;
+    width: 250px;
+    padding: 15px;
+    box-sizing: border-box;
+    height: 100%;
+    font-size: 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.add-export-page {
+    overflow: hidden;
+    box-sizing: border-box;
+    font-size: 0;
+    height: calc(100% - 68px);
+}
+
+.ptop_10.java-pop-buttom {
+    background: #3F3F40;
+    box-shadow: 0 -1px 2px #2b2b2b;
+}
+
+
+.add-export-page .export-tree span {
+    font-size: 14px;
+}
+.add-export-page:not(.add-java-page) .export-tree span {
+    color: #333;
+}
+
+.add-java-page-code .CodeMirror {
+    height: 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.add-export-page-tree::-webkit-scrollbar {
+    background-color: transparent;
+    width: 10px;
+
+}
+
+.add-export-page-tree::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+/* 滚动条的滑轨背景 */
+
+.add-export-page-tree::-webkit-scrollbar-thumb {
+    background-color: rgba(200, 200, 200, 0.5);
+    width: 8px;
+    border-radius: 8px;
+
+}
+
+/* 滑块 */
+
+.add-java-page .add-java-page-tree {
+    width: 300px;
+    background: #3F3F40;
+    color: #fff;
+    padding: 0;
+}
+
+.add-export-page-select .select-title {
+    font-size: 14px;
+    font-weight: 900;
+    margin-bottom: 10px;
+}
+
+.add-export-page-select .select-title .select-num {
+    margin-left: 5px;
+}

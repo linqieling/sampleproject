@@ -1,0 +1,171 @@
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.export-display-container {
+    display: flex
+}
+
+.export-display-content {
+    flex: 1;
+}
+
+.vertical-separator {
+    border-left: 1px solid #f5f5f5;
+    margin: 10px 10px 0px;
+}
+
+.export-content {
+    font-size: 14px;
+    color: #333;
+    display: table;
+    margin: 0 auto;
+}
+
+.export-content-title {
+    display: inline-block;
+    background: url(../common/css/img/help.png) no-repeat left center;
+    padding-left: 20px;
+    margin-right: 30px;
+    margin-top: 7px;
+    margin-bottom: 7px;
+    font-size: 16px;
+}
+
+.export-cotent-main {
+    display: inline-block;
+    vertical-align: top;
+    width: 400px;
+    color: #888;
+}
+
+.export-cotent-main .export-area {
+    text-align: left;
+    padding: 20px;
+    border-radius: 4px 4px 4px 4px;
+    background-color: rgba(250, 250, 250, 100);
+    border: 2px solid #1890FF;
+    position: relative;
+}
+
+.export-area-show .file-img {
+    text-align: center;
+}
+
+.export-area-show .file-img i {
+    font-size: 45px;
+    color: #1890FF;
+}
+
+.export-area-show .file-info {
+    margin: 15px 0;
+}
+
+.export-area-show .file-tips {
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.export-area-hide {
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    left: 0;
+}
+
+.export-area-hide .file-upload,
+.export-area-hide .file-upload input[type='file'] {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 99;
+    cursor: pointer;
+}
+
+.export-file-list .file-item {
+    text-align: left;
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.file-item .file-name {
+    display: inline-block;
+    width: calc(100% - 45px);
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.file-item .operation-btn {
+    float: right;
+}
+
+.re-location {
+    position: relative;
+}
+
+.file-del i {
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.export-cotent-main .export-warm {
+    color: red;
+    margin: 20px 0;
+}
+
+.export-page-info {
+    border-left: 3px solid #009688;
+    padding-left: 10px;
+    line-height: 16px;
+    text-align: left;
+    margin-top: 30px;
+}
+
+.export-page-info .link-info {
+    color: #1890FF;
+}
+
+.file-loading {
+    margin-right: 5px;
+    display: none;
+}
+
+.file-loading.show {
+    display: inline-block;
+}
+
+.file-loading i {
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.file-item .file-name i {
+    margin-right: 10px;
+}
+
+.app-import-page .export-content {
+    display: block;
+    padding: 0 20px;
+}
+
+.app-import-page .export-page-info {
+    word-break: break-all;
+}
+
+.app-import-page .layui-form-select, .app-import-page .layui-input {
+    width: 500px;
+}
+
+.password-settings-container {
+    display: none;
+}
+
+.settings-tree-container {
+    width: 300px;
+    overflow: auto;
+}
