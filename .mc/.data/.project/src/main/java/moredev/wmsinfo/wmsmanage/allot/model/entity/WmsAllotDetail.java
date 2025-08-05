@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：调拨单物料SN详情表模型
- * @author gyh
- * 2024-02-25
+ * @author ljl
+ * 2025-08-01
  */
 @Table("T_WMS_ALLOT_DETAIL")
 @DataVersion

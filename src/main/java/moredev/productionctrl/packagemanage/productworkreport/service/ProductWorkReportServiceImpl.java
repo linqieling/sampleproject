@@ -255,6 +255,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 				scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
 						: new BigDecimal(sMap.get("PASS_QTY").toString());
 			}
+			
 
 			if (!"Y".equals(isInput)) {
 				BigDecimal lastOkQtyTotal = new BigDecimal(0);

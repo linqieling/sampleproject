@@ -53,6 +53,7 @@ public class ProjectBaseController {
 
 	private static final Logger log = LoggerFactory.getLogger(ProjectBaseController.class);
 
+
 	@Autowired
 	private ProjectBaseService projectBaseService;
 
@@ -398,5 +399,53 @@ public class ProjectBaseController {
 			// TODO: handle exception
 			return Result.fail(ResponseCode.SERVER_ERROR.getCode());
 		}
+	}
+
+
+	/**
+	 * @author ljl
+	 * @date 2025-07-30
+	 * @Description 筛选生产部只能看到自己部门的工单
+	 * @return
+	 */
+	@PostMapping("/orderSearch")
+	@ResponseBody 
+	public Response orderSearch() {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String deptId = userPrincipal.getDeptId();
+
+		//部门
+		DaoSupport daoSupport = ServiceFacade.getDaoSupport();
+		String sql = "SELECT name FROM SY_DEPT WHERE ID = ?";
+		Map<String, Object> deptList = daoSupport.queryForMap(sql, new Object[]{deptId});
+
+		String deptName = deptList.get("name").toString();
+
+		int strpos = deptName.indexOf("生产");
+		String workshop_id = " ";
+
+		int is_production = 1;
+		//当前登录人是否属于生产，2属于生产，1不属于生产   
+		if (strpos != -1) {
+			log.info("2222222222222222222-------------");
+			is_production = 2;
+			String sql1 = "SELECT id FROM T_CO_AREA WHERE AREA_NAME = ?";
+			Map<String, Object> workList = daoSupport.queryForMap(sql1, new Object[]{deptName});
+
+			workshop_id = workList.get("id").toString();
+
+		} else {
+			log.info("11111111111-------------");
+			is_production = 1;
+			workshop_id = " ";
+		}
+		log.info("333333333333333-------------");
+
+		Map<String, Object> resMap = new HashMap<String, Object>();
+		resMap.put("deptName", deptName);
+		resMap.put("is_production", is_production);
+		resMap.put("workshop_id", workshop_id);
+
+		return Result.success("success",resMap);
 	}
 }

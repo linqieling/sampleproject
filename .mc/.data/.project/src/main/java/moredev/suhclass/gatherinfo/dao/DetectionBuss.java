@@ -6,10 +6,12 @@ import com.more.fw.api.orm.tx.JdbcTransactionManager;
 import com.more.fw.api.orm.tx.JdbcTransactionStatus;
 import com.more.fw.api.result.Result;
 import com.more.fw.api.security.UserPrincipal;
+import com.more.fw.common.tools.StrKit;
 import com.more.fw.sdk.ServiceFacade;
 import com.more.fw.sdk.orm.sql.WrapperBuilder;
 import moredev.configinfo.processconfiguration.operationinformation.model.entity.CoGroup;
 import moredev.mesinfo.productionplan.productiontasks.model.entity.PmMoBase;
+import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
 import moredev.productionctrl.productioncontrol.productinput.model.form.ProductInputForm;
 import moredev.productionctrl.productioncontrol.repairmanage.model.entity.WipTracking;
@@ -367,6 +369,7 @@ public class DetectionBuss {
      * @throws Exception
      */
     public Object batchMaintenance(UserPrincipal userPrincipal, org.json.JSONObject data) {
+        ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
         JdbcTransactionManager transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
         JdbcTransactionStatus status = null;
         Map<String, Object> resMap = new HashMap<String, Object>();
@@ -383,11 +386,13 @@ public class DetectionBuss {
             if (wipTracking==null){
                 resMap.put("code","500");
                 resMap.put("msg","不存在此批次");
+                transactionManager.rollback(status);
                 return resMap;
             }
             if (scrapNum > wipTracking.getProQty().intValue()){
                 resMap.put("code","500");
                 resMap.put("msg","报废数量不能大于批次数量");
+                transactionManager.rollback(status);
                 return resMap;
             }
             RepairServiceImpl repairService = new RepairServiceImpl();
@@ -415,6 +420,7 @@ public class DetectionBuss {
                 //工序信息
                 CoGroup group = ServiceFacade.getDaoSupport().queryForBean(WrapperBuilder.create(CoGroup.class)
                         .eq(CoGroup::getGroupCode, wipTracking.getGroupCode()));
+
                 WipTrackingLot lot = new WipTrackingLot();
                 lot.setMoId(pmMoBase.getId());
                 lot.setGroupId(wipTracking.getGroupId());
@@ -427,18 +433,53 @@ public class DetectionBuss {
                 lot.setErrorName("测试异常");
                 lot.setNgQty(new BigDecimal(scrapNum));
                 lot.setOkQty(new BigDecimal("0"));
+                
                 //修改原标签数量，更新维修状态
                 String sql = "UPDATE T_WIP_TRACKING SET ERROR_FLAG = '0',PRO_QTY = ?,NG_QTY = 0,SCRAP_QTY = 0,IS_SCRAP = 'N',REPAIR_STATUS = '3',REPAIR_END_TIME = NOW(),REPAIR_USER = ? WHERE PRO_SN = ? ";
                 ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{splitNum,repairUser,batchNo });
                 sql = "UPDATE t_wip_tracking_lot SET ok_qty = ?,ng_qty = ? WHERE pro_sn = ? ";
                 ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{splitNum,0,batchNo });
-                //修改制令单投入数量
-                sql = "UPDATE t_pm_mo_base SET input_qty = input_qty - ?  WHERE mo_number = ? ";
-                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{splitNum,wipTracking.getMoNumber()});
+                Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(pmMoBase.getId(),
+                        wipTracking.getGroupId(), wipTracking.getDataAuth(), wipTracking.getWorkStationid());
+                String isInput = "Y";
+                if (groupMap != null) {
+                    isInput = groupMap.get("START_FLAG") != null ? StrKit.toString(groupMap.get("START_FLAG")) : "";
+                }
+                if ("Y".equals(isInput)){
+                    //修改制令单投入数量
+                    sql = "UPDATE t_pm_mo_base SET input_qty = input_qty - ?  WHERE mo_number = ? ";
+                    ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{splitNum,wipTracking.getMoNumber()});
+                    //修改工单投入数量
+                    sql = "UPDATE t_pm_project_base SET input_qty = input_qty - ?  WHERE id = ? ";
+                    ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{splitNum,pmMoBase.getProjectId()});
+                    //修改产品过站数量
+                    sql = "UPDATE t_wip_detail SET pro_qty = pro_qty - ?  WHERE pro_sn = ? ";
+                    ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{scrapNum,batchNo});
+                }
+                //报废条码过站
                 Map<String,Object> res = measurement.saveTrackingLot(lot);
                 if (res.get("code").toString().equals("-1")){
                     resMap.put("code","500");
                     resMap.put("msg","报废条码过站失败,失败原因："+res.get("msg"));
+                    transactionManager.rollback(status);
+                    return resMap;
+                }
+                //删除维修后良品在制信息
+                sql = "DELETE FROM t_wip_tracking WHERE pro_sn = ? ";
+                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{batchNo});
+                sql = "DELETE FROM t_wip_tracking_lot WHERE pro_sn = ? ";
+                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{batchNo});
+                //良品条码过站
+                lot.setProSn(batchNo);
+                lot.setErrorCode(null);
+                lot.setErrorName(null);
+                lot.setNgQty(new BigDecimal("0"));
+                lot.setOkQty(new BigDecimal(splitNum));
+                //更新过站数量
+                res = measurement.saveTrackingLot(lot);
+                if (res.get("code").toString().equals("-1")){
+                    resMap.put("code","500");
+                    resMap.put("msg","良品条码过站失败,失败原因："+res.get("msg"));
                     transactionManager.rollback(status);
                     return resMap;
                 }
@@ -455,7 +496,9 @@ public class DetectionBuss {
                 sql = "UPDATE t_wip_tracking_lot SET ok_qty = ?,ng_qty = ? WHERE pro_sn = ? ";
                 ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{wipTracking.getProQty(),0,batchNo });
             }
+            transactionManager.commit(status);
         }catch (Exception e){
+        	e.printStackTrace();
             resMap.put("code","500");
             resMap.put("msg","报废条码过站失败,失败原因:"+e.getMessage());
             transactionManager.rollback(status);

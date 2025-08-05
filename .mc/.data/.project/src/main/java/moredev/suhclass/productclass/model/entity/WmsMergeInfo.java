@@ -11,7 +11,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：物料合并信息表模型
  * @author suh
- * 2025-07-28
+ * 2025-08-01
  */
 @Table("T_WMS_MERGE_INFO")
 @DataVersion

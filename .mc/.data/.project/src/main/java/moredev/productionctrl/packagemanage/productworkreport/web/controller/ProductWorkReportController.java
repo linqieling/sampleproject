@@ -48,7 +48,7 @@ public class ProductWorkReportController {
 	/**
 	 * 
 	 * @MethodName: doInsertTrackingLot
-	 * @Description: 新增产品报工批次信息
+	 * @Description: 新增产品报工批次信息 
 	 * @author csj
 	 * @return Object
 	 * @date 2023-03-27

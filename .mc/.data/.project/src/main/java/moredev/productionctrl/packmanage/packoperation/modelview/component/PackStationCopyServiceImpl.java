@@ -2,6 +2,8 @@ package moredev.productionctrl.packmanage.packoperation.modelview.component;
 
 import com.more.fw.api.buss.service.FuncService;
 import com.more.fw.api.buss.view.ModelRequestContext;
+import com.more.fw.api.orm.tx.JdbcTransactionManager;
+import com.more.fw.api.orm.tx.JdbcTransactionStatus;
 import com.more.fw.api.result.Result;
 import com.more.fw.api.security.UserDetail;
 import com.more.fw.common.tools.StrKit;
@@ -46,8 +48,10 @@ public class PackStationCopyServiceImpl implements FuncService
 	public <T> T exeFunc(ModelRequestContext context) {
 		UserDetail userDetails = context.getUserPrincipal().getUserDetails();
 		Map<String, Object> resultMsg = new HashMap<String, Object>();
-//		log.info("[产品包装-临时]---------------》进入接口《----------------------");
+		JdbcTransactionManager transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
+		JdbcTransactionStatus status = null;
 		try {
+			status = transactionManager.getTransaction();
 			Map<String, Object> map = DataUtils.getAddData(context);
 			if(map == null) {
 				return (T)Result.fail("必传参数为空");
@@ -59,10 +63,8 @@ public class PackStationCopyServiceImpl implements FuncService
 			productCodeId = productCodeId.replace("[", "").replace("]", "");
 			packSn = packSn.replace(" ","");
 
-//			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
 			String packNumber;// 产品包装数
 			String minPackNumber;// 最小包装数
-
 			//获取物料信息
 			String sql = "select * from t_co_item where id = ? ";
 			List<Map<String, Object>> itemList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ productCodeId  });
@@ -77,16 +79,32 @@ public class PackStationCopyServiceImpl implements FuncService
 					"\tt1.item_id = ? ";
 			itemList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ productCodeId});
 			String checkChar = String.valueOf(itemList.get(0).get("check_char"));
-			if (!packSn.contains(checkChar) && !packSn.contains(supCode)) throw new Exception("此条码不符合检验规则！请确认产品是否无误！");
+			if (!packSn.contains(checkChar) && !packSn.contains(supCode)){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 此条码不符合检验规则！请确认产品是否无误！");
+			}
 
 			//获取条码配置信息
 			List<Map<String, Object>> list = getModelDisposition(productCodeId);
-			if (list.size() <= 0 || list.isEmpty()) throw new Exception("此产品未配置条码规则以及检验信息，请先配置！");
+			if (list.size() <= 0 || list.isEmpty()){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 此产品未配置条码规则以及检验信息，请先配置！");
+			}
 			//查询sn是否已经包装
-			if (checkPackSnIsExit(packSn) > 0) throw new Exception("此SN已包装，请勿重复扫码!");
+			if (checkPackSnIsExit(packSn) > 0){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 此SN已包装，请勿重复扫码!");
+			}
 			//SN校验长度
 			int snLength = StringUtils.isBlank(String.valueOf(list.get(0).get("sn_length"))) ? 0:Integer.parseInt(String.valueOf(list.get(0).get("sn_length")));
-			if (packSn.length() > snLength) throw new Exception("该SN超出校验长度请检查！");
+			if (packSn.length() > snLength){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 该SN超出校验长度请检查！");
+			}
 //			log.info("[产品包装-临时]---------------》校验长度  snLength ： "+snLength+"《---------------实际长度："+packSn.length());
 
 			//是否电测检验
@@ -104,20 +122,42 @@ public class PackStationCopyServiceImpl implements FuncService
 
 			List<Map<String,Object>> detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
 			//是否电测
-			if ("Y".equals(isElectricalMeasurement) && detectionList.size() < 1) throw new Exception("未查询到电测信息！");
-			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
+			if ("Y".equals(isElectricalMeasurement) && detectionList.size() < 1){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 未查询到电测信息！");
+			}
+			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 电测不合格！");
+			}
 			//是否气密
 			detectionList = checkElectricalMeasurement(packSn,"t_suh_airtight_info","SN");
-			if ("Y".equals(isAirtight) && detectionList.size() < 1) throw new Exception("未查询到气密信息！");
-			if ("Y".equals(isAirtight) && !detectionList.get(0).get("test_result").equals("OK")) throw new Exception("气密不合格！");
+			if ("Y".equals(isAirtight) && detectionList.size() < 1){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 未查询到气密信息！");
+			}
+			if ("Y".equals(isAirtight) && !detectionList.get(0).get("test_result").equals("OK")){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 气密不合格！");
+			}
 			//是否网络分析
 			detectionList = checkElectricalMeasurement(packSn,"t_suh_network_info","SN");
-			if ("Y".equals(isNetWork) && detectionList.size() < 1) throw new Exception("未查询到网络分析信息！");
-			if ("Y".equals(isNetWork) && !detectionList.get(0).get("detection_status").equals("0")) throw new Exception("网络分析不合格！");
-
+			if ("Y".equals(isNetWork) && detectionList.size() < 1){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 未查询到网络分析信息！");
+			}
+			if ("Y".equals(isNetWork) && !detectionList.get(0).get("detection_status").equals("0")){
+				resultMsg.put("code","-1");
+				resultMsg.put("msg","包装失败!");
+				return (T) Result.fail("包装失败! 网络分析不合格！");
+			}
 			//保存条码信息
 			savePrintInfo(packSn,productCodeId,packNumber,station,minPackNumber,userDetails);
-
 			String pSn = "";
 			//检查数量是否达到最小包装数
 			int minPackNum = getInProcessNum(pId);
@@ -127,18 +167,13 @@ public class PackStationCopyServiceImpl implements FuncService
 			for (int i = 1; i <= packCount/minPack; i++) {
 				if (minPackNum == i*minPack) isMinPack = true;
 			}
-//			log.info("[产品包装-临时]---------------》信息  pId ： "+pId+"《----------------------");
-//			log.info("[产品包装-临时]---------------》信息  packSn ： "+packSn+"《----------------------");
-//			log.info("[产品包装-临时]---------------》信息  productCodeId ： "+productCodeId+"《----------------------");
-//			log.info("[产品包装-临时]---------------》信息  minPackNum ： "+minPackNum+"《----------------------");
-//			log.info("[产品包装-临时]---------------》信息  packCount ： "+packCount+"《----------------------");
-//			log.info("[产品包装-临时]---------------》信息  isMinPack ： "+isMinPack+"《----------------------");
 			//取余等于0则达到最小包装数
 			if (isMinPack){
 				resultMsg.put("code","3");
 				resultMsg.put("msg","已达最小包装数！打印标签。");
 				return (T) Result.success("包装成功", resultMsg);
 			}
+			transactionManager.commit(status);
 			resultMsg.put("code","1");
 			resultMsg.put("msg","包装成功");
 			return (T) Result.success("包装成功", resultMsg);
@@ -146,6 +181,7 @@ public class PackStationCopyServiceImpl implements FuncService
 			log.error("[产品包装-临时]---------------》报错"+SyncBase.printError(e));
 			resultMsg.put("code","-1");
 			resultMsg.put("msg","包装失败!");
+			transactionManager.rollback(status);
 			return (T) Result.fail("包装失败!" + e.getMessage());
 		}
 	}
@@ -330,24 +366,14 @@ public class PackStationCopyServiceImpl implements FuncService
 
 		packSn = list.size() > 0 ? list.get(0).get("PACK_SN").toString():packSn;
 		//更新箱包主表数量
-		String sql = "WITH detail_summary AS (" +
-				"  SELECT PACK_ID, COALESCE(SUM(PRODUCTION_NUM), 0) AS total " +
-				"  FROM T_SUH_PACK_PRINT_DETAIL " +
-				"  WHERE PACK_ID = ? " +
-				"  GROUP BY PACK_ID" +
-				") " +
-				"UPDATE T_SUH_PACK_PRINT pp " +
-				"SET PACK_NUM = ds.total " +
-				"FROM detail_summary ds " +
-				"WHERE pp.ID = ?";
-		ServiceFacade.getDaoSupport().executeSQL( sql,pId,pId);
+		String sql = "UPDATE T_SUH_PACK_PRINT SET PACK_NUM = COALESCE(PACK_NUM, 0) + 1 WHERE ID = ? ";
+		ServiceFacade.getDaoSupport().executeSQL( sql,pId);
 		//更新袋包表数量
-		sql = "UPDATE t_suh_pack_print_info SET bag_num = (SELECT COALESCE(SUM(PRODUCTION_NUM), 0) FROM T_SUH_PACK_PRINT_DETAIL WHERE bag_id = ?) WHERE ID = ? ";
-		ServiceFacade.getDaoSupport().executeSQL( sql,bagId,bagId);
+		sql = "UPDATE t_suh_pack_print_info SET bag_num = COALESCE(bag_num, 0) + 1  WHERE ID = ? ";
+		ServiceFacade.getDaoSupport().executeSQL( sql,bagId);
 		//更新在制表数量
-		sql = "UPDATE T_SUH_PACK_IN_PROCESS SET PACK_NUM = (SELECT COALESCE(SUM(PRODUCTION_NUM), 0) FROM T_SUH_PACK_PRINT_DETAIL WHERE PACK_ID = ? ) WHERE PACK_SN = ? ";
-		ServiceFacade.getDaoSupport().executeSQL( sql,pId,packSn);
-
+		sql = "UPDATE T_SUH_PACK_IN_PROCESS SET PACK_NUM = COALESCE(PACK_NUM, 0) + 1  WHERE PACK_SN = ? ";
+		ServiceFacade.getDaoSupport().executeSQL( sql,packSn);
 	}
 
 }

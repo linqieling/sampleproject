@@ -81,13 +81,14 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                 transactionManager.rollback(transactionStatus);
                 resultMap.put("code",resultMap.get("code"));
                 resultMap.put("msg",resultMap.get("msg"));
+                transactionManager.rollback(transactionStatus);
                 return Result.fail(resultMap.get("code").toString(),"保存出现异常",resultMap);
             }
         }catch (Exception e){
-            transactionManager.rollback(transactionStatus);
             resultMap.put("code","-1");
             resultMap.put("msg","保存出现异常，请联系MES人员！");
             LOGGER.error("[保存电测信息接口] 保存出现异常 ------------------》" + SyncBase.printError(e));
+            transactionManager.rollback(transactionStatus);
             return Result.fail("-1","保存出现异常",resultMap);
         }
         transactionManager.commit(transactionStatus);

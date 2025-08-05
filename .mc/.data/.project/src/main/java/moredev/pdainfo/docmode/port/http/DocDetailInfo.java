@@ -152,7 +152,7 @@ public class DocDetailInfo implements IHttpService<Object> {
 			}
 			sql.append(" AND T.DATA_AUTH=:DATA_AUTH AND T4.DOC_NO=:DOC_NO ");
 			//sql.append(" ORDER BY T.RECEIVE_QTY NULLS FIRST,T.ITEM_SEQ");
-			sql.append(" ORDER BY T.ITEM_SEQ");
+			sql.append(" ORDER BY T.ITEM_SEQ DESC");
 			params.put("DATA_AUTH", dataAuth);
 			params.put("DOC_NO", docNo);
 			headTitle.put("ID", "ID");
@@ -194,7 +194,7 @@ public class DocDetailInfo implements IHttpService<Object> {
 			}
 			sql.append(" AND T.DATA_AUTH=:DATA_AUTH AND T6.DOC_NO=:DOC_NO ");
 			//sql.append(" ORDER BY T.RECEIVE_QTY NULLS FIRST,T.ITEM_SEQ");
-			sql.append(" ORDER BY T.ITEM_SEQ");
+			sql.append(" ORDER BY T.ITEM_SEQ DESC");
 			params.put("DATA_AUTH", dataAuth);
 			params.put("DOC_NO", docNo);
 			headTitle.put("ID", "ID");
@@ -272,7 +272,7 @@ public class DocDetailInfo implements IHttpService<Object> {
 			}
 			sql.append(" AND T.DATA_AUTH=:DATA_AUTH AND T4.DOC_NO=:DOC_NO ");
 //			sql.append(" ORDER BY T.OUT_QTY NULLS FIRST,T.ITEM_SEQ");
-			sql.append(" ORDER BY T.ITEM_SEQ");
+			sql.append(" ORDER BY T.ITEM_SEQ DESC");
 			params.put("DATA_AUTH", dataAuth);
 			params.put("DOC_NO", docNo);
 			headTitle.put("ID", "ID");

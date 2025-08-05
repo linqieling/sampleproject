@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：上料信息表模型
  * @author suh
- * 2025-07-22
+ * 2025-07-30
  */
 @Table("T_SC_FEEDING_RECORD_INFO")
 @DataVersion
@@ -138,6 +138,12 @@ public class ScFeedingRecordInfo implements BaseDomain {
 	@Column(name = "PRODUCT_DATE")
 	@JsonProperty("productDate")
 	private Date productDate;
+	/**
+	* 物料类型(0主料/1替代料)
+	*/
+	@Column(name = "ITEM_TYPE")
+	@JsonProperty("itemType")
+	private String itemType;
 
 	@Override
 	public String getId() {
@@ -311,6 +317,14 @@ public class ScFeedingRecordInfo implements BaseDomain {
 
 	public void setProductDate(Date productDate) {
 		this.productDate = productDate;
+	}
+
+	public String getItemType() {
+		return this.itemType;
+	}
+
+	public void setItemType(String itemType) {
+		this.itemType = itemType;
 	}
 
 

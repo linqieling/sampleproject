@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM-员工技能管理表模型
- * @author lql
- * 2025-06-27
+ * @author wrq
+ * 2025-07-30
  */
 @Table("T_EMP_SKILL_INFO")
 @DataVersion
@@ -119,6 +119,12 @@ public class EmpSkillInfo implements BaseDomain {
 	@Column(name = "EXPIRATION_TIME")
 	@JsonProperty("expirationTime")
 	private Date expirationTime;
+	/**
+	* 技能升级时间
+	*/
+	@Column(name = "LEVEL_TIME")
+	@JsonProperty("levelTime")
+	private Date levelTime;
 
 	@Override
 	public String getId() {
@@ -268,6 +274,14 @@ public class EmpSkillInfo implements BaseDomain {
 
 	public void setExpirationTime(Date expirationTime) {
 		this.expirationTime = expirationTime;
+	}
+
+	public Date getLevelTime() {
+		return this.levelTime;
+	}
+
+	public void setLevelTime(Date levelTime) {
+		this.levelTime = levelTime;
 	}
 
 

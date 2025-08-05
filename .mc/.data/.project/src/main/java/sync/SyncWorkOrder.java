@@ -72,12 +72,12 @@ public class SyncWorkOrder extends SyncBase implements Job {
                     //sbf.append("\"FilterString\": \" FBillNo = 'MO053506' \",");
                     //sbf.append("\"FilterString\": \" FSaleOrderId = 120870 AND FDocumentStatus = 'C' AND ( FStatus= '4') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
                     //OR  FStatus= '6'
-                    sbf.append("\"FilterString\": \" FCREATEDATE >= '"+maxCreateTime+"' AND FDocumentStatus = 'C' AND ( FStatus= '4' ) AND (FBillType.FNumber = '01' OR FBillType.FNumber = '02') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
-                }else{
+                    sbf.append("\"FilterString\": \" FCREATEDATE >= '"+maxCreateTime+"' AND FDocumentStatus = 'C' AND ( FStatus= '4' ) AND ( FBillType.FNumber = '02') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
+                }else{ 
                     String maxEditTime = getMaxTime(tableName, "ERP_EDIT_TIME", "ERP_EDIT_TIME");
 //                    String maxEditTime = getMaxTimeWhereAnd(tableName,"ERP_EDIT_TIME","PROJECT_TYPE","WWDD01_SYS","ERP_EDIT_TIME");
                     //sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"' AND FDocumentStatus = 'C' AND FStatus= '4' AND FCancelStatus = 'A' \",");
-                    sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"'AND FDocumentStatus = 'C' AND  ( FStatus= '4' OR  FStatus= '6') AND (FBillType.FNumber = '01' OR FBillType.FNumber = '02') AND FCancelStatus = 'A' AND FWorkShopID.FNumber IS NOT NULL  \",");
+                    sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"'AND FDocumentStatus = 'C' AND  ( FStatus= '4' OR  FStatus= '6') AND (FBillType.FNumber = '02') AND FCancelStatus = 'A' AND FWorkShopID.FNumber IS NOT NULL  \",");
                 }
                 //sbf.append("\"FilterString\": \"FBillNo IN('EPB20250721007','EPB20250721007-1') \",");
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");

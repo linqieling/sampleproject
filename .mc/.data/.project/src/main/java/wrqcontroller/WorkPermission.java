@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -19,16 +18,21 @@ import java.util.stream.Collectors;
 @RequestMapping("webmvc/api/work")
 public class WorkPermission extends wrqbase {
     private static final Logger LOGGER = LoggerFactory.getLogger(WorkPermission.class);
+
     @PostMapping("/check")
     public void WorkPermission(@RequestBody UserWorkcenterRequest request) {
         // 打印日志
         LOGGER.info("------------------------工作权限配置接口开始--------------------------------------");
         String dataauth = "FA174AFF136D496A87B65443D22357E3";
         String userid = request.getUserName();
-        List<String> workCodes = request.getGroupCodes();
+        String groupCodesStr = request.getGroupCodes(); // 获取前端发送的逗号分隔字符串
         LOGGER.info("获取用户id: {}", userid);
-        LOGGER.info("获取工作中心编号列表: {}", workCodes);
- 
+        LOGGER.info("获取工作中心编号列表: {}", groupCodesStr);
+
+        // 将逗号分隔的字符串转换为列表
+        List<String> workCodes = request.getGroupCodesAsList();
+        LOGGER.info("转换后的工作中心编号列表: {}", workCodes);
+
         // 获取主表ID
         Map<String, Object> map3 = new HashMap<>();
         map3.put("USER_ID", userid);
@@ -39,8 +43,8 @@ public class WorkPermission extends wrqbase {
         Map<String, Object> map4 = new HashMap<>();
         map4.put("ID", userid);
         String deptid = getGOD("SY_USER", map4, "DEPT_ID");
-        LOGGER.info("获取部门ID: {}", deptid);
- 
+        LOGGER.info("获取部门ID: {}",  deptid);
+
         boolean isNew = false;
         CoUserCompetence coUserCompetence = new CoUserCompetence();
         if (StrKit.isBlank(id)) {
@@ -89,7 +93,7 @@ public class WorkPermission extends wrqbase {
             List<Map<String, Object>> existingWorkCodes = getExistingWorkCodes("T_CO_USER_WORK", queryParams);
             LOGGER.info("查询子表已存在的工作中心编码完成，数量: {}", existingWorkCodes.size());
 
-            // 将查询结果转换为字符串列表，便于后续操作
+            // 将查询结果转换为字符串集合
             Set<String> existingWorkCodeSet = existingWorkCodes.stream()
                     .map(map -> (String) map.get("WORK_CODE"))
                     .collect(Collectors.toSet());
@@ -120,13 +124,11 @@ public class WorkPermission extends wrqbase {
         } else {
             LOGGER.info("主表是新增的，将直接插入子表数据");
 
-            // 获取需要新增的工作中心编码
-            Set<String> workCodesToAdd = workCodes.stream()
-                    .collect(Collectors.toSet());
-            LOGGER.info("需要插入的所有工作中心编码: {}", workCodesToAdd);
+            // 需要插入的所有工作中心编码
+            LOGGER.info("需要插入的所有工作中心编码: {}", workCodes);
 
             // 插入新的工作中心编码
-            for (String workCode : workCodesToAdd) {
+            for (String workCode : workCodes) {
                 LOGGER.info("开始插入新的工作中心编码: {}", workCode);
                 CoUserWork coUserWork = new CoUserWork();
                 coUserWork.setId(GetUUid());
@@ -144,4 +146,20 @@ public class WorkPermission extends wrqbase {
         }
 
         LOGGER.info("------------------------子表工作中心配置结束--------------------------------------");
-    }}
+    }
+
+    // 获取现有工作中心编码的方法
+    public List<Map<String, Object>> getExistingWorkCodes(String table, Map<String, Object> queryParams) {
+        // 构建查询 SQL
+        StringBuilder sql = new StringBuilder();
+        sql.append("SELECT WORK_CODE FROM ").append(table).append(" WHERE 1=1");
+
+        // 构建查询参数
+        queryParams.forEach((key, value) -> {
+            sql.append(" AND ").append(key).append(" = ?");
+        });
+
+        // 执行查询并返回结果
+        return ServiceFacade.getDaoSupport().queryForMapList(sql.toString(), queryParams.values().toArray());
+    }
+}
