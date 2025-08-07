@@ -255,7 +255,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 				scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
 						: new BigDecimal(sMap.get("PASS_QTY").toString());
 			}
-			
+
 
 			if (!"Y".equals(isInput)) {
 				BigDecimal lastOkQtyTotal = new BigDecimal(0);
@@ -330,6 +330,13 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 					return Result.fail(res);
 				}
 
+				String ngRemark = map.get("ngRemark").toString();
+				//如果存在不良备注 
+				if (ngRemark != null && !ngRemark.isEmpty()) {
+					String update_ngremark_sql = "";
+					update_ngremark_sql = "UPDATE T_WIP_TRACKING SET ng_remark = ? WHERE PRO_SN = ?";
+					ServiceFacade.getDaoSupport().executeSQL(update_ngremark_sql, new Object[] { ngRemark, ngSn });
+				}
 			}
 			//良品数量不等于0
 			if (trackingLot.getOkQty() != null && trackingLot.getOkQty().compareTo(BigDecimal.ZERO) != 0){
