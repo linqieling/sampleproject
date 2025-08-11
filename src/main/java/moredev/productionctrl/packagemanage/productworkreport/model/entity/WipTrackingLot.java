@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：产品报工批次信息表模型
- * @author suh
- * 2025-06-20
+ * @author lql
+ * 2025-08-07
  */
 @Table("T_WIP_TRACKING_LOT")
 @DataVersion
@@ -145,6 +145,12 @@ public class WipTrackingLot implements BaseDomain {
 	@Column(name = "ACTUAL_WEIGHT")
 	@JsonProperty("actualWeight")
 	private String actualWeight;
+	/**
+	* 工序拆分序号
+	*/
+	@Column(name = "SPLIT_NUM")
+	@JsonProperty("splitNum")
+	private String splitNum;
 
 	@Override
 	public String getId() {
@@ -326,6 +332,14 @@ public class WipTrackingLot implements BaseDomain {
 
 	public void setActualWeight(String actualWeight) {
 		this.actualWeight = actualWeight;
+	}
+
+	public String getSplitNum() {
+		return this.splitNum;
+	}
+
+	public void setSplitNum(String splitNum) {
+		this.splitNum = splitNum;
 	}
 
 

@@ -1,9 +1,11 @@
 package moredev.productionctrl.packagemanage.productworkreport.service;
 
+import com.more.buss.db.stockmateria.WmsStockInfo;
 import com.more.fw.api.buss.base.HttpRequestContext;
 import com.more.fw.api.enums.MapKeyCaseType;
 import com.more.fw.api.exception.ExtApiException;
 import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.orm.DaoSupport;
 import com.more.fw.api.orm.tx.JdbcTransactionManager;
 import com.more.fw.api.orm.tx.JdbcTransactionStatus;
 import com.more.fw.api.result.ResponseCode;
@@ -29,6 +31,7 @@ import moredev.productionctrl.packagemanage.productworkreport.model.vo.FeedInfoV
 import moredev.productionctrl.packagemanage.productworkreport.model.vo.MoInfoVo;
 import moredev.productionctrl.packagemanage.productworkreport.model.vo.UpFileVo;
 import moredev.suhclass.equipment.model.entity.CoMoldOnlin;
+import moredev.suhclass.productclass.model.entity.ScFeedingRecordInfo;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.json.JSONObject;
@@ -40,11 +43,12 @@ import sync.SyncBase;
 import java.math.BigDecimal;
 import java.util.*;
 
-@Service
+@Service 
 public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IProductWorkReportService {
 
 	private final Log log = LogFactory.getLog(ProductWorkReportServiceImpl.class);
 	private ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
+	private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
 	@Override
 	public Object getGroupInfo(JSONObject data) {
@@ -407,6 +411,28 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
 				}
 			}
+
+			//新增工序拆分序号字段,车次码
+			//获取当前订单工序个数
+			DaoSupport daoSupport = ServiceFacade.getDaoSupport();
+			System.out.print("AAAA1111111111111111111111");
+			String sqlCount = "SELECT COUNT(0) FROM t_wip_tracking_lot WHERE mo_id = ? AND group_id = ?";
+			int moldCount =  daoSupport.queryForInt(sqlCount, trackingLot.getMoId(), trackingLot.getGroupId());
+			System.out.print("AAAA1111111111111111111111");
+			System.out.print(moldCount);
+			System.out.print("AAAA22222222222222222222222");
+			//修改工序拆分序号字段，不良-1
+			if (trackingLot.getProSn() != null) {
+				String moldUpdate = "UPDATE t_wip_tracking_lot SET split_num = ? WHERE pro_sn = ?";
+				daoSupport.executeSQL(moldUpdate, String.valueOf(moldCount), trackingLot.getProSn());
+			}
+
+			if (ngSn != null) {
+				String moldUpdate = "UPDATE t_wip_tracking_lot SET split_num = ? WHERE pro_sn = ?";
+				daoSupport.executeSQL(moldUpdate, String.valueOf(moldCount - 1), ngSn);
+			}
+
+
 			// 事务提交
 			transactionManager.commit(transactionStatus);
 
@@ -666,6 +692,182 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(), e.toString());
 		}
 		return res;
+	}
+
+	/**
+	 * 保存物料上料（新）
+	 * @param data
+	 * @Author: ljl
+	 * @ChangeLog: 2025-8-10 ljl 创建方法 
+	 * @return
+	 */
+	public Object saveFeedingInfo(JSONObject data) {
+		//数据库事务
+		JdbcTransactionManager transactionManager = null;
+		JdbcTransactionStatus transactionStatus = null;
+		String res = "";
+		try {
+			transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
+			transactionStatus = transactionManager.getTransaction();
+
+			UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+			String dataAuth = userPrincipal.getDataAuth();
+			String itemSn = data.optString("itemSn");
+			BigDecimal itemQty = null == data.optString("itemQty") ? new BigDecimal(0)
+					: new BigDecimal(data.optString("itemQty"));
+			String moId = data.optString("moId");
+			String workStationId = data.optString("workStationId");
+
+
+
+			//判断sn和qty不能为空
+			if ((itemSn == null) ) {
+				transactionManager.rollback(transactionStatus);
+				res = "物料sn不能为空";
+				return Result.fail(res);
+			}
+			if (itemQty.compareTo(BigDecimal.ZERO) <= 0 ) { 
+				transactionManager.rollback(transactionStatus);
+				res = "物料数量必须大于0";
+				return Result.fail(res); 
+			}
+
+			//制令单详情
+			String mo_base_sql = "SELECT t.*,t2.id as model_id,t3.item_code FROM T_PM_MO_BASE t " +
+					"LEFT JOIN T_CO_BOM t2 ON t2.id = t.model_code_id " +
+					"LEFT JOIN T_CO_ITEM t3 ON t3.id = t2.item_code_id " +
+					"WHERE t.id = ? LIMIT 1";
+
+			List<Map<String, Object>> mo_base = ServiceFacade.getDaoSupport().queryForMapList(mo_base_sql, new Object[]{ moId });
+
+			//制令单产品料号
+			String mo_number = mo_base.get(0).get("mo_number").toString();
+			String item_code = mo_base.get(0).get("item_code").toString();
+			String model_id = mo_base.get(0).get("model_id").toString();
+			String area_id = mo_base.get(0).get("area_id").toString();
+
+			LOGGER.info("2025-0810----------------------------");
+			LOGGER.info(item_code);
+			LOGGER.info("2025-081022222222222222222222222222222222");
+
+			//判读该sn是否在车间仓 item_code
+			String stock_info_sql = "SELECT * FROM T_WMS_STOCK_INFO WHERE item_sn = ? AND  status = '2' AND wh_id = 'c78a631625fe4906993cceb9c298c6a5' AND district_id IS NOT NULL";
+			List<Map<String, Object>> stock_info = ServiceFacade.getDaoSupport().queryForMapList(stock_info_sql, new Object[]{ itemSn });
+			if (stock_info == null || stock_info.size() == 0) {
+				transactionManager.rollback(transactionStatus);
+				res = "该物料SN不在车间仓";
+				return Result.fail(res);
+			}
+
+			Map<String, Object> stockMap = stock_info.get(0);
+			if (stockMap == null) {
+				transactionManager.rollback(transactionStatus);
+				return Result.fail("库存记录为空");
+			}
+
+			// 上料料号（添加空值判断）
+			String feeding_item_code = stockMap.get("item_code") != null ? stockMap.get("item_code").toString() : "";
+			String feeding_item_code_id = stockMap.get("item_code_id") != null ? stockMap.get("item_code_id").toString() : "";
+			String item_lot = stockMap.get("item_lot") != null ? stockMap.get("item_lot").toString() : "";
+			String supplier_id = stockMap.get("supplier_id") != null ? stockMap.get("supplier_id").toString() : "";
+			String wh_id = stockMap.get("wh_id") != null ? stockMap.get("wh_id").toString() : "";
+			String district_id = stockMap.get("district_id") != null ? stockMap.get("district_id").toString() : "";
+			String storage_id = stockMap.get("storage_id") != null ? stockMap.get("storage_id").toString() : "";
+			Date product_date = stockMap.get("product_date") instanceof Date ? (Date) stockMap.get("product_date") : null;
+			String stock_id = stockMap.get("id") != null ? stockMap.get("id").toString() : "";
+
+
+			//获取工序信息
+			String co_area_sql = "SELECT t.*,t2.id as group_id FROM t_co_area t LEFT JOIN t_co_group t2 ON t.group_code = t2.group_code WHERE t.ID = ? ";
+			List<Map<String, Object>> co_area = ServiceFacade.getDaoSupport().queryForMapList(co_area_sql, new Object[]{ workStationId });
+			if (co_area == null || co_area.size() == 0) {
+				transactionManager.rollback(transactionStatus);
+				res = "工序数据错误！";
+				return Result.fail(res);
+			}
+			String group_id = co_area.get(0).get("group_id").toString();
+
+			//假设当前是替代料，获取主料ID
+			String item_replace_sql = "SELECT * FROM T_CO_ITEM_REPLACE  WHERE replace_item_id = ?";
+			List<Map<String, Object>> item_replace = ServiceFacade.getDaoSupport().queryForMapList(item_replace_sql, new Object[]{ feeding_item_code_id });
+			String replace_item_id = "";
+			if (item_replace != null && item_replace.size() > 0) {
+				replace_item_id = item_replace.get(0).get("main_item_id").toString();
+			}
+
+			//判断该sn是否是当前工序管控物料或者替代料
+			String co_tech_item_sql = "SELECT t.* FROM T_CO_TECH_ITEM t LEFT JOIN T_CO_TECH_ITEM_SUB t2 ON t2.ti_id = t.id WHERE t.group_id = ? AND t.model_code_id = ? AND t2.item_code_id = ? OR t2.item_code_id = ?";
+			List<Map<String, Object>> co_tech_item = ServiceFacade.getDaoSupport().queryForMapList(co_tech_item_sql, new Object[]{ group_id, model_id, feeding_item_code_id,  replace_item_id});
+
+			if (co_tech_item == null || co_tech_item.size() == 0) {
+				transactionManager.rollback(transactionStatus);
+				res = "该物料非管控物料！";
+				return Result.fail(res);
+			}
+
+			//判断主料还是替代料
+			String tech_item_code_id = (co_tech_item != null && !co_tech_item.isEmpty()
+					&& co_tech_item.get(0) != null
+					&& co_tech_item.get(0).get("item_code_id") != null)
+					? co_tech_item.get(0).get("item_code_id").toString()
+					: "";
+			String item_type = "0";
+			if (tech_item_code_id.equals(replace_item_id)) {
+				item_type = "1";
+			}
+
+			//判断投料数量是否大于库存数量 
+			BigDecimal stockItemQty =  new BigDecimal(stock_info.get(0).get("item_qty").toString());;
+			if (itemQty.compareTo(stockItemQty) > 0) {
+				transactionManager.rollback(transactionStatus);
+				res = "投料数量大于库存";
+				return Result.fail(res);
+			}
+
+			//保存上料信息
+			ScFeedingRecordInfo feedingRecordInfo = new ScFeedingRecordInfo();
+			feedingRecordInfo.setId(SyncBase.GetUUid());
+			feedingRecordInfo.setCreateTime(new Date());
+			feedingRecordInfo.setCreateUser(userPrincipal.getUserId());
+			feedingRecordInfo.setDataAuth(dataAuth);
+
+			feedingRecordInfo.setMoNumber(mo_number);
+			feedingRecordInfo.setItemSn(itemSn);
+			feedingRecordInfo.setWorkstionId(workStationId);
+			feedingRecordInfo.setAreaId(area_id);
+			feedingRecordInfo.setFeedQty(itemQty);
+			feedingRecordInfo.setItemCodeId(feeding_item_code_id);
+			feedingRecordInfo.setItemLot(item_lot);
+			feedingRecordInfo.setSupplierId(supplier_id);
+			feedingRecordInfo.setWhId(wh_id);
+			feedingRecordInfo.setStorageId(storage_id);
+			feedingRecordInfo.setDistrictId(district_id);
+			feedingRecordInfo.setProductDate(product_date);
+			feedingRecordInfo.setItemType(item_type);
+			daoSupport.insert(feedingRecordInfo);
+
+
+			//更新库存，等于0就删除库存条码T_WMS_STOCK_INFO
+			WmsStockInfo wmsStockInfo = new WmsStockInfo();
+			if (itemQty.compareTo(stockItemQty) == 0) {
+				wmsStockInfo.setId(stock_id);
+				daoSupport.delete(wmsStockInfo);
+			} else {
+				BigDecimal difference = stockItemQty.subtract(itemQty);
+				wmsStockInfo.setId(stock_id);
+				wmsStockInfo.setItemQty(difference);
+				daoSupport.update(wmsStockInfo);
+			}
+
+			// 事务提交
+			transactionManager.commit(transactionStatus);
+			return Result.success("扣料成功");
+		} catch (Exception e) {
+			// 事务回滚
+			transactionManager.rollback(transactionStatus);
+			return Result.fail("扣料失敗");
+		}
+
 	}
 
 	/**
@@ -1004,6 +1206,11 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
 	public List<FeedInfoVo> getFeedInfo(String workStationId, String moId) {
 		List<FeedInfoVo> feedInfoVos = productWorkReportDaoImpl.getFeedInfo(workStationId, moId);
+		return feedInfoVos;
+	}
+
+	public List<FeedInfoVo> getFeedInfoNew(String workStationId, String moId) {
+		List<FeedInfoVo> feedInfoVos = productWorkReportDaoImpl.getFeedInfoNew(workStationId, moId);
 		return feedInfoVos;
 	}
 

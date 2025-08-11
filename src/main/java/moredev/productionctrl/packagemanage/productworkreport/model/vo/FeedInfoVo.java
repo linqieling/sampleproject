@@ -38,9 +38,19 @@ public class FeedInfoVo {
 	@JsonProperty("controlQty")
 	private String controlQty;
 
+
+	@Column(name = "PLAN_QTY")
+	@JsonProperty("planQty")
+	private String planQty;
+
+
 	@Column(name = "ONLINE_QTY")
 	@JsonProperty("onlineQty")
 	private String onlineQty;
+
+	@Column(name = "TOTAL_FEED_QTY")
+	@JsonProperty("totalFeedQty")
+	private Integer totalFeedQty;
 
 	public String getIsFeed() {
 		return isFeed;
@@ -102,9 +112,31 @@ public class FeedInfoVo {
 		return onlineQty;
 	}
 
-	public void setOnlineQty(String onlineQty) {
-		this.onlineQty = onlineQty;
+
+
+	public Integer getTotalFeedQty() {
+		return totalFeedQty; 
 	}
+
+	public void setTotalFeedQty(Integer totalFeedQty) {
+		this.totalFeedQty = totalFeedQty;
+	}
+
+
+	public void setOnlineQty(String onlineQty) {
+		this.onlineQty = onlineQty; 
+	}
+
+
+	public String getPlanQty() {
+		return planQty;
+	} 
+
+	public void setPlanQty(String planQty) {
+		this.planQty = planQty;
+	}
+
+
 
 }
 

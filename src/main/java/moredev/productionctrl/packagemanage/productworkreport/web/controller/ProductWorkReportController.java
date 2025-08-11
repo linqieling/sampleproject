@@ -5,6 +5,7 @@ import com.more.fw.api.mvc.context.HttpRequestContextHolder;
 import com.more.fw.api.result.Result;
 import com.more.fw.api.security.UserPrincipal;
 import com.more.fw.sdk.ServiceFacade;
+import com.more.mes.base.customer.func.CustomerInsertHandler;
 import moredev.baseinfo.configurationcenter.materiel.materialinfo.model.entity.CoItem;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.PmProjectDetailVo;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.ProcessPassVo;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  *
@@ -143,8 +147,27 @@ public class ProductWorkReportController {
 	}
 
 	/**
+	 * @Description: 保存投料信息(新)
+	 * @Param: userPrincipal 用户信息
+	 * @Param: map 前端请求信息
+	 * @Return: Object 返回结果
+	 * @Author: ljl
+	 * @ChangeLog: 2025-8-10 ljl 创建方法
+	 */
+	@PostMapping("/saveFeedingInfo")
+	@ResponseBody
+	@RepeatSubmit
+	public Object saveFeedingInfo() {
+		LOGGER.info("bb11111111111111111111111111111111111111");
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return productWorkReportServiceImpl.saveFeedingInfo(data);
+	}
+
+	/**
 	 * 
-	 * @Description:根据制令单ID获取工单bom信息
+	 * @Description:根据制令单ID获取工单bom信息 
 	 * @author csj
 	 * @date 2023年3月29日 上午9:59:50
 	 * @return
@@ -270,7 +293,6 @@ public class ProductWorkReportController {
 	}
 
 
-
 	/**
 	 * 
 	 * @Description:根据制令单ID获取ESOP信息
@@ -371,6 +393,30 @@ public class ProductWorkReportController {
 		List<FeedInfoVo> feedInfoVos = productWorkReportServiceImpl.getFeedInfo(workStationId, moId);
 		return Result.success(feedInfoVos);
 	}
+
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(CustomerInsertHandler.class);
+
+	/**
+	 *
+	 * @Description: 获取投料的信息
+	 * @author hqj
+	 * @date 2025年8月8日 下午2:12:22
+	 * @return 
+	 */
+	@PostMapping("/getFeedInfoNew")
+	@ResponseBody
+	public Object getFeedInfoNew() {
+		LOGGER.info("AA11111111111111111111111111111111111111");
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		String workStationId = data.optString("workStationId");
+		String moId = data.optString("moId");
+		List<FeedInfoVo> feedInfoVos = productWorkReportServiceImpl.getFeedInfoNew(workStationId, moId);
+		return Result.success(feedInfoVos);
+	}
+
+
 
 
 	/**

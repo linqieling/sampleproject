@@ -1428,6 +1428,64 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 	}
 
 
+
+	public List<FeedInfoVo> getFeedInfoNew(String workStationId, String moId) {
+		CoArea coArea = daoSupport.find(workStationId, CoArea.class);
+		PmMoBase moBase = daoSupport.find(moId, PmMoBase.class);
+		IWrapper<CoGroup> gWrapper = WrapperBuilder.create(CoGroup.class);
+		gWrapper.eq(CoGroup::getDataAuth, coArea.getDataAuth()).eq(CoGroup::getGroupCode, coArea.getGroupCode());
+		CoGroup coGroup = daoSupport.find(gWrapper);
+
+		String selectSql = " SELECT T.ITEM_CODE_ID,T.CONTROL_QTY,T.IS_OPTIONAL,T2.ITEM_CODE,T2.ITEM_NAME,T2.ITEM_SPEC,COALESCE(T4.ONLINE_QTY, 0) AS ONLINE_QTY,COALESCE(SUM(T5.feed_qty), 0) AS TOTAL_FEED_QTY"
+				+ " FROM T_CO_TECH_ITEM_SUB T "
+				+ " LEFT JOIN T_CO_ITEM T2 ON T.ITEM_CODE_ID = T2.ID "
+				+ " LEFT JOIN (SELECT ITEM_CODE_STATION AS ITEM_CODE_ID,SUM(ITEM_QTY) AS ONLINE_QTY "
+				+ " FROM T_WIP_STATION_ITEM WHERE WORKSTATION_ID = ? AND MO_NUMBER = ? "
+				+ " GROUP BY ITEM_CODE_STATION) T4 ON T.ITEM_CODE_ID = T4.ITEM_CODE_ID " 
+				+ " LEFT JOIN t_sc_feeding_record_info T5 ON T5.ITEM_CODE_ID = T.ITEM_CODE_ID AND T5.workstion_id = ? AND T5.MO_NUMBER = ? "
+				+ " WHERE T.TI_ID IN (SELECT ID FROM T_CO_TECH_ITEM WHERE MODEL_CODE_ID = ? AND GROUP_ID = ? AND PRODUCT_STEP = ?) "
+				+ " AND NOT EXISTS(SELECT 1 FROM T_CO_TECH_ITEM_RULE WHERE ITEM_CODE_ID = T.item_code_id AND data_auth = T.data_auth AND is_enabled = 'Y') "
+				+ " GROUP BY T.ITEM_CODE_ID, T.CONTROL_QTY,T.IS_OPTIONAL, T2.ITEM_CODE,T2.ITEM_NAME,T2.ITEM_SPEC,T4.ONLINE_QTY ";
+ 
+		List<FeedInfoVo> feedInfoVos = daoSupport.queryForBeanList(selectSql,
+				new Object[] { workStationId, moBase.getMoNumber(), workStationId,  moBase.getMoNumber(), moBase.getModelCodeId(), coGroup.getId(),
+						moBase.getProductStep() },
+				FeedInfoVo.class);
+
+		LOGGER.debug("feedInfoVos 内容: {}", feedInfoVos); 
+//		LOGGER.info("55555555555555555555555555"+feedInfoVos.size());
+
+		if (feedInfoVos != null) {
+			feedInfoVos.removeIf(Objects::isNull);
+			for (FeedInfoVo feedInfoVo : feedInfoVos) {
+				//是否投料：根据投料数量判断
+				Integer qty = feedInfoVo.getTotalFeedQty();
+				if (qty != null && qty > 0){
+					feedInfoVo.setIsFeed("Y");
+				} else {
+					feedInfoVo.setIsFeed("N");
+				}
+
+				String control_qty = feedInfoVo.getControlQty();
+				BigDecimal plan_qty = moBase.getPlanQty();
+				//需投料数量
+				if (control_qty != null && plan_qty != null){
+					BigDecimal control = new BigDecimal(control_qty);
+					BigDecimal plan_num = control.multiply(plan_qty);
+					feedInfoVo.setPlanQty(plan_num.toString());
+				} else {
+					feedInfoVo.setPlanQty("0");
+				}
+
+			}
+		}
+
+		return feedInfoVos;
+	}
+
+
+
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(CustomerInsertHandler.class);
 
 	public List<ProcessPassVo> getProcessPass(String moNumber, String groupCode) {

@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：产品在制表模型
- * @author wzy
- * 2024-04-23
+ * @author diguang.li
+ * 2025-08-08
  */
 @Table("T_WIP_TRACKING")
 @DataVersion
@@ -24,6 +24,18 @@ public class WipTracking implements BaseDomain {
 	@Column(name = "ID", pk = true)
 	@JsonProperty("id")
 	private String id;
+	/**
+	* 品质状态  0正常  1不良  2维修  3报废
+	*/
+	@Column(name = "ERROR_FLAG")
+	@JsonProperty("errorFlag")
+	private String errorFlag;
+	/**
+	* 产品SN
+	*/
+	@Column(name = "PRO_SN")
+	@JsonProperty("proSn")
+	private String proSn;
 	/**
 	* 部门
 	*/
@@ -97,17 +109,17 @@ public class WipTracking implements BaseDomain {
 	@JsonProperty("workStationsn")
 	private String workStationsn;
 	/**
-	* 流程工序ID（T_CO_TECHNICS_ROUTE_GROUP）
-	*/
-	@Column(name = "GROUP_ID")
-	@JsonProperty("groupId")
-	private String groupId;
-	/**
 	* 流程结束（Y、N）
 	*/
 	@Column(name = "ROUTE_END")
 	@JsonProperty("routeEnd")
 	private String routeEnd;
+	/**
+	* 流程工序ID（T_CO_TECHNICS_ROUTE_GROUP）
+	*/
+	@Column(name = "GROUP_ID")
+	@JsonProperty("groupId")
+	private String groupId;
 	/**
 	* 单面结束（Y、N）
 	*/
@@ -139,12 +151,6 @@ public class WipTracking implements BaseDomain {
 	@JsonProperty("isFreeze")
 	private String isFreeze;
 	/**
-	* 产品SN
-	*/
-	@Column(name = "PRO_SN")
-	@JsonProperty("proSn")
-	private String proSn;
-	/**
 	* 产品数量
 	*/
 	@Column(name = "PRO_QTY")
@@ -157,17 +163,17 @@ public class WipTracking implements BaseDomain {
 	@JsonProperty("modelCode")
 	private String modelCode;
 	/**
-	* 制令单号
-	*/
-	@Column(name = "MO_NUMBER")
-	@JsonProperty("moNumber")
-	private String moNumber;
-	/**
 	* 客户编码
 	*/
 	@Column(name = "CUST_CODE")
 	@JsonProperty("custCode")
 	private String custCode;
+	/**
+	* 制令单号
+	*/
+	@Column(name = "MO_NUMBER")
+	@JsonProperty("moNumber")
+	private String moNumber;
 	/**
 	* 产品批次
 	*/
@@ -228,12 +234,6 @@ public class WipTracking implements BaseDomain {
 	@Column(name = "OPERATOR")
 	@JsonProperty("operator")
 	private String operator;
-	/**
-	* 品质状态  0正常  1不良  2维修  3报废
-	*/
-	@Column(name = "ERROR_FLAG")
-	@JsonProperty("errorFlag")
-	private String errorFlag;
 	/**
 	* 是否报废（Y、N）
 	*/
@@ -324,6 +324,18 @@ public class WipTracking implements BaseDomain {
 	@Column(name = "REPAIR_QTY")
 	@JsonProperty("repairQty")
 	private BigDecimal repairQty;
+	/**
+	* 不良备注
+	*/
+	@Column(name = "NG_REMARK")
+	@JsonProperty("ngRemark")
+	private String ngRemark;
+	/**
+	* 模具ID
+	*/
+	@Column(name = "MOLD_ID")
+	@JsonProperty("moldId")
+	private String moldId;
 
 	@Override
 	public String getId() {
@@ -333,6 +345,22 @@ public class WipTracking implements BaseDomain {
 	@Override
 	public void setId(String id) {
 		this.id = id;
+	}
+
+	public String getErrorFlag() {
+		return this.errorFlag;
+	}
+
+	public void setErrorFlag(String errorFlag) {
+		this.errorFlag = errorFlag;
+	}
+
+	public String getProSn() {
+		return this.proSn;
+	}
+
+	public void setProSn(String proSn) {
+		this.proSn = proSn;
 	}
 
 	@Override
@@ -443,20 +471,20 @@ public class WipTracking implements BaseDomain {
 		this.workStationsn = workStationsn;
 	}
 
-	public String getGroupId() {
-		return this.groupId;
-	}
-
-	public void setGroupId(String groupId) {
-		this.groupId = groupId;
-	}
-
 	public String getRouteEnd() {
 		return this.routeEnd;
 	}
 
 	public void setRouteEnd(String routeEnd) {
 		this.routeEnd = routeEnd;
+	}
+
+	public String getGroupId() {
+		return this.groupId;
+	}
+
+	public void setGroupId(String groupId) {
+		this.groupId = groupId;
 	}
 
 	public String getScEnd() {
@@ -499,14 +527,6 @@ public class WipTracking implements BaseDomain {
 		this.isFreeze = isFreeze;
 	}
 
-	public String getProSn() {
-		return this.proSn;
-	}
-
-	public void setProSn(String proSn) {
-		this.proSn = proSn;
-	}
-
 	public BigDecimal getProQty() {
 		return this.proQty;
 	}
@@ -523,20 +543,20 @@ public class WipTracking implements BaseDomain {
 		this.modelCode = modelCode;
 	}
 
-	public String getMoNumber() {
-		return this.moNumber;
-	}
-
-	public void setMoNumber(String moNumber) {
-		this.moNumber = moNumber;
-	}
-
 	public String getCustCode() {
 		return this.custCode;
 	}
 
 	public void setCustCode(String custCode) {
 		this.custCode = custCode;
+	}
+
+	public String getMoNumber() {
+		return this.moNumber;
+	}
+
+	public void setMoNumber(String moNumber) {
+		this.moNumber = moNumber;
 	}
 
 	public String getProLot() {
@@ -617,14 +637,6 @@ public class WipTracking implements BaseDomain {
 
 	public void setOperator(String operator) {
 		this.operator = operator;
-	}
-
-	public String getErrorFlag() {
-		return this.errorFlag;
-	}
-
-	public void setErrorFlag(String errorFlag) {
-		this.errorFlag = errorFlag;
 	}
 
 	public String getIsScrap() {
@@ -745,6 +757,22 @@ public class WipTracking implements BaseDomain {
 
 	public void setRepairQty(BigDecimal repairQty) {
 		this.repairQty = repairQty;
+	}
+
+	public String getNgRemark() {
+		return this.ngRemark;
+	}
+
+	public void setNgRemark(String ngRemark) {
+		this.ngRemark = ngRemark;
+	}
+
+	public String getMoldId() {
+		return this.moldId;
+	}
+
+	public void setMoldId(String moldId) {
+		this.moldId = moldId;
 	}
 
 
