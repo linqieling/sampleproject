@@ -41,6 +41,8 @@ import org.springframework.stereotype.Service;
 import sync.SyncBase;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service 
@@ -151,9 +153,42 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		JdbcTransactionManager transactionManager = null;
 		JdbcTransactionStatus transactionStatus = null;
 		WipTrackingLot trackingLot = null;
+		String pro_sn = "";
 		String dataAuth = userPrincipal.getDataAuth();
 		Map<String, Object> resMap = new HashMap<String, Object>();
 		try {
+			pro_sn = String.valueOf(map.get("proSn"));
+			String group_type = String.valueOf(map.get("groupType"));
+
+			//中末批次包装流水号-每天重置排序更新
+			if ("4".equals(group_type) ) {
+				//查询今天包装数
+//				String sql = "select COUNT(*) from t_wip_tracking t1 left join t_co_group t2 on t1.group_code = t2.group_code where t2.group_type = '4' AND DATE(t1.create_time) = ?";
+//				int packNum = ServiceFacade.getDaoSupport().queryForInt(sql, LocalDate.now() ) + 1;
+//				String packNum_1 = String.format("%05d", packNum % 100000);
+//				String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+//				pro_sn = "PC-" + today + packNum_1;
+
+				//查询今天包装数
+				String sql = "select * from t_wip_tracking t1 left join t_co_group t2 on t1.group_code = t2.group_code where " +
+						"t2.group_type = '4' AND DATE(t1.create_time) = ? order by t1.create_time DESC limit 1;";
+				List <Map<String, Object>>  packList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {LocalDate.now()});
+
+				//截取后五位数
+				if (packList.size() != 0) {
+					String old_pro_sn = packList.get(0).get("pro_sn").toString();
+					int lastFive = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 5));
+					String packNum_1 = String.format("%05d", lastFive + 1 % 100000);
+					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+					pro_sn = "PC-" + today + packNum_1;
+				} else {
+					String newLastFive = "00001";
+					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+					pro_sn = "PC-" + today + newLastFive;
+				}
+
+			}
+
 			transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
 			transactionStatus = transactionManager.getTransaction();
 			trackingLot = JsonKit.fromJsonI18n(JsonKit.toJson(map), WipTrackingLot.class);
@@ -314,7 +349,8 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			String ngSn = "";
 			//存在ng数量打印两张条码
 			if (trackingLot.getNgQty() != null && trackingLot.getNgQty().compareTo(BigDecimal.ZERO) != 0){
-				ngSn = trackingLot.getProSn()+"-1";
+//				ngSn = trackingLot.getProSn()+"-1";
+				ngSn = pro_sn+"-1";
 				productWorkReportDaoImpl.saveTrackingLot(IdKit.fastSimpleUUID(), dataAuth, DateKit.currentTime(),
 						userPrincipal.getUserId(), ngSn, trackingLot.getGroupId(),
 						new BigDecimal(0),
@@ -345,7 +381,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			//良品数量不等于0
 			if (trackingLot.getOkQty() != null && trackingLot.getOkQty().compareTo(BigDecimal.ZERO) != 0){
 				productWorkReportDaoImpl.saveTrackingLot(IdKit.fastSimpleUUID(), dataAuth, DateKit.currentTime(),
-						userPrincipal.getUserId(), trackingLot.getProSn(), trackingLot.getGroupId(),
+						userPrincipal.getUserId(), pro_sn, trackingLot.getGroupId(),
 						null == trackingLot.getOkQty() ? new BigDecimal(0) : trackingLot.getOkQty(),
 						new BigDecimal(0), DateKit.currentTime(),
 						trackingLot.getReportUser(),
@@ -353,7 +389,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 						trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
 						trackingLot.getMoId(),trackingLot.getActualWeight());
 
-				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, trackingLot.getProSn(),
+				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, pro_sn,
 						trackingLot.getWorkStationId(), workStationSn, userPrincipal.getLoginName(),
 						userPrincipal.getLocale(), moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),
 						"", "", "0" + "", "", "", "");
@@ -422,9 +458,9 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			System.out.print(moldCount);
 			System.out.print("AAAA22222222222222222222222");
 			//修改工序拆分序号字段，不良-1
-			if (trackingLot.getProSn() != null) {
+			if (pro_sn != null) {
 				String moldUpdate = "UPDATE t_wip_tracking_lot SET split_num = ? WHERE pro_sn = ?";
-				daoSupport.executeSQL(moldUpdate, String.valueOf(moldCount), trackingLot.getProSn());
+				daoSupport.executeSQL(moldUpdate, String.valueOf(moldCount), pro_sn);
 			}
 
 			if (ngSn != null) {
@@ -441,7 +477,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			resMap.put("outputQty", outputQty);
 			resMap.put("isInput", isInput);
 			resMap.put("isEndput", isEndput);
-			resMap.put("proSn", trackingLot.getProSn());
+			resMap.put("proSn", pro_sn);
 			resMap.put("ngSn", ngSn);
 			resMap.put("groupType", groupType);
 			resMap.put("isPrint", isPrint);
