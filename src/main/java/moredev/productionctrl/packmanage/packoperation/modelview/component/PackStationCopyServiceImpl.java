@@ -18,10 +18,7 @@ import org.apache.commons.logging.LogFactory;
 import sync.SyncBase;
 
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @Title （临时）包装生产
@@ -102,10 +99,36 @@ public class PackStationCopyServiceImpl implements FuncService
 			//条码生成规则ID
 			packRuleId = String.valueOf(list.get(0).get("configure_id"));
 
-			List<Map<String,Object>> detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
-			//是否电测
-			if ("Y".equals(isElectricalMeasurement) && detectionList.size() < 1) throw new Exception("未查询到电测信息！");
-			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
+//			List<Map<String,Object>> detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
+//			//是否电测
+//			if ("Y".equals(isElectricalMeasurement) && detectionList.size() < 1) throw new Exception("未查询到电测信息！");
+//			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
+
+			List<Map<String,Object>> detectionList = new ArrayList<>();
+
+			//判断三个表的电测数据
+			if ("Y".equals(isElectricalMeasurement)) {
+				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
+				String testStation = DataUtils.getMapString(map, "testStation");
+				if ("2".equals(testStation)) {
+					detectionList = checkElectricalMeasurement(packSn,"t_sc_hb_em","COUNTER");
+					//是否电测
+					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
+					if (!detectionList.get(0).get("testresult").equals("NG")) throw new Exception("电测不合格！");
+				} else if ("3".equals(testStation)) {
+					detectionList = checkElectricalMeasurement(packSn,"t_sc_yj_em","TEST_SN");
+					//是否电测
+					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
+					if (!detectionList.get(0).get("test_result").equals("ng")) throw new Exception("电测不合格！");
+				} else {
+					detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
+					//是否电测
+					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
+					if (!detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
+				}
+				
+			}
+
 			//是否气密
 			detectionList = checkElectricalMeasurement(packSn,"t_suh_airtight_info","SN");
 			if ("Y".equals(isAirtight) && detectionList.size() < 1) throw new Exception("未查询到气密信息！");
@@ -179,6 +202,7 @@ public class PackStationCopyServiceImpl implements FuncService
 		String sql = "SELECT * FROM "+tableName+"  WHERE "+columnName+" = ? ORDER BY create_time desc LIMIT 1";
 		return ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{sn});
 	}
+
 
 	/**
 	 * 获取当前包装产品在制信息

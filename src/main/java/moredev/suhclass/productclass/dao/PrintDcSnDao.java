@@ -50,13 +50,13 @@ public class PrintDcSnDao {
         int okQty = Integer.parseInt(String.valueOf(list.get(0).get("ok_qty")));
         sql = "SELECT COUNT(1) count FROM t_sc_em_print WHERE batch_no = ? ";
         count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ batchNo });
-//        if (okQty == count){
-//            map.put("code","2");
-//            map.put("msg","失败，批次号已获取上限！");
-//            map.put("batchNo",null);
-//            return map;
-//        }
-        //获取批次条码基础信息
+        if (okQty == count){
+            map.put("code","2");
+            map.put("msg","失败，批次号已获取上限！");
+            map.put("batchNo",null);
+            return map;
+        }
+        //获取批次条码基础信息 
         sql = "SELECT \n" +
                 "  t.dept_id,\n" +
                 "\tt.data_auth,\n" +
