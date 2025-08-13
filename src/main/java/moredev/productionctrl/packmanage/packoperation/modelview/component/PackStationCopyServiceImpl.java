@@ -106,7 +106,7 @@ public class PackStationCopyServiceImpl implements FuncService
 
 			List<Map<String,Object>> detectionList = new ArrayList<>();
 
-			//判断三个表的电测数据
+			//判断三个表的电测数据 
 			if ("Y".equals(isElectricalMeasurement)) {
 				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
 				String testStation = DataUtils.getMapString(map, "testStation");
@@ -114,19 +114,19 @@ public class PackStationCopyServiceImpl implements FuncService
 					detectionList = checkElectricalMeasurement(packSn,"t_sc_hb_em","COUNTER");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
-					if (!detectionList.get(0).get("testresult").equals("NG")) throw new Exception("电测不合格！");
+					if (!detectionList.get(0).get("testresult").equals("OK")) throw new Exception("电测不合格！");
 				} else if ("3".equals(testStation)) {
 					detectionList = checkElectricalMeasurement(packSn,"t_sc_yj_em","TEST_SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
-					if (!detectionList.get(0).get("test_result").equals("ng")) throw new Exception("电测不合格！");
+					if (!detectionList.get(0).get("test_result").equals("ok")) throw new Exception("电测不合格！");
 				} else {
 					detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
 				}
-				
+
 			}
 
 			//是否气密
