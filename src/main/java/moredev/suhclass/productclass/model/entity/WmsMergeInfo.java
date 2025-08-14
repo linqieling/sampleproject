@@ -4,14 +4,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.Table;
 import com.more.fw.api.orm.annotation.DataVersion;
 
+import java.math.BigDecimal;
 import com.more.fw.api.buss.orm.model.BaseDomain;
 import java.util.Date;
 import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：物料合并信息表模型
- * @author suh
- * 2025-07-28
+ * @author ljl
+ * 2025-08-14
  */
 @Table("T_WMS_MERGE_INFO")
 @DataVersion
@@ -83,6 +84,18 @@ public class WmsMergeInfo implements BaseDomain {
 	@Column(name = "MO_NUMBER")
 	@JsonProperty("moNumber")
 	private String moNumber;
+	/**
+	* 原数量
+	*/
+	@Column(name = "OLD_NUM")
+	@JsonProperty("oldNum")
+	private BigDecimal oldNum;
+	/**
+	* 现数量
+	*/
+	@Column(name = "NEW_NUM")
+	@JsonProperty("newNum")
+	private BigDecimal newNum;
 
 	@Override
 	public String getId() {
@@ -184,6 +197,22 @@ public class WmsMergeInfo implements BaseDomain {
 
 	public void setMoNumber(String moNumber) {
 		this.moNumber = moNumber;
+	}
+
+	public BigDecimal getOldNum() {
+		return this.oldNum;
+	}
+
+	public void setOldNum(BigDecimal oldNum) {
+		this.oldNum = oldNum;
+	}
+
+	public BigDecimal getNewNum() {
+		return this.newNum;
+	}
+
+	public void setNewNum(BigDecimal newNum) {
+		this.newNum = newNum;
 	}
 
 

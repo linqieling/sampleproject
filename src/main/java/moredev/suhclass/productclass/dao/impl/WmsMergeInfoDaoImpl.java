@@ -7,6 +7,7 @@ import moredev.suhclass.productclass.dao.WmsMergeInfoDao;
 import moredev.suhclass.productclass.model.entity.WmsMergeInfo;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +22,13 @@ public class WmsMergeInfoDaoImpl extends BaseDaoImpl<WmsMergeInfo> implements Wm
 
     protected final DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
-    @Override
+    @Override 
     public List<Map<String, Object>> getWmsMergeInfoList(String itemSn,String mergeType) {
         String sql = "SELECT\n" +
                 "\tt2.id,\n" +
                 "\tt2.item_code,\n" +
                 "  t2.item_name,\n" +
+                "  t2.pack_num,\n" +
                 "\tt1.item_sn,\n";
                 if (mergeType.equals("1")){
                     sql += "\t'1' status,\n";
@@ -62,6 +64,28 @@ public class WmsMergeInfoDaoImpl extends BaseDaoImpl<WmsMergeInfo> implements Wm
         params.put("m_emp", emp);
         params.put("m_lang", lang);
         Map<String, Object> result = daoSupport.executeProcedure("p_w_merge_check_new_sn_act", params);
+        return result;
+    }
+
+
+
+    @Override
+    public Map<String, Object> splitCheckNewSnAct(String oldItemSn, String newItemSn, String dataAuth, String mNum, String oldItemCount, String emp, String curCmdCode, String deviceSn, String lang) {
+        // TODO Auto-generated method stub
+        String proc = "p_w_merge_check_new_sn_act";
+        // 存储过程前5个为入参
+        Map<String, Object> params = new HashMap<>();
+        params.put("m_old_item_sn", oldItemSn);
+        params.put("m_new_item_sn", newItemSn);
+        params.put("m_data_auth", dataAuth);
+        params.put("m_num", mNum);
+        params.put("m_old_item_count", oldItemCount);
+        params.put("m_emp", emp);
+        params.put("m_cur_cmd_code", curCmdCode);
+        params.put("m_device_sn", deviceSn);
+        params.put("m_lang", lang);
+
+        Map<String, Object> result = daoSupport.executeProcedure("p_w_split_check_num_act", params);
         return result;
     }
 

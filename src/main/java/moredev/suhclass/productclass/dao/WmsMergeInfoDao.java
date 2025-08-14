@@ -3,6 +3,7 @@ package moredev.suhclass.productclass.dao;
 import com.more.fw.sdk.mvc.dao.BaseDao;
 import moredev.suhclass.productclass.model.entity.WmsMergeInfo;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -14,7 +15,7 @@ import java.util.Map;
 public interface WmsMergeInfoDao extends BaseDao<WmsMergeInfo> {
 
     /**
-     * 获取合并物料信息
+     * 获取合并物料信息  
      * @param itemSn
      * @param mergeType
      * @return
@@ -39,6 +40,22 @@ public interface WmsMergeInfoDao extends BaseDao<WmsMergeInfo> {
      */
     Map<String, Object> mergeCheckNewSnAct(String dataAuth, String newItemSn, String oldItemSn, String oldItemCode,
                                            String oldItemCodeId, String newItemCount, String curCmdCode, String deviceSn, String emp, String lang);
+
+
+    /**
+     * 调用拆分物料存储过程
+     * @param dataAuth
+     * @param newItemSn
+     * @param oldItemSn
+     * @param mNum
+     * @param emp
+     * @param oldItemCount
+     * @param curCmdCode
+     * @param deviceSn
+     * @param lang
+     * @return
+     */
+    Map<String, Object> splitCheckNewSnAct(String oldItemSn, String newItemSn, String dataAuth, String mNum, String oldItemCount, String emp, String curCmdCode, String deviceSn, String lang);
 
     /**
      * 新增物料合并信息
