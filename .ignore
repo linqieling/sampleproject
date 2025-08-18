@@ -1,9 +1,0 @@
-## 这里存放的无需提交的文件 ##
-com.more.SampleprojectApplication
-
-.settings/*
-extlib/*
-lib/*
-logs/*
-target/*
-work/*
