@@ -1,9 +1,0 @@
-name:com.more.ai.asr
-showname:语音识别
-jarList:ais-client-sdk-1.0.1.jar,fastjson-1.2.7.jar,gson-2.2.4.jar,java-sdk-core-2.0.1.jar,okhttp-2.5.0.jar,okio-1.6.0.jar,tencentcloud-sdk-java-3.0.63.jar
-classList:more-asr.jar
-demoUrl:/page/asrShort.jsp?provider=1&basepath=
-type:1
-payInterface:
-imgUrl:/page/images/asrlogo.png
-
