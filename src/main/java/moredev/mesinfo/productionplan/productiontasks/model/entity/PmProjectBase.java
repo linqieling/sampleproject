@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：PM_工单信息基础表模型
- * @author suh
- * 2025-06-27
+ * @author diguang.li
+ * 2025-08-15
  */
 @Table("T_PM_PROJECT_BASE")
 @DataVersion
@@ -86,17 +86,17 @@ public class PmProjectBase implements BaseDomain {
 	@JsonProperty("closeEmp")
 	private String closeEmp;
 	/**
-	* 关结原因
-	*/
-	@Column(name = "CLOSE_REASON")
-	@JsonProperty("closeReason")
-	private String closeReason;
-	/**
 	* 关结时间
 	*/
 	@Column(name = "CLOSE_TIME")
 	@JsonProperty("closeTime")
 	private Date closeTime;
+	/**
+	* 关结原因
+	*/
+	@Column(name = "CLOSE_REASON")
+	@JsonProperty("closeReason")
+	private String closeReason;
 	/**
 	* 投入数量
 	*/
@@ -272,17 +272,29 @@ public class PmProjectBase implements BaseDomain {
 	@JsonProperty("materialQty")
 	private BigDecimal materialQty;
 	/**
+	* ERP修改时间
+	*/
+	@Column(name = "ERP_EDIT_TIME")
+	@JsonProperty("erpEditTime")
+	private Date erpEditTime;
+	/**
 	* ERP创建时间
 	*/
 	@Column(name = "ERP_CREATE_TIME")
 	@JsonProperty("erpCreateTime")
 	private Date erpCreateTime;
 	/**
-	* ERP修改时间
+	* ERP返回信息
 	*/
-	@Column(name = "ERP_EDIT_TIME")
-	@JsonProperty("erpEditTime")
-	private Date erpEditTime;
+	@Column(name = "ERP_RETURN_MSG")
+	@JsonProperty("erpReturnMsg")
+	private String erpReturnMsg;
+	/**
+	* 汇报单编号
+	*/
+	@Column(name = "ERP_MORPT_NO")
+	@JsonProperty("erpMorptNo")
+	private String erpMorptNo;
 
 	@Override
 	public String getId() {
@@ -384,20 +396,20 @@ public class PmProjectBase implements BaseDomain {
 		this.closeEmp = closeEmp;
 	}
 
-	public String getCloseReason() {
-		return this.closeReason;
-	}
-
-	public void setCloseReason(String closeReason) {
-		this.closeReason = closeReason;
-	}
-
 	public Date getCloseTime() {
 		return this.closeTime;
 	}
 
 	public void setCloseTime(Date closeTime) {
 		this.closeTime = closeTime;
+	}
+
+	public String getCloseReason() {
+		return this.closeReason;
+	}
+
+	public void setCloseReason(String closeReason) {
+		this.closeReason = closeReason;
 	}
 
 	public BigDecimal getInputQty() {
@@ -634,6 +646,14 @@ public class PmProjectBase implements BaseDomain {
 		this.materialQty = materialQty;
 	}
 
+	public Date getErpEditTime() {
+		return this.erpEditTime;
+	}
+
+	public void setErpEditTime(Date erpEditTime) {
+		this.erpEditTime = erpEditTime;
+	}
+
 	public Date getErpCreateTime() {
 		return this.erpCreateTime;
 	}
@@ -642,12 +662,20 @@ public class PmProjectBase implements BaseDomain {
 		this.erpCreateTime = erpCreateTime;
 	}
 
-	public Date getErpEditTime() {
-		return this.erpEditTime;
+	public String getErpReturnMsg() {
+		return this.erpReturnMsg;
 	}
 
-	public void setErpEditTime(Date erpEditTime) {
-		this.erpEditTime = erpEditTime;
+	public void setErpReturnMsg(String erpReturnMsg) {
+		this.erpReturnMsg = erpReturnMsg;
+	}
+
+	public String getErpMorptNo() {
+		return this.erpMorptNo;
+	}
+
+	public void setErpMorptNo(String erpMorptNo) {
+		this.erpMorptNo = erpMorptNo;
 	}
 
 

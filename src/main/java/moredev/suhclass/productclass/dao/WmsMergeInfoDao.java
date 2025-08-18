@@ -43,7 +43,7 @@ public interface WmsMergeInfoDao extends BaseDao<WmsMergeInfo> {
 
 
     /**
-     * 调用拆分物料存储过程
+     * 调用拆分物料存储过程 
      * @param dataAuth
      * @param newItemSn
      * @param oldItemSn

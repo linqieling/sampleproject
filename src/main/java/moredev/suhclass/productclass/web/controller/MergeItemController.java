@@ -37,7 +37,7 @@ public class MergeItemController {
 	}
 
 	/**
-	 * 合并物料信息
+	 * 获取合并物料信息
 	 * @return
 	 */
 	@PostMapping("/mergeItem")
