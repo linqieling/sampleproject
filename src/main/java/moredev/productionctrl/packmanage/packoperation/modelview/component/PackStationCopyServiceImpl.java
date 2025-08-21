@@ -54,8 +54,11 @@ public class PackStationCopyServiceImpl implements FuncService
 			String productCodeId = DataUtils.getMapString(map, "productCode");// 产品料号
 
 			productCodeId = productCodeId.replace("[", "").replace("]", "");
-			packSn = packSn.replace(" ","");
-
+			String testStation = DataUtils.getMapString(map, "testStation");
+//			if ((!"2".equals(testStation)) && (!"3".equals(testStation))) {
+//
+//			}
+			packSn = packSn.replace(" ",""); 
 //			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
 			String packNumber;// 产品包装数
 			String minPackNumber;// 最小包装数
@@ -64,6 +67,7 @@ public class PackStationCopyServiceImpl implements FuncService
 			String sql = "select * from t_co_item where id = ? ";
 			List<Map<String, Object>> itemList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ productCodeId  });
 			String supCode = String.valueOf(itemList.get(0).get("sup_item_code"));
+			String itemCode = String.valueOf(itemList.get(0).get("item_code"));
 			//获取检验内容
 			sql = " SELECT\n" +
 					"\tt2.check_char\n" +
@@ -109,18 +113,30 @@ public class PackStationCopyServiceImpl implements FuncService
 			//判断三个表的电测数据 
 			if ("Y".equals(isElectricalMeasurement)) {
 				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
-				String testStation = DataUtils.getMapString(map, "testStation");
+				String packSn2 = "";
 				if ("2".equals(testStation)) {
-					detectionList = checkElectricalMeasurement(packSn,"t_sc_hb_em","COUNTER");
+					int itemCodeLen = itemCode.length();
+					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
+					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
+					String packSn1 = packSn2;
+
+//					log.info("[产品包装-临时]-------222222222222222222--------》信息  packSn ： "+packSn1+"《----------------------");
+					detectionList = checkElectricalMeasurement(packSn1,"t_sc_hb_em","COUNTER");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("testresult").equals("OK")) throw new Exception("电测不合格！");
 				} else if ("3".equals(testStation)) {
-					detectionList = checkElectricalMeasurement(packSn,"t_sc_yj_em","TEST_SN");
+					int itemCodeLen = itemCode.length();
+					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
+					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
+					String packSn1 = packSn2;
+//					log.info("[产品包装-临时]-------333333333333333333333333333333--------》信息  packSn ： "+packSn1+"《----------------------");
+					detectionList = checkElectricalMeasurement(packSn1,"t_sc_yj_em","TEST_SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("test_result").equals("ok")) throw new Exception("电测不合格！");
 				} else {
+//					log.info("[产品包装-临时]-------4444444444444444444--------》信息  packSn ： "+packSn+"《----------------------");
 					detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
@@ -129,7 +145,7 @@ public class PackStationCopyServiceImpl implements FuncService
 
 			}
 
-			//是否气密
+			//是否气密 
 			detectionList = checkElectricalMeasurement(packSn,"t_suh_airtight_info","SN");
 			if ("Y".equals(isAirtight) && detectionList.size() < 1) throw new Exception("未查询到气密信息！");
 			if ("Y".equals(isAirtight) && !detectionList.get(0).get("test_result").equals("OK")) throw new Exception("气密不合格！");
@@ -276,14 +292,14 @@ public class PackStationCopyServiceImpl implements FuncService
 					"FA174AFF136D496A87B65443D22357E3");
 			errMsg = String.valueOf(rulelist.get("errmsg"));
 			if (StrKit.isNotBlank(errMsg)) {
-				log.info("[产品包装-临时-箱包条码生成异常：]---------------》errMsg:"+errMsg);
+//				log.info("[产品包装-临时-箱包条码生成异常：]---------------》errMsg:"+errMsg);
 				throw new Exception(errMsg);
 			} else {
 				List<String> rules = (List<String>) rulelist.get("list");
 				packSn = rules.get(0);
 			}
-			log.info("[产品包装-临时]---------------》packRuleId:"+packRuleId);
-			log.info("[产品包装-临时]---------------》rulelist:"+rulelist);
+//			log.info("[产品包装-临时]---------------》packRuleId:"+packRuleId);
+//			log.info("[产品包装-临时]---------------》rulelist:"+rulelist);
 			//添加箱包信息
 			packPrint.setId(pId);
 			packPrint.setDataAuth("FA174AFF136D496A87B65443D22357E3");
@@ -319,7 +335,7 @@ public class PackStationCopyServiceImpl implements FuncService
 					"FA174AFF136D496A87B65443D22357E3");
 			errMsg = String.valueOf(rulelist.get("errmsg"));
 			if (StrKit.isNotBlank(errMsg)) {
-				log.info("[产品包装-临时-袋包条码生成异常：]---------------》errMsg:"+errMsg);
+//				log.info("[产品包装-临时-袋包条码生成异常：]---------------》errMsg:"+errMsg);
 				throw new Exception(errMsg);
 			} else {
 				List<String> rules = (List<String>) rulelist.get("list");

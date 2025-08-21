@@ -30,7 +30,7 @@ public class SaveWeightServiceImpl implements FuncService {
     @Override
     public <T> T exeFunc(ModelRequestContext context) {
         try {
-            log.info("[产品包装-临时-保存重量]---------------》进入接口《----------------------");
+//            log.info("[产品包装-临时-保存重量]---------------》进入接口《----------------------");
             Map<String, Object> resultMsg = new HashMap<String, Object>();
             Map<String, Object> map = DataUtils.getAddData(context);
             String packWeight = DataUtils.getMapString(map, "packWeight");// 重量
@@ -38,9 +38,9 @@ public class SaveWeightServiceImpl implements FuncService {
             String station = DataUtils.getMapString(map, "station");// 工位
             String IsCaseSealing = DataUtils.getMapString(map, "IsCaseSealing");// 是否封箱
             productCodeId = productCodeId.replace("[", "").replace("]", "");
-            log.info("[产品包装-临时-保存重量]---------------》packWeight："+packWeight);
-            log.info("[产品包装-临时-保存重量]---------------》productCodeId："+productCodeId);
-            log.info("[产品包装-临时-保存重量]---------------》station："+station);
+//            log.info("[产品包装-临时-保存重量]---------------》packWeight："+packWeight);
+//            log.info("[产品包装-临时-保存重量]---------------》productCodeId："+productCodeId);
+//            log.info("[产品包装-临时-保存重量]---------------》station："+station); 
 
             //重量排空
             if(StringUtils.isBlank(packWeight)){
@@ -77,7 +77,7 @@ public class SaveWeightServiceImpl implements FuncService {
             }
             //获取当前在制包信息
             sql = "SELECT COUNT(1) FROM t_suh_pack_print_info WHERE pack_id = (SELECT id FROM t_suh_pack_print WHERE pack_sn = ?) AND bag_status = '1' AND bag_plan_num = bag_num";
-            log.info("[产品包装-临时-保存重量]---------------》itemSn："+itemSn);
+//            log.info("[产品包装-临时-保存重量]---------------》itemSn："+itemSn);
             count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{itemSn});
             if (count > 0){
                 //更新在制包状态
