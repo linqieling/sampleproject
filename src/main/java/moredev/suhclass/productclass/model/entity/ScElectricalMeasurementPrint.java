@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：电测打印条码信息模型
- * @author suh
- * 2025-05-07
+ * @author lql
+ * 2025-08-22
  */
 @Table("T_SC_EM_PRINT")
 @DataVersion
@@ -89,6 +89,12 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 	@Column(name = "DEVICE_NO")
 	@JsonProperty("deviceNo")
 	private String deviceNo;
+	/**
+	* 标签版本号
+	*/
+	@Column(name = "VERSION")
+	@JsonProperty("version")
+	private String version;
 
 	@Override
 	public String getId() {
@@ -198,6 +204,14 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 
 	public void setDeviceNo(String deviceNo) {
 		this.deviceNo = deviceNo;
+	}
+
+	public String getVersion() {
+		return this.version;
+	}
+
+	public void setVersion(String version) {
+		this.version = version;
 	}
 
 

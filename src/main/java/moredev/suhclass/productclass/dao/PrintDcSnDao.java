@@ -29,6 +29,7 @@ public class PrintDcSnDao {
         String deviceNo = data.getString("deviceNo"); //设备编号
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
+        String version = data.getString("version");   //FK电测打印版本
         String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
@@ -56,7 +57,7 @@ public class PrintDcSnDao {
             map.put("batchNo",null);
             return map;
         }
-        //获取批次条码基础信息 
+        //获取批次条码基础信息  
         sql = "SELECT \n" +
                 "  t.dept_id,\n" +
                 "\tt.data_auth,\n" +
@@ -118,6 +119,7 @@ public class PrintDcSnDao {
             emPrint.setBatchNo(batchNo);
             emPrint.setItemCode(itemCode);
             emPrint.setEmSn(sn);
+            emPrint.setVersion(version);
             emPrint.setDeviceNo(deviceNo);
             //保存
             ServiceFacade.getDaoSupport().insert(emPrint);

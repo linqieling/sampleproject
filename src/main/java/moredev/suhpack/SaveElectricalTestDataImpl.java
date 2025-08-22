@@ -36,7 +36,7 @@ import java.util.Map;
 /**
  *
  * 保存电测信息
- * @author 李帝光
+ * @author 李帝光 
  * 2025-07-29
  */
 @RestController
@@ -231,7 +231,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			resultMap.put("code","-1");
 			resultMap.put("msg","所选工作中心不属于当前制令单线别");
 			return resultMap;
-		} else {
+//		} else {
 //			LOGGER.info("[保存电测-汇博-过站] ------》 所选工作中心属于当前制令单线别！");
 		}
 		// 获取当前工序已过站数量
