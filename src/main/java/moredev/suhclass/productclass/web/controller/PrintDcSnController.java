@@ -3,6 +3,7 @@ package moredev.suhclass.productclass.web.controller;
 import com.more.fw.api.mvc.context.HttpRequestContextHolder;
 import com.more.fw.api.result.Response;
 import com.more.fw.api.result.Result;
+import com.more.fw.api.security.UserPrincipal;
 import moredev.suhclass.productclass.service.PrintDcSnService;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +31,9 @@ public class PrintDcSnController {
 	@PostMapping("/createDcSn")
 	@ResponseBody
 	public Response createDcSn() {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
 		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
 		JSONObject data = new JSONObject(requestPostData);
-		return Result.success(printDcSnService.createDcSn(data));
+		return Result.success(printDcSnService.createDcSn(data, userPrincipal));
 	}
 }
