@@ -95,6 +95,12 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 	@Column(name = "VERSION")
 	@JsonProperty("version")
 	private String version;
+	/**
+	* 流水码
+	*/
+	@Column(name = "SERIAL_NUMBER")
+	@JsonProperty("serialNumber")
+	private String serialNumber;
 
 	@Override
 	public String getId() {
@@ -212,6 +218,14 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 
 	public void setVersion(String version) {
 		this.version = version;
+	}
+
+	public String getSerialNumber() {
+		return this.serialNumber;
+	}
+
+	public void setSerialNumber(String serialNumber) {
+		this.serialNumber = serialNumber;
 	}
 
 

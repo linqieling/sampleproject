@@ -109,19 +109,28 @@ public class PackStationCopyServiceImpl implements FuncService
 //			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
 
 			List<Map<String,Object>> detectionList = new ArrayList<>();
+			List<Map<String,Object>> detectionList1 = new ArrayList<>();
 
 			//判断三个表的电测数据 
 			if ("Y".equals(isElectricalMeasurement)) {
 				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
 				String packSn2 = "";
+				String packSn3 = "";
 				if ("2".equals(testStation)) {
 					int itemCodeLen = itemCode.length();
 					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
 					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
 					String packSn1 = packSn2;
 
+					// 处理packSn3：在itemCode后加空格，同时在HR前加空格
+					String suffixWithHrSpace = suffix.replace("HR", " HR"); // 在HR前添加空格
+					packSn3 = itemCode + " " + suffixWithHrSpace;
+
+
 //					log.info("[产品包装-临时]-------222222222222222222--------》信息  packSn ： "+packSn1+"《----------------------");
 					detectionList = checkElectricalMeasurement(packSn1,"t_sc_hb_em","COUNTER");
+					detectionList1 = checkElectricalMeasurement(packSn3,"t_sc_hb_em","COUNTER");
+					if (detectionList1.size() > 0) { detectionList = detectionList1; }
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("testresult").equals("OK")) throw new Exception("电测不合格！");
