@@ -32,7 +32,7 @@ import java.util.*;
 public class PackStationCopyServiceImpl implements FuncService
 {
 	private final Log log = LogFactory.getLog(this.getClass());
-	//箱包条码生成规则
+	//箱包条码生成规则 
 	String packRuleId = "";
 	//箱包ID
 	String pId = "";
@@ -55,11 +55,10 @@ public class PackStationCopyServiceImpl implements FuncService
 
 			productCodeId = productCodeId.replace("[", "").replace("]", "");
 			String testStation = DataUtils.getMapString(map, "testStation");
-//			if ((!"2".equals(testStation)) && (!"3".equals(testStation))) {
-//
-//			}
+
 			packSn = packSn.replace(" ",""); 
 //			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
+
 			String packNumber;// 产品包装数
 			String minPackNumber;// 最小包装数
 
@@ -68,6 +67,7 @@ public class PackStationCopyServiceImpl implements FuncService
 			List<Map<String, Object>> itemList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ productCodeId  });
 			String supCode = String.valueOf(itemList.get(0).get("sup_item_code"));
 			String itemCode = String.valueOf(itemList.get(0).get("item_code"));
+//			log.info("[产品包装-临时]---------------》入参  item_id ： "+productCodeId+"《----------------------");
 			//获取检验内容
 			sql = " SELECT\n" +
 					"\tt2.check_char\n" +
@@ -78,8 +78,14 @@ public class PackStationCopyServiceImpl implements FuncService
 					"\tt1.item_id = ? ";
 			itemList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ productCodeId});
 			String checkChar = String.valueOf(itemList.get(0).get("check_char"));
-			if (!packSn.contains(checkChar) && !packSn.contains(supCode)) throw new Exception("此条码不符合检验规则！请确认产品是否无误！");
+//			log.info("[产品包装-临时]---------------》检验内容  itemList ： "+itemList+"--------");
+//			log.info("[产品包装-临时]---------------》检验内容  packSn ： "+packSn+"----------");
+//			log.info("[产品包装-临时]---------------》检验内容  checkChar ： "+checkChar+"------");
+//			log.info("[产品包装-临时]---------------》检验内容  supCode ： "+supCode+"--------");
 
+			if (!packSn.contains(checkChar)) throw new Exception("此条码不符合检验规则！请确认产品是否无误！");
+
+//			log.info("[产品包装-临时]---------------》检验内容  333333333333--------");
 			//获取条码配置信息
 			List<Map<String, Object>> list = getModelDisposition(productCodeId);
 			if (list.size() <= 0 || list.isEmpty()) throw new Exception("此产品未配置条码规则以及检验信息，请先配置！");

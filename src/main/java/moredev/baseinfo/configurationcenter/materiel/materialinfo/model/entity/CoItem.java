@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：物料基础信息表模型
- * @author wrq
- * 2025-07-28
+ * @author ljl
+ * 2025-08-27
  */
 @Table("T_CO_ITEM")
 @DataVersion
@@ -80,17 +80,17 @@ public class CoItem implements BaseDomain {
 	@JsonProperty("itemSpec")
 	private String itemSpec;
 	/**
+	* 客户料号
+	*/
+	@Column(name = "SUP_ITEM_CODE")
+	@JsonProperty("supItemCode")
+	private String supItemCode;
+	/**
 	* ERP创建时间
 	*/
 	@Column(name = "ERP_CREATE_TIME")
 	@JsonProperty("erpCreateTime")
 	private Date erpCreateTime;
-	/**
-	* 供应商物料编号
-	*/
-	@Column(name = "SUP_ITEM_CODE")
-	@JsonProperty("supItemCode")
-	private String supItemCode;
 	/**
 	* 备注
 	*/
@@ -181,6 +181,12 @@ public class CoItem implements BaseDomain {
 	@Column(name = "MAX_WEIGHT")
 	@JsonProperty("maxWeight")
 	private BigDecimal maxWeight;
+	/**
+	* 供应商料号
+	*/
+	@Column(name = "SUP_CODE")
+	@JsonProperty("supCode")
+	private String supCode;
 
 	@Override
 	public String getId() {
@@ -276,20 +282,20 @@ public class CoItem implements BaseDomain {
 		this.itemSpec = itemSpec;
 	}
 
-	public Date getErpCreateTime() {
-		return this.erpCreateTime;
-	}
-
-	public void setErpCreateTime(Date erpCreateTime) {
-		this.erpCreateTime = erpCreateTime;
-	}
-
 	public String getSupItemCode() {
 		return this.supItemCode;
 	}
 
 	public void setSupItemCode(String supItemCode) {
 		this.supItemCode = supItemCode;
+	}
+
+	public Date getErpCreateTime() {
+		return this.erpCreateTime;
+	}
+
+	public void setErpCreateTime(Date erpCreateTime) {
+		this.erpCreateTime = erpCreateTime;
 	}
 
 	public String getMemo() {
@@ -410,6 +416,14 @@ public class CoItem implements BaseDomain {
 
 	public void setMaxWeight(BigDecimal maxWeight) {
 		this.maxWeight = maxWeight;
+	}
+
+	public String getSupCode() {
+		return this.supCode;
+	}
+
+	public void setSupCode(String supCode) {
+		this.supCode = supCode;
 	}
 
 

@@ -60,7 +60,7 @@ public class SyncItem extends SyncBase implements Job {
                 StringBuffer sbf = new StringBuffer();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"BD_MATERIAL\",");
-                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g\",");
+                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk\",");
                 if (1==type){
                     String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
                     sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
@@ -104,7 +104,7 @@ public class SyncItem extends SyncBase implements Job {
             String itemDetailId;
             String itemCode = String.valueOf(item.get(1));
 
-            //新增直接获取uuid
+            //新增直接获取uuid 
             if (type == 1){
                 itemId = GetUUid();
                 itemDetailId = GetUUid();
@@ -114,7 +114,7 @@ public class SyncItem extends SyncBase implements Job {
                 itemDetailId = getOldId("t_co_item_extend","item_id",itemId);
             }
             
-            //新增时如果存在，则跳过
+            //新增时如果存在，则跳过 
             if (type == 1 && StringUtils.isNotBlank(getOldId(tableName,"item_code",itemCode))) continue;
             
             coItem.setId(itemId);
@@ -132,6 +132,7 @@ public class SyncItem extends SyncBase implements Job {
             coItem.setErpEditTime(parseDate(String.valueOf(item.get(7))));
             coItem.setDeptId(deptId);
             coItem.setSupItemCode(String.valueOf(item.get(17)));
+            coItem.setSupCode(String.valueOf(item.get(18)));
             coItems.add(coItem);
             coItemExtend.setId(itemDetailId);
             coItemExtend.setDeptId(deptId);

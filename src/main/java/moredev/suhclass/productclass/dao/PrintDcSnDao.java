@@ -15,10 +15,12 @@ import sync.SyncBase;
 import org.json.JSONObject;
 
 import java.math.BigDecimal;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDate;
 
 public class PrintDcSnDao {
 
@@ -26,7 +28,7 @@ public class PrintDcSnDao {
     private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
     /**
-     * 生成电测sn
+     * 生成电测sn 
      * @param data
      * @return
      */
@@ -127,21 +129,39 @@ public class PrintDcSnDao {
             String itemId = list.get(0).get("item_id").toString();
             String itemCode = list.get(0).get("item_code").toString();
             String ruleParam = "M_PARAM:'" + itemId;
-            String ruleId = "a257401cc3334c05ada1febae4529baa";
-            //根据规则ID生成SN
-            Map<String, Object> rulelist = new GetSnService().getSnByConfigureId(ruleId, ruleParam, "1", userPrincipal.getUserId(),
-                    userPrincipal.getDataAuth());
-            String errMsg = String.valueOf(rulelist.get("errmsg"));
-            if (StrKit.isNotBlank(errMsg)) {
-                log.error("[电测获取条码接口-----条码生成异常：]---------------》errMsg:"+errMsg);
-                map.put("code","2");
-                map.put("msg","失败，生成条码异常。异常原因："+errMsg);
-                map.put("batchNo",null);
-                return map;
+//            String ruleId = "a257401cc3334c05ada1febae4529baa";
+//            //根据规则ID生成SN
+//            Map<String, Object> rulelist = new GetSnService().getSnByConfigureId(ruleId, ruleParam, "1", userPrincipal.getUserId(),
+//                    userPrincipal.getDataAuth());
+//            String errMsg = String.valueOf(rulelist.get("errmsg"));
+//            if (StrKit.isNotBlank(errMsg)) {
+//                log.error("[电测获取条码接口-----条码生成异常：]---------------》errMsg:"+errMsg);
+//                map.put("code","2");
+//                map.put("msg","失败，生成条码异常。异常原因："+errMsg);
+//                map.put("batchNo",null);
+//                return map;
+//            } else {
+//                List<String> rules = (List<String>) rulelist.get("list");
+//                sn = rules.get(0);
+//            }
+
+            //修改流水号，每天重新计算
+            //查询今天电测数量
+            String sql3 = "select * from t_sc_em_print where " +
+                    "DATE(create_time) = ? order by create_time DESC limit 1;";
+            List <Map<String, Object>>  printList = ServiceFacade.getDaoSupport().queryForMapList(sql3, new Object[] {LocalDate.now()});
+            String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+            //截取后四位数
+            if (printList.size() != 0) {
+                String old_pro_sn = printList.get(0).get("em_sn").toString();
+                int lastFour = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
+                String packNum_1 = String.format("%04d", lastFour + 1 % 10000);
+                sn = itemCode + ' ' + today + "-HR" + packNum_1;
             } else {
-                List<String> rules = (List<String>) rulelist.get("list");
-                sn = rules.get(0);
+                String newLastFive = "0001";
+                sn = itemCode + ' ' + today + "-HR" + newLastFive;
             }
+
 
             int itemCodeLen = itemCode.length()+1;
             String serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
@@ -177,6 +197,7 @@ public class PrintDcSnDao {
             lot.setReportUser(userPrincipal.getUserId());
             lot.setWorkTimes(new BigDecimal("0"));
             lot.setOkQty(new BigDecimal("1"));
+            lot.setRemark("批次");
 
             SaveElectricalTestDataImpl saveImpl = new SaveElectricalTestDataImpl();
             saveImpl.saveTrackingLot(lot);

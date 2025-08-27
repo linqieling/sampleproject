@@ -36,7 +36,7 @@ import java.util.Map;
 /**
  *
  * 保存电测信息
- * @author 李帝光 
+ * @author 李帝光 1
  * 2025-07-29
  */
 @RestController
@@ -92,34 +92,36 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 
 				//ljl
 				String emSn = content.getString("COUNTER");
+//				String emSn = "FK1-015-GAC-100 20250826-HR0700";
 				String testResult = content.getString("TestResult");//OK或者NG
-
 				//判断是否为制令单条码
-				String sql = "SELECT t1.id,t2.mo_id,t2.pro_sn,t3.mo_number,t3.model_code_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id " +
+				String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
 						"FROM T_SC_EM_PRINT t1 " +
-						"LEFT JOIN T_WIP_TRACKING_LOT t2 on t2.pro_sn = t1.batch_no " +
-						"LEFT JOIN t_pm_mo_base t3 on t2.mo_id = t3.id " +
-						"LEFT JOIN t_wip_tracking t4 on t2.pro_sn = t4.pro_sn " +
+						"LEFT JOIN t_wip_tracking t4 on t1.em_sn = t4.pro_sn " +
+						"LEFT JOIN t_pm_mo_base t3 on t4.mo_number = t3.mo_number " +
 						"LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
+						"LEFT JOIN t_co_area t6 on t6.group_code = t5.group_code " +
 						"where t1.em_sn = ?";
 
 				List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
+				LOGGER.info("[保存电测信息接口] 旧数据信息 ------------------》" + scEmList);
 
-//				LOGGER.info("[拆分保存报工]-11111111111111111");
-//				LOGGER.info("[拆分保存报工]  ---------------------------------scEmList："+scEmList);
 				if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
 					//获取当前工序信息 group_id,area_id,area_sn
 					BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
 					//贴对标打印产品标签
-					int group_real_seq = groupRealSeqBigDecimal.intValue() + 2;
+					int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
 					String tech_id = (String) scEmList.get(0).get("tech_id");
+					String last_group_id = (String) scEmList.get(0).get("last_group_id");
+					String last_area_id = (String) scEmList.get(0).get("last_area_id");
 					String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
 							"FROM t_co_technics_route_group t1 " +
 							"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
 							"where t1.group_real_seq = ? AND t1.tech_id = ?";
 					List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id});
+					LOGGER.info("[保存电测信息接口] 新数据信息 ------------------》" + groupList);
 
-					String group_id = (String) groupList.get(0).get("group_id");
+					String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
 					String area_id = (String) groupList.get(0).get("area_id");
 					String area_sn = (String) groupList.get(0).get("area_sn");
 					String group_code = (String) groupList.get(0).get("group_code");
@@ -128,7 +130,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
 					List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
 					if (wipLotList == null || wipLotList.size() == 0) {
-						singlePassProcess(emSn, testResult, scEmList, group_id, area_id, area_sn);
+						singlePassProcess(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
 					}
 				}
 			}
@@ -137,7 +139,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			ServiceFacade.getDaoSupport().insertBatch(list);
 			resultMap.put("code","1");
 			resultMap.put("msg","保存成功");
-			// LOGGER.info("[保存电测信息接口] 保存成功 ------------------》");
+
 		}catch (Exception e){
 			resultMap.put("code","-1");
 			resultMap.put("msg","保存出现异常，请联系MES人员！");
@@ -155,12 +157,12 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @param list
 	 * @return
 	 */
-	public Map<String, Object> singlePassProcess(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn) {
-//		LOGGER.info("[拆分保存报工]-222222222222");
+	public Map<String, Object> singlePassProcess(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
+		LOGGER.info("[111拆分保存报工]-222222222222");
 		//判断是否不良重新测
 		String sql = "SELECT count(1) FROM t_wip_tracking WHERE pro_sn = ? AND repair_status = '1' AND ng_qty > 0 ";
 		int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ sn });
-//		LOGGER.info("[拆分保存报工]-"+count);
+		LOGGER.info("[11拆分保存报工]-"+count);
 		if (count > 0 && testResult.equals("OK")) {
 			//自动维修，记录维修信息修改不良状态
 			ScEmBadLog emBadLog = new ScEmBadLog();
@@ -183,9 +185,11 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			//删除待维修记录并将状态改回正常
 			sql = "UPDATE t_wip_tracking SET pro_qty = 1,error_flag='0',repair_status='-1',ng_qty = 0 WHERE pro_sn = ? ";
 			ServiceFacade.getDaoSupport().executeSQL(sql,new Object[]{ sn });
+			group_id = last_group_id;
+			area_id = last_area_id;
 		}
 
-		//测试后自动过站
+		//测试后自动过站 
 		WipTrackingLot lot = new WipTrackingLot();
 		lot.setMoId(String.valueOf(list.get(0).get("mo_id")));
 		lot.setGroupId(group_id);
@@ -194,6 +198,8 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		lot.setProSn(sn);
 		lot.setReportUser("92cb9e0ea164219de0530c05a0bec331");
 		lot.setWorkTimes(new BigDecimal("0"));
+		lot.setRemark("产品");
+
 		if (testResult.equals("NG")){
 			lot.setErrorCode("dc");
 			lot.setErrorName("电测不良");
@@ -213,26 +219,32 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @return
 	 */
 	public Map<String,Object> saveTrackingLot(WipTrackingLot trackingLot) {
-//		LOGGER.info("[保存电测-汇博-过站] ------》 进入过站方法");
+		LOGGER.info("[拆分保存报工-汇博-过站] ------》 进入过站方法1");
+		LOGGER.info("[拆分保存报工]  ---------------------------------getMoId："+trackingLot.getMoId());
+		LOGGER.info("[拆分保存报工]  ---------------------------------getGroupId："+trackingLot.getGroupId());
+		LOGGER.info("[拆分保存报工]  ---------------------------------getWorkStationId："+trackingLot.getWorkStationId());
+		LOGGER.info("[拆分保存报工]  ---------------------------------getOkQty："+trackingLot.getOkQty());
+
 
 		Map<String,Object> resultMap = new HashMap<>();
 		ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
+		SaveElectricalMeasurementImpl saveElectricalMeasurementImpl = new SaveElectricalMeasurementImpl();
 
 		String dataAuth = "FA174AFF136D496A87B65443D22357E3";
 		Map<String, Object> resMap = new HashMap<String, Object>();
 
-		// 校验总数量不能超过前道工序报工良品总数量
+		// 校验总数量不能超过前道工序报工良品总数量 
 		Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(trackingLot.getMoId(),
 				trackingLot.getGroupId(), dataAuth, trackingLot.getWorkStationId());
-//		LOGGER.info("[拆分保存报工]  55555555555555555--------------------------------groupMap："+groupMap);
+		LOGGER.info("[拆分保存报工]  55555555555555555--------------------------------groupMap："+groupMap);
 
 		if (groupMap == null || groupMap.size() == 0) {
-//			LOGGER.info("[保存电测-汇博-过站] ------》 所选工作中心不属于当前制令单线别！");
+			LOGGER.info("[保存电测-汇博-过站] ------》 所选工作中心不属于当前制令单线别！");
 			resultMap.put("code","-1");
 			resultMap.put("msg","所选工作中心不属于当前制令单线别");
 			return resultMap;
-//		} else {
-//			LOGGER.info("[保存电测-汇博-过站] ------》 所选工作中心属于当前制令单线别！");
+		} else {
+			LOGGER.info("[保存电测-汇博-过站] ------》 所选工作中心属于当前制令单线别！");
 		}
 		// 获取当前工序已过站数量
 		BigDecimal scQtyTotal = new BigDecimal(0);
@@ -242,27 +254,37 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
 					: new BigDecimal(sMap.get("PASS_QTY").toString());
 		}
-
+		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
 		BigDecimal lastOkQtyTotal = new BigDecimal(0);
+		LOGGER.info("[保存电测-汇博-过站] -----过站数量：" + trackingLot.getOkQty());
+
+		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
+		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
 		scQtyTotal = scQtyTotal
 				.add((null == trackingLot.getOkQty() ? new BigDecimal(0) : trackingLot.getOkQty())
 						.add(null == trackingLot.getNgQty() ? new BigDecimal(0) : trackingLot.getNgQty()));
-		sMap = productWorkReportDaoImpl.getlastOkQtyTotal(trackingLot.getMoId(), trackingLot.getGroupId(),
+		sMap = productWorkReportDaoImpl.getProductlastOkQtyTotal(trackingLot.getMoId(), trackingLot.getGroupId(),
 				dataAuth);
+		LOGGER.info("[保存电测-汇博-过站] ------获取上一工序良品数之和11："+ sMap);
 		if (sMap != null && !sMap.isEmpty()) {
 			lastOkQtyTotal = null == sMap.get("TOTAL_QTY") ? new BigDecimal(0)
 					: new BigDecimal(sMap.get("TOTAL_QTY").toString());
 		}
-		BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
-		if (tempNum.compareTo(new BigDecimal(0)) == -1) {
 
+		BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
+		LOGGER.info("[保存电测-汇博-过站] ------获取上一工序良品数之和2222222："+ lastOkQtyTotal);
+		LOGGER.info("[保存电测-汇博-过站] ------获取当前工序良品数之和2222222："+ scQtyTotal);
+		if (tempNum.compareTo(new BigDecimal(0)) == -1) {
 			resultMap.put("code","-1");
 			resultMap.put("msg","当前工序过站数之和大于上一工序良品数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
 			return resultMap;
 		}
+		LOGGER.info("[拆分保存报工]  66666666"+trackingLot.getMoId());
+		LOGGER.info("[拆分保存报工]  77777777"+trackingLot.getWorkStationId());
 
 		// 保存过站信息
 		sMap = productWorkReportDaoImpl.getMoInfo(trackingLot.getMoId(), dataAuth);
+		LOGGER.info("[拆分保存报工]  999999999999"+sMap);
 		String moNumber = "";
 		if (sMap != null && !sMap.isEmpty()) {
 			moNumber = null == sMap.get("MO_NUMBER") ? "" : sMap.get("MO_NUMBER").toString();
@@ -272,17 +294,48 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		if (sMap != null && !sMap.isEmpty()) {
 			workStationSn = null == sMap.get("AREA_SN") ? "" : sMap.get("AREA_SN").toString();
 		}
-		Map<String, Object> resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, trackingLot.getProSn(),
-				trackingLot.getWorkStationId(), workStationSn, "admin",
-				"zh_CN", moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),
-				trackingLot.getErrorCode(), "", trackingLot.getNgQty() + "", "", "", "");
-		String res = StrKit.toString(resArr.get("RES"));
-//		LOGGER.info("[保存电测-汇博-过站] ------》 {} res："+res);
-		if (res.indexOf("NG") != -1) {
-			resultMap.put("code","-1");
-			resultMap.put("msg",res);
-			return resultMap;
+		LOGGER.info("[保存电测-汇博--过站信息----dataAuth--] ------"+dataAuth);
+		LOGGER.info("[保存电测-汇博--过站信息---getProSn--] ------"+trackingLot.getProSn());
+		LOGGER.info("[保存电测-汇博--过站信息---getWorkStationId--] ------"+trackingLot.getWorkStationId());
+		LOGGER.info("[保存电测-汇博--过站信息---workStationSn--] ------"+workStationSn);
+		LOGGER.info("[保存电测-汇博-过站信息---moNumber--] ------"+moNumber);
+		LOGGER.info("[保存电测-汇博-过站信息--getOkQty()--] ------"+trackingLot.getOkQty());
+		LOGGER.info("[保存电测-汇博-过站信息--getGroupId--] ------"+trackingLot.getGroupId());
+		LOGGER.info("[保存电测-汇博-过站信息--getNgQty--] ------"+trackingLot.getNgQty());
+		LOGGER.info("[保存电测-汇博-过站信息--getErrorCode--] ------"+trackingLot.getErrorCode());
+
+		//判断需要上道工序产品还是批次
+		String remark = trackingLot.getRemark();
+		if (remark != "" && remark == "批次") {
+			Map<String, Object> resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, trackingLot.getProSn(),
+					trackingLot.getWorkStationId(), workStationSn, "admin",
+					"zh_CN", moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),
+					trackingLot.getErrorCode(), "", trackingLot.getNgQty() + "", "", "", "");
+			String res = StrKit.toString(resArr.get("RES"));
+			LOGGER.info("[保存电测-汇博-过站] ------》 {} res："+res);
+
+			if (res.indexOf("NG") != -1) {
+				resultMap.put("code","-1");
+				resultMap.put("msg",res);
+				return resultMap;
+			}
+
+		} else {
+			String res = saveElectricalMeasurementImpl.passSaveSnAct(dataAuth, trackingLot.getProSn(),
+					trackingLot.getWorkStationId(), workStationSn, "admin",
+					"zh_CN", moNumber,  "N", trackingLot.getGroupId(),
+					trackingLot.getErrorCode());
+			LOGGER.info("[保存电测-汇博-过站] ------》 {} res："+res);
+
+			if (res.indexOf("NG") != -1) {
+				resultMap.put("code","-1");
+				resultMap.put("msg",res);
+				return resultMap;
+			}
+
 		}
+
+
 
 		resultMap.put("code","1");
 		resultMap.put("msg","过站成功");
