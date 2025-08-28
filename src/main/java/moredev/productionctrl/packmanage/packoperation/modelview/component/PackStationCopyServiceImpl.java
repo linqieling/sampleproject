@@ -26,17 +26,17 @@ import java.util.*;
  * @ClassName PackStationCopyServiceImpl
  * @Author suh
  * @Copyright: Copyright © 2011-2023 morewis
- * @ChangeLog: 2025-01-08 suh 创建类
+ * @ChangeLog: 2025-01-08 suh 创建类 
  * @Description old c1b8dfde4fd14b31ba4f54135a066c12  new  196a6fd39b2943f7b4d7fae21fc476c8
  */
 public class PackStationCopyServiceImpl implements FuncService
 {
 	private final Log log = LogFactory.getLog(this.getClass());
-	//箱包条码生成规则 
+	//箱包条码生成规则
 	String packRuleId = "";
 	//箱包ID
 	String pId = "";
-	//袋包ID
+	//袋包ID 
 	String bagId = "";
 
 	@Override
@@ -60,7 +60,7 @@ public class PackStationCopyServiceImpl implements FuncService
 //			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
 
 			String packNumber;// 产品包装数
-			String minPackNumber;// 最小包装数
+			String minPackNumber;// 最小包装数  
 
 			//获取物料信息
 			String sql = "select * from t_co_item where id = ? ";
@@ -116,37 +116,32 @@ public class PackStationCopyServiceImpl implements FuncService
 
 			List<Map<String,Object>> detectionList = new ArrayList<>();
 			List<Map<String,Object>> detectionList1 = new ArrayList<>();
+			List<Map<String,Object>> detectionList2 = new ArrayList<>();
 
 			//判断三个表的电测数据 
 			if ("Y".equals(isElectricalMeasurement)) {
 				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
-				String packSn2 = "";
-				String packSn3 = "";
+//				String packSn2 = "";
+//				String packSn3 = "";
 				if ("2".equals(testStation)) {
-					int itemCodeLen = itemCode.length();
-					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
-					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
-					String packSn1 = packSn2;
+//					int itemCodeLen = itemCode.length();
+//					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
+//					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
+//					String packSn1 = packSn2;
 
-					// 处理packSn3：在itemCode后加空格，同时在HR前加空格
-					String suffixWithHrSpace = suffix.replace("HR", " HR"); // 在HR前添加空格
-					packSn3 = itemCode + " " + suffixWithHrSpace;
-
-
-//					log.info("[产品包装-临时]-------222222222222222222--------》信息  packSn ： "+packSn1+"《----------------------");
-					detectionList = checkElectricalMeasurement(packSn1,"t_sc_hb_em","COUNTER");
-					detectionList1 = checkElectricalMeasurement(packSn3,"t_sc_hb_em","COUNTER");
-					if (detectionList1.size() > 0) { detectionList = detectionList1; }
+					detectionList = checkElectricalMeasurement(packSn,"t_sc_hb_em","DEL_SPACE_SN");
+//					if (detectionList1.size() > 0) { detectionList = detectionList1; }
+//					if (detectionList.size() > 0) { detectionList = detectionList2; }
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("testresult").equals("OK")) throw new Exception("电测不合格！");
 				} else if ("3".equals(testStation)) {
-					int itemCodeLen = itemCode.length();
-					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
-					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
-					String packSn1 = packSn2;
+//					int itemCodeLen = itemCode.length();
+//					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
+//					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
+//					String packSn1 = packSn2;
 //					log.info("[产品包装-临时]-------333333333333333333333333333333--------》信息  packSn ： "+packSn1+"《----------------------");
-					detectionList = checkElectricalMeasurement(packSn1,"t_sc_yj_em","TEST_SN");
+					detectionList = checkElectricalMeasurement(packSn,"t_sc_yj_em","TEST_SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("test_result").equals("ok")) throw new Exception("电测不合格！");
