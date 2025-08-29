@@ -34,10 +34,10 @@ public class PrintDcSnDao {
      */
     public Map<String,Object> createDcSn(JSONObject data, UserPrincipal userPrincipal){
         Map<String,Object> map = new HashMap<String,Object>();
-        String deviceNo = data.getString("deviceNo"); //设备编号
+        String deviceNo = data.getString("deviceNo"); //设备编号 
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
-        String version = data.getString("version");   //FK电测打印版本
+        String version = data.getString("version");   //FK电测打印版本 
         String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
@@ -58,7 +58,7 @@ public class PrintDcSnDao {
         }
 
         //查询条码是否在电测，未在电测不允许打码,查询当前工序的下道工序 ljl
-        sql= "SELECT t2.id as mo_id,t3.group_real_seq,t3.tech_id,t1.group_code FROM t_wip_tracking t1 " +
+        sql= "SELECT t2.id as mo_id,t2.area_id as parent_id,t3.group_real_seq,t3.tech_id,t1.group_code FROM t_wip_tracking t1 " +
                 "LEFT JOIN t_pm_mo_base t2 ON t2.mo_number = t1.mo_number " +
                 "LEFT JOIN t_co_technics_route_group t3 on t1.group_code = t3.group_code AND t2.tech_id = t3.tech_id " +
                 "WHERE t1.pro_sn = ? ";
@@ -74,13 +74,13 @@ public class PrintDcSnDao {
         BigDecimal groupRealSeqBigDecimal = (BigDecimal) list1.get(0).get("group_real_seq");
         int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
         String techId = (String) list1.get(0).get("tech_id");
-
+        String parentId = (String) list1.get(0).get("parent_id");
 
         sql = "SELECT t1.id as group_id,t3.id as area_id1, t2.* FROM t_co_technics_route_group t1 " +
                 "LEFT JOIN t_co_group t2 on t1.group_code = t2.group_code " +
                 "LEFT JOIN t_co_area t3 on t3.group_code = t2.group_code " +
-                "WHERE t1.tech_id = ? AND t1.group_real_seq = ?";
-        List<Map<String, Object>> list2 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ techId, group_real_seq });
+                "WHERE t1.tech_id = ? AND t1.group_real_seq = ? AND t3.PARENT_ID = ?";
+        List<Map<String, Object>> list2 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ techId, group_real_seq, parentId});
 
         String groupId_2 = "";
         String coAreaId = ""; 
@@ -187,6 +187,9 @@ public class PrintDcSnDao {
             groupId_2 = (String) list2.get(0).get("group_id");
             coAreaId = (String) list2.get(0).get("area_id1");
             groupName_2 = (String) list2.get(0).get("group_name");
+            log.info("[电测获取条码接口-----group_id:"+groupId_2);
+            log.info("[电测获取条码接口-----area_id1:"+coAreaId);
+            log.info("[电测获取条码接口-----groupName_2:"+groupName_2);
 
             WipTrackingLot lot = new WipTrackingLot();
             lot.setMoId(String.valueOf(list1.get(0).get("mo_id")));
@@ -198,12 +201,13 @@ public class PrintDcSnDao {
             lot.setWorkTimes(new BigDecimal("0"));
             lot.setOkQty(new BigDecimal("1"));
             lot.setRemark("批次");
+            log.info("[电测获取条码接口-----lot:"+lot);
 
             SaveElectricalTestDataImpl saveImpl = new SaveElectricalTestDataImpl();
-            saveImpl.saveTrackingLot(lot);
+            saveImpl.saveTracking(lot);
 
         }
-        //结束批次码流程
+        //结束批次码流程 
 //        sql = "UPDATE t_wip_tracking SET route_end = 'Y' WHERE pro_sn = ? ";
 //        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ batchNo });
 
