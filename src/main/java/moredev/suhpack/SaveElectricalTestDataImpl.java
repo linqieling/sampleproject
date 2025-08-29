@@ -36,7 +36,7 @@ import java.util.Map;
 /**
  *
  * 保存电测信息
- * @author 李帝光 1
+ * @author 李帝光 
  * 2025-07-29
  */
 @RestController
@@ -47,10 +47,8 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	public Object exeFunc(IHttpServiceContext context) {
 		Map<String, Object> resultMap = new HashMap<String, Object>();
 		String dataList = context.parseRequestBodyAsJson();
-		// LOGGER.info("[保存电测信息接口] 进入接口，参数信息 ---------------》"+dataList);
 		try{
 			JSONObject jsonObject = (JSONObject) JSONObject.parse(dataList);
-			// LOGGER.info("[保存电测信息接口] 开始保存 ------------------》");
 			List<ScHbEm> list = new ArrayList<ScHbEm>();
 			JSONArray jsonArray = JSONArray.parseArray(jsonObject.getString("data"));
 			ScHbEm em;
@@ -65,6 +63,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				em.setDataVersion(new Long("0"));
 				em.setTestId(new BigDecimal(content.getIntValue("ID")));
 				em.setCounter(content.getString("COUNTER"));
+				em.setDelSpaceSn(content.getString("del_space_sn"));
 				em.setTestresult(content.getString("TestResult"));
 				em.setOStest(content.getString("O_STest"));
 				em.setCondtest(content.getString("CondTest"));
@@ -90,12 +89,13 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				em.setHighfreq(content.getString("HighFreq"));
 				list.add(em);
 
-				//ljl
-				String emSn = content.getString("COUNTER");
-//				String emSn = "FK1-015-GAC-100 20250826-HR0700";
+				//ljl 
+//				String emSn = content.getString("COUNTER");
+				String emSn = "FK0-00XP-0F30B-001 20250829-HR0973"; 
+				LOGGER.info("[保存电测信息接口] 旧数据信息 emSn:------------------》" + emSn);
 				String testResult = content.getString("TestResult");//OK或者NG
 				//判断是否为制令单条码
-				String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
+				String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.area_id as parent_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
 						"FROM T_SC_EM_PRINT t1 " +
 						"LEFT JOIN t_wip_tracking t4 on t1.em_sn = t4.pro_sn " +
 						"LEFT JOIN t_pm_mo_base t3 on t4.mo_number = t3.mo_number " +
@@ -114,24 +114,28 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					String tech_id = (String) scEmList.get(0).get("tech_id");
 					String last_group_id = (String) scEmList.get(0).get("last_group_id");
 					String last_area_id = (String) scEmList.get(0).get("last_area_id");
+					String parentId = (String) scEmList.get(0).get("parent_id");
 					String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
 							"FROM t_co_technics_route_group t1 " +
 							"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
-							"where t1.group_real_seq = ? AND t1.tech_id = ?";
-					List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id});
+							"where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
+					List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id, parentId});
 					LOGGER.info("[保存电测信息接口] 新数据信息 ------------------》" + groupList);
 
-					String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
-					String area_id = (String) groupList.get(0).get("area_id");
-					String area_sn = (String) groupList.get(0).get("area_sn");
-					String group_code = (String) groupList.get(0).get("group_code");
+					if (groupList != null && groupList.size() > 0) {
+						String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
+						String area_id = (String) groupList.get(0).get("area_id");
+						String area_sn = (String) groupList.get(0).get("area_sn");
+						String group_code = (String) groupList.get(0).get("group_code");
 
-					//如果监测结果是ok，并且已过站，重复电测的不继续过站
-					String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
-					List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
-					if (wipLotList == null || wipLotList.size() == 0) {
-						singlePassProcess(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
+						//如果监测结果是ok，并且已过站，重复电测的不继续过站
+						String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
+						List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
+						if (wipLotList == null || wipLotList.size() == 0) {
+							singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
+						}
 					}
+
 				}
 			}
 
@@ -157,7 +161,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @param list
 	 * @return
 	 */
-	public Map<String, Object> singlePassProcess(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
+	public Map<String, Object> singlePassProce(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
 		LOGGER.info("[111拆分保存报工]-222222222222");
 		//判断是否不良重新测
 		String sql = "SELECT count(1) FROM t_wip_tracking WHERE pro_sn = ? AND repair_status = '1' AND ng_qty > 0 ";
@@ -208,7 +212,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		}else {
 			lot.setOkQty(new BigDecimal("1"));
 		}
-		return saveTrackingLot(lot);
+		return saveTracking(lot);
 
 	}
 
@@ -218,7 +222,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @param trackingLot
 	 * @return
 	 */
-	public Map<String,Object> saveTrackingLot(WipTrackingLot trackingLot) {
+	public Map<String,Object> saveTracking(WipTrackingLot trackingLot) {
 		LOGGER.info("[拆分保存报工-汇博-过站] ------》 进入过站方法1");
 		LOGGER.info("[拆分保存报工]  ---------------------------------getMoId："+trackingLot.getMoId());
 		LOGGER.info("[拆分保存报工]  ---------------------------------getGroupId："+trackingLot.getGroupId());
