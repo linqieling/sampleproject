@@ -60,7 +60,7 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
                 StringBuffer sbf = new StringBuffer();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"PUR_ReceiveBill\",");
-                sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FSupplyId.FNumber,FDate,FCreateDate,FModifyDate  \",");
+                sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FSupplierId.FNumber,FDate,FCreateDate,FModifyDate  \",");
                 if (1==type){
                     String maxCreateTime = getMaxTimeWhereAnd(tableName,"ERP_CREATE_TIME","DOC_TYPE","DJ02","ERP_CREATE_TIME");
                     sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FCreatorId != '119884' \",");
