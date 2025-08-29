@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：汇博电测信息模型
  * @author diguang.li
- * 2025-07-30
+ * 2025-08-28
  */
 @Table("T_SC_HB_EM")
 @DataVersion
@@ -216,6 +216,12 @@ public class ScHbEm implements BaseDomain {
 	@Column(name = "HIGHFREQ")
 	@JsonProperty("highfreq")
 	private String highfreq;
+	/**
+	* 去空格条码
+	*/
+	@Column(name = "DEL_SPACE_SN")
+	@JsonProperty("delSpaceSn")
+	private String delSpaceSn;
 
 	@Override
 	public String getId() {
@@ -493,6 +499,14 @@ public class ScHbEm implements BaseDomain {
 
 	public void setHighfreq(String highfreq) {
 		this.highfreq = highfreq;
+	}
+
+	public String getDelSpaceSn() {
+		return this.delSpaceSn;
+	}
+
+	public void setDelSpaceSn(String delSpaceSn) {
+		this.delSpaceSn = delSpaceSn;
 	}
 
 
