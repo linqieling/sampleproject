@@ -90,8 +90,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				list.add(em);
 
 				//ljl 
-//				String emSn = content.getString("COUNTER");
-				String emSn = "FK0-00XP-0F30B-001 20250829-HR0973"; 
+				String emSn = content.getString("COUNTER");
 				LOGGER.info("[保存电测信息接口] 旧数据信息 emSn:------------------》" + emSn);
 				String testResult = content.getString("TestResult");//OK或者NG
 				//判断是否为制令单条码
@@ -104,7 +103,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 						"where t1.em_sn = ?";
 
 				List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
-				LOGGER.info("[保存电测信息接口] 旧数据信息 ------------------》" + scEmList);
+				LOGGER.info("[保存电测信息接口] 旧数据信息  ------------------》" + scEmList);
 
 				if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
 					//获取当前工序信息 group_id,area_id,area_sn
@@ -258,15 +257,16 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
 					: new BigDecimal(sMap.get("PASS_QTY").toString());
 		}
-		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
+		LOGGER.info("[保存电测-汇博-过站] ------》 88888881111111111！");
 		BigDecimal lastOkQtyTotal = new BigDecimal(0);
 		LOGGER.info("[保存电测-汇博-过站] -----过站数量：" + trackingLot.getOkQty());
 
-		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
-		LOGGER.info("[保存电测-汇博-过站] ------》 8888888！");
+		LOGGER.info("[保存电测-汇博-过站] ------》  88888882222222222！");
+		LOGGER.info("[保存电测-汇博-过站] ------》 88888883333333333！");
 		scQtyTotal = scQtyTotal
 				.add((null == trackingLot.getOkQty() ? new BigDecimal(0) : trackingLot.getOkQty())
 						.add(null == trackingLot.getNgQty() ? new BigDecimal(0) : trackingLot.getNgQty()));
+		LOGGER.info("[保存电测-汇博-过站] ------获取当前工序良品数之和33："+ scQtyTotal);
 		sMap = productWorkReportDaoImpl.getProductlastOkQtyTotal(trackingLot.getMoId(), trackingLot.getGroupId(),
 				dataAuth);
 		LOGGER.info("[保存电测-汇博-过站] ------获取上一工序良品数之和11："+ sMap);
@@ -338,8 +338,6 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			}
 
 		}
-
-
 
 		resultMap.put("code","1");
 		resultMap.put("msg","过站成功");

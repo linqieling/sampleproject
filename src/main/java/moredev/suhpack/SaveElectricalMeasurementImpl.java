@@ -48,7 +48,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
         Map<String, Object> resultMap = new HashMap<String, Object>();
         String dataList = context.parseRequestBodyAsJson();
         LOGGER.info("[保存检测信息接口] 进入接口，参数信息 ---------------》"+dataList);
-        // 数据库事务
+        // 数据库事务 
         JdbcTransactionManager transactionManager = null;
         JdbcTransactionStatus transactionStatus = null;
         try{
@@ -59,11 +59,11 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
             //检测类型
             String testType = String.valueOf(jsonObject.getString("testType"));
             switch (testType){
-                //中襄电测
+                //中襄电测 
                 case "1":
                     resultMap = saveElectricalMeasurementInfo(jsonObject);
                     break;
-                //气密
+                //气密 
                 case "2":
                     resultMap = saveAirtight(jsonObject);
                     break;
@@ -387,7 +387,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
     public Map<String, Object> saveElectricalMeasurementInfo(JSONObject jsonObject) throws Exception {
         Map<String, Object> resultMap = new HashMap<String, Object>();
         if (jsonObject.containsKey("snList")){
-            LOGGER.info("[保存电测信息接口] 开始保存 ------------------》");
+//            LOGGER.info("[保存中襄电测信息接口] 开始保存 ------------------》");
             List<SuhElectricalMeasurement> list = new ArrayList<SuhElectricalMeasurement>();
             JSONArray snList = JSONArray.parseArray(jsonObject.getString("snList"));
             for (int i = 0; i < snList.size(); i++) {
@@ -444,11 +444,76 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                     measurement.setNetwork(netWork);
                 }
                 list.add(measurement);
+
+                //ljl
+                String emSn = content.getString("sn");
+//                String emSn = "FK0-00XP-0F30B-001 20250829-HR0974";
+                LOGGER.info("[保存中襄电测信息接口] 旧数据信息 -----------------》emSn：" + emSn);
+                String testResult = content.getString("testResult");//OK或者NG 
+                if ("PASS".equals(testResult)) {
+                    testResult = "OK";
+                } else {
+                    testResult = "NG";
+                }
+                //判断是否为制令单条码
+                String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.area_id as parent_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
+                        "FROM T_SC_EM_PRINT t1 " +
+                        "LEFT JOIN t_wip_tracking t4 on t1.em_sn = t4.pro_sn " +
+                        "LEFT JOIN t_pm_mo_base t3 on t4.mo_number = t3.mo_number " +
+                        "LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
+                        "LEFT JOIN t_co_area t6 on t6.group_code = t5.group_code " +
+                        "where t1.em_sn = ?";
+
+                List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
+
+                if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
+//                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》emSn:" + emSn);
+//                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》" + scEmList);
+                    //获取当前工序信息 group_id,area_id,area_sn
+                    BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
+                    //贴对标打印产品标签
+                    int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
+                    String tech_id = (String) scEmList.get(0).get("tech_id");
+                    String last_group_id = (String) scEmList.get(0).get("last_group_id");
+                    String last_area_id = (String) scEmList.get(0).get("last_area_id");
+                    String parentId = (String) scEmList.get(0).get("parent_id");
+                    String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
+                            "FROM t_co_technics_route_group t1 " +
+                            "LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
+                            "where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
+                    List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id, parentId});
+//                    LOGGER.info("[保存中襄电测信息接口] 新数据信息 ------------------》" + groupList);
+
+
+                    if (groupList != null && groupList.size() > 0) {
+                        String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
+                        String area_id = (String) groupList.get(0).get("area_id");
+                        String area_sn = (String) groupList.get(0).get("area_sn");
+                        String group_code = (String) groupList.get(0).get("group_code");
+
+//                        LOGGER.info("[保存中襄电测信息接口] emSn: ------------------》" + emSn);
+//                        LOGGER.info("[保存中襄电测信息接口] testResult: ------------------》" + testResult);
+//                        LOGGER.info("[保存中襄电测信息接口] scEmList: ------------------》" + scEmList);
+//                        LOGGER.info("[保存中襄电测信息接口] group_id ------------------》" + group_id);
+//                        LOGGER.info("[保存中襄电测信息接口] area_id: ------------------》" + area_id);
+//                        LOGGER.info("[保存中襄电测信息接口] area_sn: ------------------》" + area_sn);
+//                        LOGGER.info("[保存中襄电测信息接口] last_group_id: ------------------》" + last_group_id);
+//                        LOGGER.info("[保存中襄电测信息接口] last_area_id: ------------------》" + last_area_id);
+
+                        //如果监测结果是ok，并且已过站，重复电测的不继续过站
+                        String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
+                        List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
+                        if (wipLotList == null || wipLotList.size() == 0) {
+                            SaveElectricalTestDataImpl saveElectricalTestData = new SaveElectricalTestDataImpl();
+                            saveElectricalTestData.singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
+                        }
+                    }
+                }
             }
             ServiceFacade.getDaoSupport().insertBatch(list);
             resultMap.put("code","1");
             resultMap.put("msg","保存成功");
-            LOGGER.info("[保存电测信息接口] 保存成功 ------------------》");
+            LOGGER.info("[保存中襄电测信息接口] 保存成功 ------------------》");
         }else{
             resultMap.put("code","-1");
             resultMap.put("msg","没有要保存的信息！");
@@ -541,12 +606,12 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
         params.put("M_NEXT_GROUP_ID", nextGroupId);
         params.put("M_EC_STR", errorCode);
         Map<String, Object> result = getJdbcDaoSupport().executeProcedure("P_SC_SAVE_SN_ACT", params);
-        // 获取结果
+        // 获取结果 
         return String.valueOf(result.get("RES"));
     }
 
     /**
-     * 批次过站
+     * 批次过站  
      * @param trackingLot
      * @return
      */

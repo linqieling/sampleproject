@@ -186,21 +186,23 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 	 * @Description: 获取上一工序良品数之和
 	 * @Param: moNumber 制令单 dataAuth 组织机构
 	 * @Return: map
-	 * @Author: 林茄玲 
+	 * @Author: 林茄玲  
 	 * @ChangeLog: 2023-03-27 csj 创建方法
 	 *
 	 */
 	public Map<String, Object> getProductlastOkQtyTotal(String moId, String groupId, String dataAuth) {
 		Map<String, Object> map = new HashMap<String, Object>();
-		String sql = "SELECT SUM(COALESCE(C.PRO_QTY, 0) - COALESCE(C.NG_QTY, 0)) TOTAL_QTY\r\n" + "  FROM T_CO_TECHNICS_ROUTE_CONTROL T\r\n"
-				+ "  LEFT JOIN T_CO_TECHNICS_ROUTE_GROUP T2\r\n" + "    ON T.TECH_ID = T2.TECH_ID\r\n"
-				+ "   AND T.SOURCE_ID = T2.ID\r\n" + "  LEFT JOIN T_CO_GROUP T3\r\n" + "    ON T2.GROUP_ID = T3.ID\r\n"
-				+ "  LEFT JOIN T_CO_TECHNICS_ROUTE_GROUP T4\r\n" + "    ON T.TARGET_ID = T4.ID\r\n"
-				+ "  LEFT JOIN T_CO_TECHNICS T5\r\n" + "    ON T.TECH_ID = T5.ID\r\n"
-				+ "  LEFT JOIN T_PM_MO_BASE T6\r\n" + "    ON T5.ID = T6.TECH_ID\r\n"
-				+ "  LEFT JOIN T_WIP_TRACKING C\r\n" + "    ON C.MO_NUMBER = T6.MO_NUMBER\r\n"
-				+ "   AND C.GROUP_ID = T2.ID\r\n" + "   AND C.DATA_AUTH = T.DATA_AUTH\r\n" + " WHERE T6.ID = ?\r\n"
-				+ "   AND T4.ID = ?\r\n" + "   AND T.DATA_AUTH = ?";
+
+		String sql = "SELECT SUM(COALESCE(T7.OK_QTY, 0)) TOTAL_QTY\n" +
+				"FROM T_CO_TECHNICS_ROUTE_CONTROL T\n" +
+				"LEFT JOIN  T_CO_TECHNICS_ROUTE_GROUP T2 ON T.TECH_ID = T2.TECH_ID  AND T.SOURCE_ID = T2.ID\n" +
+				"LEFT JOIN  T_CO_GROUP T3 ON T2.GROUP_ID = T3.ID\n" +
+				"LEFT JOIN  T_CO_TECHNICS_ROUTE_GROUP T4 ON T.TARGET_ID = T4.ID\n" +
+				"LEFT JOIN  T_CO_TECHNICS T5 ON T.TECH_ID = T5.ID\n" +
+				"LEFT JOIN   T_PM_MO_BASE T6 ON T5.ID = T6.TECH_ID\n" +
+				"LEFT JOIN   T_MID_GROUP_STATISTIC T7 ON T6.MO_NUMBER = T7.MO_NUMBER  AND T3.group_code = T7.group_code \n" +
+				"WHERE  T6.ID = ? AND T4.ID = ? AND T.DATA_AUTH = ?"; 
+ 
 		Map<String, Object> mMap  = daoSupport.queryForMap(sql, new Object[] { moId, groupId, dataAuth });
 		mMap = daoSupport.convertMapKey(mMap, MapKeyCaseType.UPPER);
 		return mMap;
