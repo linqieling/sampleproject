@@ -1,10 +1,20 @@
 package moredev.suhclass.gatherinfo.web.controller;
 
+import com.more.fw.common.tools.JsonKit;
 import com.more.fw.common.tools.StrKit;
 import com.more.fw.sdk.ServiceFacade;
+import com.more.mes.util.log.BussLogger;
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
 import moredev.suhclass.productclass.model.entity.ScEmBadLog;
+import org.apache.http.HttpEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.EntityUtils;
+import org.apache.kafka.common.protocol.types.Field;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -28,56 +38,120 @@ public class TestController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TestController.class);
 
 	/**
-	* 测试请求
+	* 测试请求 
 	* @return
 	*/
 	@PostMapping("/testSave")
 	@ResponseBody
 	public Object testSave(@RequestBody Map<String, Object> map) {
-		Map<String, Object> resMap = new HashMap<String, Object>();
-		String emSn = map.get("content").toString();
+		try {
+			String dataId = "f3e446147da34f8685d03d380620e756";
+			LOGGER.info("[测试请求]-11111111111111111："+dataId);
+			String sql = "SELECT * FROM T_QM_FAI_DOC_INFO WHERE id = ?";
+			List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
+			LOGGER.info("[测试请求]-222222222222："+qmFaiDocInfoList);
+			if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
+				String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
+				String workStationid = qmFaiDocInfoList.get(0).get("workstation_id").toString();
+				String sql1 = "SELECT * FROM T_WIP_TRACKING WHERE mo_number = ? AND work_stationid= ? ";
+				List<Map<String, Object>> wipTrackingList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber, workStationid});
+				LOGGER.info("[测试请求]-333333333333："+wipTrackingList);
+				if (wipTrackingList != null && wipTrackingList.size() > 0 && wipTrackingList.get(0).get("device_code") != null) {
 
-//		String emSn = "SN-FK0-0GAC-00AY5-001-20250808-HR21964";
-		String testResult = "NG";//OK或者NG
-		//判断sn是否制令单,并查询上一道工序的信息
-		String sql = "SELECT t1.id,t2.mo_id,t2.pro_sn,t3.mo_number,t3.model_code_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id " +
-				"FROM T_SC_EM_PRINT t1 " +
-				"LEFT JOIN T_WIP_TRACKING_LOT t2 on t2.pro_sn = t1.batch_no " +
-				"LEFT JOIN t_pm_mo_base t3 on t2.mo_id = t3.id " +
-				"LEFT JOIN t_wip_tracking t4 on t2.pro_sn = t4.pro_sn " +
-				"LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
-				"where t1.em_sn = ?";
+					CloseableHttpClient httpClient = HttpClientBuilder.create().build();
+					Map<String, Object> params = new HashMap<String, Object>();
+					String flag = "1";
+					int flagNum = (!"1".equals(flag) || !equals(flag)) ? 2 : Integer.parseInt(flag);
+					params.put("Status", flagNum);
+					params.put("Msg", "检验完成");
 
-		List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
+					String device_code = wipTrackingList.get(0).get("device_code").toString();
 
-		LOGGER.info("[拆分保存报工]-11111111111111111");
-		LOGGER.info("[拆分保存报工]  ---------------------------------scEmList："+scEmList);
-		if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
-			//获取当前工序信息 group_id,area_id,area_sn
-			BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
-			int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
-			String tech_id = (String) scEmList.get(0).get("tech_id");
-			String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
-					"FROM t_co_technics_route_group t1 " +
-					"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
-					"where t1.group_real_seq = ? AND t1.tech_id = ?";
-			List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id});
+					LOGGER.info("[测试请求]-4444444444："+device_code);
 
-			String group_id = (String) groupList.get(0).get("group_id");
-			String area_id = (String) groupList.get(0).get("area_id");
-			String area_sn = (String) groupList.get(0).get("area_sn");
-			String group_code = (String) groupList.get(0).get("group_code");
+					String url = "http://"+device_code+":3333/Common/ReceiverCheck";
+					LOGGER.info("[测试请求]-555555555："+url);
+					//		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
+					HttpPost httpPost = new HttpPost(url);
+					httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+					httpPost.addHeader("Accept", "application/json");
+					// 参数转 JSON 格式
+					String json = JsonKit.toJson(params);
 
-			//如果监测结果是ok，并且已过站，重复电测的不继续过站
-			String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
-			List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
-			if (wipLotList == null || wipLotList.size() == 0) {
-				singlePassProcess(emSn, testResult, scEmList, group_id, area_id, area_sn);
+					StringEntity stringEntity = new StringEntity(json, "UTF-8");
+					stringEntity.setContentEncoding("UTF-8");
+					httpPost.setEntity(stringEntity);
+					CloseableHttpResponse response = httpClient.execute(httpPost);
+					//响应结果
+					HttpEntity entity = response.getEntity();
+					String resp = EntityUtils.toString(entity, "UTF-8");
+					BussLogger.productInfo(this.getClass(), json);
+					BussLogger.productInfo(this.getClass(), resp);
+//					return resp;
+				}
 			}
-
+		}catch(Exception e) {
+			return "数据错误";
 		}
 
-		return Result.success(1111);
+
+
+		return 11;
+
+
+
+
+
+
+
+
+
+
+
+//		Map<String, Object> resMap = new HashMap<String, Object>();
+//		String emSn = map.get("content").toString();
+//
+////		String emSn = "SN-FK0-0GAC-00AY5-001-20250808-HR21964";
+//		String testResult = "NG";//OK或者NG
+//		//判断sn是否制令单,并查询上一道工序的信息
+//		String sql = "SELECT t1.id,t2.mo_id,t2.pro_sn,t3.mo_number,t3.model_code_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id " +
+//				"FROM T_SC_EM_PRINT t1 " +
+//				"LEFT JOIN T_WIP_TRACKING_LOT t2 on t2.pro_sn = t1.batch_no " +
+//				"LEFT JOIN t_pm_mo_base t3 on t2.mo_id = t3.id " +
+//				"LEFT JOIN t_wip_tracking t4 on t2.pro_sn = t4.pro_sn " +
+//				"LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
+//				"where t1.em_sn = ?";
+//
+//		List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
+//
+//		LOGGER.info("[拆分保存报工]-11111111111111111");
+//		LOGGER.info("[拆分保存报工]  ---------------------------------scEmList："+scEmList);
+//		if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
+//			//获取当前工序信息 group_id,area_id,area_sn
+//			BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
+//			int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
+//			String tech_id = (String) scEmList.get(0).get("tech_id");
+//			String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
+//					"FROM t_co_technics_route_group t1 " +
+//					"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
+//					"where t1.group_real_seq = ? AND t1.tech_id = ?";
+//			List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id});
+//
+//			String group_id = (String) groupList.get(0).get("group_id");
+//			String area_id = (String) groupList.get(0).get("area_id");
+//			String area_sn = (String) groupList.get(0).get("area_sn");
+//			String group_code = (String) groupList.get(0).get("group_code");
+//
+//			//如果监测结果是ok，并且已过站，重复电测的不继续过站
+//			String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
+//			List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
+//			if (wipLotList == null || wipLotList.size() == 0) {
+//				singlePassProcess(emSn, testResult, scEmList, group_id, area_id, area_sn);
+//			}
+//
+//		}
+
+//		return Result.success(1111);
 	}
 
 	/**

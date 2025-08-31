@@ -602,65 +602,68 @@ public class FAIservice {
             //如果是自动机请求，返回结果回自动机
             String sql = "SELECT * FROM T_QM_FAI_DOC_INFO WHERE id = ?";
             List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
-            logging.info("[测试请求]-222222222222："+qmFaiDocInfoList);
             if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
                 String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
                 String workStationid = qmFaiDocInfoList.get(0).get("workstation_id").toString();
                 String sql1 = "SELECT * FROM T_WIP_TRACKING WHERE mo_number = ? AND work_stationid= ? ";
                 List<Map<String, Object>> wipTrackingList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber, workStationid});
-                logging.info("[测试请求]-333333333333："+wipTrackingList);
                 if (wipTrackingList != null && wipTrackingList.size() > 0 ) {
-                    String device_code = wipTrackingList.get(0).get("device_code").toString();
-                    if (device_code != null) {
+                    String groupCode = qmFaiDocInfoList.get(0).get("group_code").toString();
+                    Object deviceCodeObj = wipTrackingList.get(0).get("device_code");
+                    if (deviceCodeObj != null) {
+                        String device_code = wipTrackingList.get(0).get("device_code").toString();
                         CloseableHttpClient httpClient = HttpClientBuilder.create().build();
                         Map<String, Object> params = new HashMap<String, Object>();
-//                    String flag = "1";
-                        int flagNum = (!"1".equals(flag) || !equals(flag)) ? 2 : Integer.parseInt(flag);
+//                    String flag = "1"; 
+                        int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
                         params.put("Status", flagNum);
                         params.put("Msg", "检验完成");
-                        params.put("workStationid", workStationid);
                         params.put("moNumber", moNumber);
-
-
-
-                        logging.info("[测试请求]-4444444444："+device_code);
+                        params.put("groupCode", groupCode);
 
                         String url = "http://"+device_code+":3333/Common/ReceiverCheck";
-                        logging.info("[测试请求]-555555555："+url);
                         //		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
                         HttpPost httpPost = new HttpPost(url);
-                        logging.info("[测试请求]-899："+httpPost);
-                        httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
-                        httpPost.addHeader("Accept", "application/json");
-                        // 参数转 JSON 格式
-                        String json = JsonKit.toJson(params);
-                        logging.info("[测试请求]-888："+json);
-
-                        // 设置超时配置
-                        RequestConfig requestConfig = RequestConfig.custom()
-                                .setConnectTimeout(10000)    // 连接超时5秒
-                                .setSocketTimeout(10000)    // 响应超时10秒
-                                .build();
-                        httpPost.setConfig(requestConfig);
-
                         CloseableHttpResponse response = null;
-                        StringEntity stringEntity = new StringEntity(json, "UTF-8");
-                        stringEntity.setContentEncoding("UTF-8");
-                        logging.info("[测试请求]-101111111");
-                        httpPost.setEntity(stringEntity);
-                        logging.info("[测试请求]-10222222");
-                        response = httpClient.execute(httpPost);
-                        logging.info("[测试请求]-1044444"+response);
-                        logging.info("[测试请求]-10333333"+response);
-                        //响应结果
-                        HttpEntity entity = response.getEntity();
-                        logging.info("[测试请求]-1055555"+entity);
-                        String resp = EntityUtils.toString(entity, "UTF-8");
-                        logging.info("[测试请求]-6666666："+json);
-                        logging.info("[测试请求]-7777777："+resp);
-//					return resp;
-                    }
+                        logging.info("[博之旺接口请求]-url："+httpPost);
+                        try{
+                            httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+                            httpPost.addHeader("Accept", "application/json");
+                            // 参数转 JSON 格式
+                            String json = JsonKit.toJson(params);
+                            // 设置超时配置
+                            RequestConfig requestConfig = RequestConfig.custom()
+                                    .setConnectTimeout(5000)    // 连接超时5秒
+                                    .setSocketTimeout(5000)    // 响应超时5秒
+                                    .build();
+                            httpPost.setConfig(requestConfig);
 
+                            StringEntity stringEntity = new StringEntity(json, "UTF-8");
+                            stringEntity.setContentEncoding("UTF-8");
+                            httpPost.setEntity(stringEntity);
+                            response = httpClient.execute(httpPost);
+                            logging.info("[博之旺接口请求]-response："+response);
+                            //响应结果
+                            HttpEntity entity = response.getEntity();
+                            String resp = EntityUtils.toString(entity, "UTF-8");
+                            logging.info("博之旺接口请求，json："+json);
+                            logging.info("[博之旺接口请求]-resp："+resp);
+//					return resp;
+                        } catch (Exception e) {
+                            // 关键：捕获HTTP请求所有异常，仅记录日志，不抛出 
+                            logging.info("[博之旺接口请求]第三方URL请求失败4444444444444444444444444444" + e.getMessage(), e);
+                        } finally {
+                            // 安全关闭资源，避免泄漏
+                            if (response != null) {
+                                try { response.close(); } catch (Exception e) { logging.info("关闭响应失败", e); }
+                            }
+                            if (httpClient != null) {
+                                try { httpClient.close(); } catch (Exception e) { logging.info("关闭HttpClient失败", e); }
+                            }
+                            logging.info("[博之旺接口请求]第三方请求流程结束");
+
+                        }
+                    }
                 }
             }
 
