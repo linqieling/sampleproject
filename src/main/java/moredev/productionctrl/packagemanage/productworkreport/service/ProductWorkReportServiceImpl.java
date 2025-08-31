@@ -169,20 +169,20 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 //				String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
 //				pro_sn = "PC-" + today + packNum_1;
 
-				//查询今天包装数
+				//查询今天批次包装数
 				String sql = "select * from t_wip_tracking t1 left join t_co_group t2 on t1.group_code = t2.group_code where " +
-						"t2.group_type = '4' AND DATE(t1.create_time) = ? order by t1.create_time DESC limit 1;";
+						"t2.group_type = '4' AND DATE(t1.create_time) = ? AND pro_sn like '%PC-%' order by t1.create_time DESC limit 1;";
 				List <Map<String, Object>>  packList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {LocalDate.now()});
 
 				//截取后五位数
 				if (packList.size() != 0) {
 					String old_pro_sn = packList.get(0).get("pro_sn").toString();
-					int lastFive = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 5));
-					String packNum_1 = String.format("%05d", lastFive + 1 % 100000);
+					int lastFive = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
+					String packNum_1 = String.format("%04d", lastFive + 1 % 10000);
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
 					pro_sn = "PC-" + today + packNum_1;
 				} else {
-					String newLastFive = "00001";
+					String newLastFive = "0001";
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
 					pro_sn = "PC-" + today + newLastFive;
 				}
@@ -832,7 +832,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			}
 
 			//判断该sn是否是当前工序管控物料或者替代料
-			String co_tech_item_sql = "SELECT t.* FROM T_CO_TECH_ITEM t LEFT JOIN T_CO_TECH_ITEM_SUB t2 ON t2.ti_id = t.id WHERE t.group_id = ? AND t.model_code_id = ? AND t2.item_code_id = ? OR t2.item_code_id = ?";
+			String co_tech_item_sql = "SELECT t.* FROM T_CO_TECH_ITEM t LEFT JOIN T_CO_TECH_ITEM_SUB t2 ON t2.ti_id = t.id WHERE t.group_id = ? AND t.model_code_id = ? AND (t2.item_code_id = ? OR t2.item_code_id = ?)";
 			List<Map<String, Object>> co_tech_item = ServiceFacade.getDaoSupport().queryForMapList(co_tech_item_sql, new Object[]{ group_id, model_id, feeding_item_code_id,  replace_item_id});
 
 			if (co_tech_item == null || co_tech_item.size() == 0) {
