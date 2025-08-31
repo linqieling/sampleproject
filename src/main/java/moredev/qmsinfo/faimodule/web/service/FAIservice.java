@@ -6,6 +6,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.more.fw.common.tools.JsonKit;
+import com.more.mes.util.log.BussLogger;
+import org.apache.http.HttpEntity;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.EntityUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -588,6 +598,72 @@ public class FAIservice {
                 }
                 BussFAIInspection.editVerifyFAI(dataId, "4", isStop);
             }
+
+            //如果是自动机请求，返回结果回自动机
+            String sql = "SELECT * FROM T_QM_FAI_DOC_INFO WHERE id = ?";
+            List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
+            logging.info("[测试请求]-222222222222："+qmFaiDocInfoList);
+            if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
+                String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
+                String workStationid = qmFaiDocInfoList.get(0).get("workstation_id").toString();
+                String sql1 = "SELECT * FROM T_WIP_TRACKING WHERE mo_number = ? AND work_stationid= ? ";
+                List<Map<String, Object>> wipTrackingList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber, workStationid});
+                logging.info("[测试请求]-333333333333："+wipTrackingList);
+                if (wipTrackingList != null && wipTrackingList.size() > 0 ) {
+                    String device_code = wipTrackingList.get(0).get("device_code").toString();
+                    if (device_code != null) {
+                        CloseableHttpClient httpClient = HttpClientBuilder.create().build();
+                        Map<String, Object> params = new HashMap<String, Object>();
+//                    String flag = "1";
+                        int flagNum = (!"1".equals(flag) || !equals(flag)) ? 2 : Integer.parseInt(flag);
+                        params.put("Status", flagNum);
+                        params.put("Msg", "检验完成");
+                        params.put("workStationid", workStationid);
+                        params.put("moNumber", moNumber);
+
+
+
+                        logging.info("[测试请求]-4444444444："+device_code);
+
+                        String url = "http://"+device_code+":3333/Common/ReceiverCheck";
+                        logging.info("[测试请求]-555555555："+url);
+                        //		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
+                        HttpPost httpPost = new HttpPost(url);
+                        logging.info("[测试请求]-899："+httpPost);
+                        httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+                        httpPost.addHeader("Accept", "application/json");
+                        // 参数转 JSON 格式
+                        String json = JsonKit.toJson(params);
+                        logging.info("[测试请求]-888："+json);
+
+                        // 设置超时配置
+                        RequestConfig requestConfig = RequestConfig.custom()
+                                .setConnectTimeout(10000)    // 连接超时5秒
+                                .setSocketTimeout(10000)    // 响应超时10秒
+                                .build();
+                        httpPost.setConfig(requestConfig);
+
+                        CloseableHttpResponse response = null;
+                        StringEntity stringEntity = new StringEntity(json, "UTF-8");
+                        stringEntity.setContentEncoding("UTF-8");
+                        logging.info("[测试请求]-101111111");
+                        httpPost.setEntity(stringEntity);
+                        logging.info("[测试请求]-10222222");
+                        response = httpClient.execute(httpPost);
+                        logging.info("[测试请求]-1044444"+response);
+                        logging.info("[测试请求]-10333333"+response);
+                        //响应结果
+                        HttpEntity entity = response.getEntity();
+                        logging.info("[测试请求]-1055555"+entity);
+                        String resp = EntityUtils.toString(entity, "UTF-8");
+                        logging.info("[测试请求]-6666666："+json);
+                        logging.info("[测试请求]-7777777："+resp);
+//					return resp;
+                    }
+
+                }
+            }
+
             return Result.success(messageSource.getProText("审核成功", "default_module"));
         } catch (Exception e) {
         	logging.error("审核失败："+ this.getClass(),e);
