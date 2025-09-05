@@ -10,6 +10,7 @@ import org.apache.commons.logging.LogFactory;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
@@ -309,6 +310,34 @@ public class SyncBase {
         e.printStackTrace(pw);
         return sw.toString();
     }
+
+
+    /**
+     * 获取详情id多条件 
+     * @param tableName
+     * @param columnNameArr
+     * @param columnValArr
+     * @return
+     */
+    public static String getDetailIds(String tableName, String[] columnNameArr, String[] columnValArr, BigDecimal itemSeq){
+        String sql = "SELECT id FROM "+tableName+" WHERE item_seq = ? AND ";
+        for (int i = 0; i < columnNameArr.length; i++) {
+            sql += " "+columnNameArr[i]+" = '"+columnValArr[i]+"' ";
+            if (i < columnNameArr.length -1 )sql += "AND";
+        }
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{itemSeq});
+        if (null == list || list.size() <= 0) return "";
+        return String.valueOf(list.get(0).get("id"));
+    }
+
+    
+    public static List<Map<String,Object>>  receiveList(String docNo,String itemCodeId,String connectDoc){
+        String sql = "SELECT * FROM t_wms_receive_item WHERE doc_no = ? AND item_code_id = ? AND connect_doc = ? ";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{docNo, itemCodeId, connectDoc});
+
+        return list;
+    }
+
 
 
 }

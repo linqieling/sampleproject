@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  *
@@ -187,15 +188,33 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
                 }else {
 //                    LOGGER.info("【收料通知单同步定时任务】------------》进入修改：");
 
-                    receiveItemId = getDetailId("t_wms_receive_item"
-                            ,new String[]{"doc_no","item_code_id","connect_doc"}
-                            ,new String[]{docNo,itemId,poDoc});
-//                    LOGGER.info("【收料通知单同步定时任务】------------》receiveItemId："+receiveItemId +",itemId:"+itemId+",docNo"+docNo+",docId"+docId);
-                    if ("".equals(receiveItemId)){
+                   List<Map<String, Object>> receiveList = receiveList(docNo,itemId,poDoc);
+                    if (null == receiveList || receiveList.size() == 0) {
                         forType = 1;
                         receiveItemId = GetUUid();
 //                        LOGGER.info("【收料通知单同步定时任务】------------》receiveItemId为空！！！！！！！");
+                    } else {
+                        if (receiveList.size() == 1) {
+                            receiveItemId = String.valueOf(receiveList.get(0).get("id"));
+                        } else {
+                            receiveItemId = getDetailIds("t_wms_receive_item"
+                                    ,new String[]{"doc_no","item_code_id","connect_doc"}
+                                    ,new String[]{docNo,itemId,poDoc},itemSeq);
+                            if ("".equals(receiveItemId)){
+                                receiveItemId = String.valueOf(receiveList.get(0).get("id"));
+                            }
+
+                        }
                     }
+//                    receiveItemId = getDetailId("t_wms_receive_item"
+//                            ,new String[]{"doc_no","item_code_id","connect_doc"}
+//                            ,new String[]{docNo,itemId,poDoc});
+//                    LOGGER.info("【收料通知单同步定时任务】------------》receiveItemId："+receiveItemId +",itemId:"+itemId+",docNo"+docNo+",docId"+docId);
+//                    if ("".equals(receiveItemId)){
+//                        forType = 1;
+//                        receiveItemId = GetUUid();
+//                    }
+                    
                 }
                 if (forType == 1 && StringUtils.isNotBlank(getDetailId("t_wms_receive_item","doc_no","item_code_id",docNo,itemId))) continue;
 //                LOGGER.info("【收料通知单同步定时任务】------------》开始填充信息！！！！！");
