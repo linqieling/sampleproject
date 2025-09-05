@@ -38,73 +38,38 @@ public class TestController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TestController.class);
 
 	/**
-	* 测试请求 
+	* 测试请求
 	* @return
 	*/
 	@PostMapping("/testSave")
 	@ResponseBody
 	public Object testSave(@RequestBody Map<String, Object> map) {
-		try {
-			String dataId = "f3e446147da34f8685d03d380620e756";
-			LOGGER.info("[测试请求]-11111111111111111："+dataId);
-			String sql = "SELECT * FROM T_QM_FAI_DOC_INFO WHERE id = ?";
-			List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
-			LOGGER.info("[测试请求]-222222222222："+qmFaiDocInfoList);
-			if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
-				String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
-				String workStationid = qmFaiDocInfoList.get(0).get("workstation_id").toString();
-				String sql1 = "SELECT * FROM T_WIP_TRACKING WHERE mo_number = ? AND work_stationid= ? ";
-				List<Map<String, Object>> wipTrackingList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber, workStationid});
-				LOGGER.info("[测试请求]-333333333333："+wipTrackingList);
-				if (wipTrackingList != null && wipTrackingList.size() > 0 && wipTrackingList.get(0).get("device_code") != null) {
+		Map<String, Object> resMap = new HashMap<String, Object>();
+		String bomId = map.get("content").toString();//bomId
+		String projectId = "f360ea48fb6147b98cef111b24732e0f";//工单ID
 
-					CloseableHttpClient httpClient = HttpClientBuilder.create().build();
-					Map<String, Object> params = new HashMap<String, Object>();
-					String flag = "1";
-					int flagNum = (!"1".equals(flag) || !equals(flag)) ? 2 : Integer.parseInt(flag);
-					params.put("Status", flagNum);
-					params.put("Msg", "检验完成");
+		String bomSql = "SELECT * FROM T_CO_BOM WHERE ID = ?";
+		List<Map<String, Object>> bomList = ServiceFacade.getDaoSupport().queryForMapList(bomSql, new Object[] {bomId});
+		if (bomList !=null && bomList.size() > 0) {
+			String itemCodeId = bomList.get(0).get("item_code_id").toString();
 
-					String device_code = wipTrackingList.get(0).get("device_code").toString();
+			String bomDetailSql = "SELECT t.*,t2.cb_item_code FROM T_CO_BOM_DETAIL t JOIN T_CO_BOM t2 ON t2.id = t.bom_id WHERE t.item_code_id = ? ";
+			List<Map<String, Object>> bomDetailList = ServiceFacade.getDaoSupport().queryForMapList(bomDetailSql, new Object[] {itemCodeId});
 
-					LOGGER.info("[测试请求]-4444444444："+device_code);
+			String cbItemCode = "";
+			if (bomDetailList != null && bomDetailList.size() > 0 && bomDetailList.get(0) != null) {
+				cbItemCode = bomDetailList.get(0).get("cb_item_code").toString();
 
-					String url = "http://"+device_code+":3333/Common/ReceiverCheck";
-					LOGGER.info("[测试请求]-555555555："+url);
-					//		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
-					HttpPost httpPost = new HttpPost(url);
-					httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
-					httpPost.addHeader("Accept", "application/json");
-					// 参数转 JSON 格式
-					String json = JsonKit.toJson(params);
-
-					StringEntity stringEntity = new StringEntity(json, "UTF-8");
-					stringEntity.setContentEncoding("UTF-8");
-					httpPost.setEntity(stringEntity);
-					CloseableHttpResponse response = httpClient.execute(httpPost);
-					//响应结果
-					HttpEntity entity = response.getEntity();
-					String resp = EntityUtils.toString(entity, "UTF-8");
-					BussLogger.productInfo(this.getClass(), json);
-					BussLogger.productInfo(this.getClass(), resp);
-//					return resp;
-				}
+				String baseSql = "UPDATE T_PM_MO_BASE SET cp_item_code = ? WHERE project_id = ?";
+				ServiceFacade.getDaoSupport().executeSQL(baseSql, new Object[] {cbItemCode, projectId});
 			}
-		}catch(Exception e) {
-			return "数据错误";
 		}
 
 
+		LOGGER.info("111111111111111111111---测试控制器："+bomList);
+
 
 		return 11;
-
-
-
-
-
-
-
-
 
 
 

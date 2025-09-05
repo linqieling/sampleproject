@@ -23,7 +23,6 @@ import moredev.mesinfo.productionplan.productiontasks.model.entity.PmProjectSn;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.CoBomDetailVo;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.PmProjectBaseVo;
 import moredev.mesinfo.productionplan.productiontasks.service.ProjectBaseService;
-import net.sf.json.util.JSONUtils;
 import org.apache.commons.collections4.MapUtils;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -45,7 +44,7 @@ import java.util.Map;
  * @Description:工单信息接口
  * @version 1.0
  * @author hqj
- * @date 2022年12月5日 上午11:19:03
+ * @date 2022年12月5日 上午11:19:03 
  */
 @RestController
 @RequestMapping("/webmvc/api/project/base")
@@ -59,7 +58,7 @@ public class ProjectBaseController {
 
 	/**
 	 *
-	 * @Description: 生成号段
+	 * @Description: 生成号段 
 	 * @author hqj
 	 * @date 2022年12月5日 上午11:45:38
 	 * @return
@@ -283,11 +282,30 @@ public class ProjectBaseController {
 			pmProjectBase.setPlanEndTime(docPlanEndTime); // 工单预计完工时间
 			pmProjectBase.setSalesNo(docSalesNo); // 工单销售单号
 			projectBaseService.updateProject(pmProjectBase);
+
+			//找半成品对应的成品code
+			String bomSql = "SELECT t.* FROM T_CO_BOM t LEFT JOIN T_PM_PROJECT_BASE t2 on t2.model_code_id = t.id WHERE t2.id = ?";
+			List<Map<String, Object>> bomList = ServiceFacade.getDaoSupport().queryForMapList(bomSql, new Object[] {docId});
+			if (bomList !=null && bomList.size() > 0) {
+				String itemCodeId = bomList.get(0).get("item_code_id").toString();
+				String bomDetailSql = "SELECT t.*,t2.cb_item_code FROM T_CO_BOM_DETAIL t JOIN T_CO_BOM t2 ON t2.id = t.bom_id WHERE t.item_code_id = ? ";
+				List<Map<String, Object>> bomDetailList = ServiceFacade.getDaoSupport().queryForMapList(bomDetailSql, new Object[] {itemCodeId});
+
+				String cbItemCode = "";
+				if (bomDetailList != null && bomDetailList.size() > 0 && bomDetailList.get(0) != null) {
+					cbItemCode = bomDetailList.get(0).get("cb_item_code").toString();
+
+					String baseSql = "UPDATE T_PM_MO_BASE SET cp_item_code = ? WHERE project_id = ?";
+					ServiceFacade.getDaoSupport().executeSQL(baseSql, new Object[] {cbItemCode, docId});
+				}
+			}
+
+
 			transactionManager.commit(status);
 		} catch (Exception e) {
 			transactionManager.rollback(status);
-			//log.error("[工单下达]：========================》"+ SyncBase.printError(e));
-			log.error(JSONUtils.valueToString(e));
+			log.error("[工单下达]：========================》"+ SyncBase.printError(e));
+//			log.error(JSONUtils.valueToString(e));
 			return Result.fail(ResponseCode.BAD_REQUEST, e.getMessage());
 		}
 		return Result.success("success", null);
