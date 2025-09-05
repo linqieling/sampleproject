@@ -28,13 +28,13 @@ public class PrintDcSnDao {
     private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
     /**
-     * 生成电测sn 
+     * 生成电测sn
      * @param data
      * @return
      */
     public Map<String,Object> createDcSn(JSONObject data, UserPrincipal userPrincipal){
         Map<String,Object> map = new HashMap<String,Object>();
-        String deviceNo = data.getString("deviceNo"); //设备编号 
+        String deviceNo = data.getString("deviceNo"); //设备编号
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
         String version = data.getString("version");   //FK电测打印版本 
@@ -42,7 +42,7 @@ public class PrintDcSnDao {
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
             map.put("code","2");
-            map.put("msg","失败，不存在该批次信息，请检查批次条码是否存在！");
+            map.put("msg","失败，不存在该批次信息，请检查批次条码是否存在！"); 
             map.put("batchNo",null);
             return map;
         }
@@ -146,10 +146,10 @@ public class PrintDcSnDao {
 //            }
 
             //修改流水号，每天重新计算
-            //查询今天电测数量
+            //查询今天产品电测数量
             String sql3 = "select * from t_sc_em_print where " +
-                    "DATE(create_time) = ? order by create_time DESC limit 1;";
-            List <Map<String, Object>>  printList = ServiceFacade.getDaoSupport().queryForMapList(sql3, new Object[] {LocalDate.now()});
+                    "DATE(create_time) = ? and item_code = ? order by create_time DESC limit 1;";
+            List <Map<String, Object>>  printList = ServiceFacade.getDaoSupport().queryForMapList(sql3, new Object[] {LocalDate.now(), itemCode});
             String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
             //截取后四位数
             if (printList.size() != 0) {
@@ -158,7 +158,7 @@ public class PrintDcSnDao {
                 String packNum_1 = String.format("%04d", lastFour + 1 % 10000);
                 sn = itemCode + ' ' + today + "-HR" + packNum_1;
             } else {
-                String newLastFive = "0001";
+                String newLastFive = "0001"; 
                 sn = itemCode + ' ' + today + "-HR" + newLastFive;
             }
 
