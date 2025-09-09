@@ -61,14 +61,15 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
                 StringBuffer sbf = new StringBuffer();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"PUR_ReceiveBill\",");
-                sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FSupplierId.FNumber,FDate,FCreateDate,FModifyDate  \",");
+                sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FSupplyId.FNumber,FDate,FCreateDate,FModifyDate  \",");
                 if (1==type){
                     String maxCreateTime = getMaxTimeWhereAnd(tableName,"ERP_CREATE_TIME","DOC_TYPE","DJ02","ERP_CREATE_TIME");
                     sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FCreatorId != '119884' \",");
                 }else{
                     String maxEditTime = getMaxTimeWhereAnd(tableName,"ERP_EDIT_TIME","DOC_TYPE","DJ02","ERP_EDIT_TIME");
-                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FCreatorId != '119884' \",");
-                    //sbf.append("\"FilterString\": \"FBillNo = 'CGSL2024112501' \",");
+                    //sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FCreatorId != '119884' \",");
+                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '20250101' AND FCreatorId != '119884' \",");
+//                    sbf.append("\"FilterString\": \"FBillNo = 'CGSL2025072137' \",");
                 }
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");
                 sbf.append("\"TopRowCount\":0,");
@@ -144,7 +145,7 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
     }
 
     /**
-     * 获取收料通知单明细
+     * 获取收料通知单明细 
      * @param type
      * @param docId
      * @param docNo

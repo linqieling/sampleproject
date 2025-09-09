@@ -57,7 +57,7 @@ public class FAIservice {
     BussFAIInspection bussFAIInspection;
 
     /**
-     * 获取生产阶别 
+     * 获取生产阶别
      *
      * @param areaId
      * @return
@@ -599,81 +599,12 @@ public class FAIservice {
                 BussFAIInspection.editVerifyFAI(dataId, "4", isStop);
             }
 
-            //如果是自动机请求，返回结果回自动机
-            //首检信息表
-            String sql = "SELECT t.*,t2.pro_sn FROM T_QM_FAI_DOC_INFO t LEFT JOIN T_QM_FAI_SN_INFO t2 ON t2.doc_id = t.id WHERE t.id = ?";
-            List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
-            logging.info("[博之旺质保请求]-qmFaiDocInfoList:："+qmFaiDocInfoList);
-            if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
-                String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
-                String proSn = qmFaiDocInfoList.get(0).get("pro_sn").toString();
-                String sql1 = "SELECT t3.device_sn FROM t_pm_mo_base t " +
-                        "LEFT JOIN t_pm_project_base t1 on t1.id = t.project_id " +
-                        "LEFT JOIN t_co_device t3 on t3.id = t1.prod_device WHERE t.mo_number = ? ";
-                List<Map<String, Object>> moBaseList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber});
-                if (moBaseList != null && moBaseList.size() > 0 ) {
-                    Object deviceCodeObj = moBaseList.get(0).get("device_sn");
-                    if (deviceCodeObj != null) {
-                        String device_sn = moBaseList.get(0).get("device_sn").toString();
-                        CloseableHttpClient httpClient = HttpClientBuilder.create().build();
-                        Map<String, Object> params = new HashMap<String, Object>();
-//                    String flag = "1";
-                        int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
-                        params.put("Status", flagNum);
-                        params.put("Msg", "检验完成");
-                        params.put("MoNumber", moNumber);
-                        params.put("LotNo", proSn);
-                        params.put("Type", 1);
+            Map<String, Object> resultMap1 = new HashMap<String, Object>();
 
-                        String url = "http://"+device_sn+":3333/Common/ReceiverCheck";
-                        logging.info("[博之旺质保请求]-url:："+url);
-                        //		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
-                        HttpPost httpPost = new HttpPost(url);
-                        CloseableHttpResponse response = null;
-
-                        try{
-                            logging.info("[博之旺质保请求]-899："+httpPost);
-                            httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
-                            httpPost.addHeader("Accept", "application/json");
-                            // 参数转 JSON 格式
-                            String json = JsonKit.toJson(params);
-                            logging.info("[博之旺质保请求]-json：："+json);
-                            // 设置超时配置
-                            RequestConfig requestConfig = RequestConfig.custom()
-                                    .setConnectTimeout(5000)    // 连接超时5秒
-                                    .setSocketTimeout(5000)    // 响应超时5秒
-                                    .build();
-                            httpPost.setConfig(requestConfig);
-
-                            StringEntity stringEntity = new StringEntity(json, "UTF-8");
-                            stringEntity.setContentEncoding("UTF-8");
-                            httpPost.setEntity(stringEntity);
-                            response = httpClient.execute(httpPost);
-                            logging.info("[博之旺质保请求]-response："+response);
-
-                            //响应结果
-                            HttpEntity entity = response.getEntity();
-                            logging.info("[博之旺质保请求]-1055555"+entity);
-                            String resp = EntityUtils.toString(entity, "UTF-8");
-                            logging.info("[博之旺质保请求]-json："+json);
-                            logging.info("[博之旺质保请求]-resp："+resp);
-//					return resp;
-                        } catch (Exception e) {
-                            // 关键：捕获HTTP请求所有异常，仅记录日志，不抛出
-                            logging.info("[博之旺质保请求]第三方URL请求失败" + e.getMessage(), e);
-                        } finally {
-                            // 安全关闭资源，避免泄漏
-                            if (response != null) {
-                                try { response.close(); } catch (Exception e) { logging.info("关闭响应失败", e); }
-                            }
-                            if (httpClient != null) {
-                                try { httpClient.close(); } catch (Exception e) { logging.info("关闭HttpClient失败", e); }
-                            }
-                            logging.info("[博之旺质保请求]第三方请求流程结束");
-
-                        }
-                    }
-                }
+            // 如果是自动机请求，返回结果回自动机
+            resultMap1 = automata(dataId, flag);
+            if (!resultMap1.get("code").equals("1")){
+                return Result.fail(messageSource.getProText("请求失败，订单异常", "default_module"));
             }
 
             return Result.success(messageSource.getProText("审核成功", "default_module"));
@@ -706,4 +637,86 @@ public class FAIservice {
         Map<String, Object> schemeInfo = BussFAIInspection.getSchemeInfoByCondition(itemCodeId, productSide, qcGroup, productStep, dataAuth);
         return Result.success(schemeInfo);
     }
+
+    /**
+     * 博之旺->质保
+     * 如果是自动机请求，返回结果回自动机
+     */
+    public Map<String, Object> automata(String dataId, String flag) {
+        Map<String,Object> resultMap = new HashMap<>();
+        //如果是自动机请求，返回结果回自动机
+        String sql = "SELECT t.*,t2.pro_sn FROM T_QM_FAI_DOC_INFO t LEFT JOIN T_QM_FAI_SN_INFO t2 ON t2.doc_id = t.id WHERE t.id = ?";
+        List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
+        logging.info("[博之旺质保请求]-qmFaiDocInfoList:："+qmFaiDocInfoList);
+        if (qmFaiDocInfoList == null || qmFaiDocInfoList.size() == 0) {
+            resultMap.put("code","-1");
+            resultMap.put("msg","单据订单异常");
+            return resultMap;
+        }
+        String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
+        String proSn = qmFaiDocInfoList.get(0).get("pro_sn").toString();
+        String sql1 = "SELECT t3.device_sn FROM t_pm_mo_base t " +
+                "LEFT JOIN t_pm_project_base t1 on t1.id = t.project_id " +
+                "LEFT JOIN t_co_device t3 on t3.id = t1.prod_device WHERE t.mo_number = ? ";
+        List<Map<String, Object>> moBaseList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber});
+        if (moBaseList == null || moBaseList.size() == 0 ) {
+            resultMap.put("code","1");
+            return resultMap;
+        }
+
+        Object deviceCodeObj = moBaseList.get(0).get("device_sn");
+        if (deviceCodeObj != null) {
+            String device_sn = moBaseList.get(0).get("device_sn").toString();
+            CloseableHttpClient httpClient = HttpClientBuilder.create().build();
+            Map<String, Object> params = new HashMap<String, Object>();
+            int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
+            params.put("Status", flagNum);
+            params.put("Msg", "检验完成");
+            params.put("MoNumber", moNumber);
+            params.put("LotNo", proSn);
+            params.put("Type", 1);
+            String url = "http://"+device_sn+":3333/Common/ReceiverCheck";
+            logging.info("[博之旺质保请求]-url:："+url);
+            //		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
+            HttpPost httpPost = new HttpPost(url);
+            CloseableHttpResponse response = null;
+            try{
+                logging.info("[博之旺质保请求]-899："+httpPost);
+                httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+                httpPost.addHeader("Accept", "application/json");
+                // 参数转 JSON 格式
+                String json = JsonKit.toJson(params);
+                logging.info("[博之旺质保请求]-json：："+json);
+                // 设置超时配置
+                RequestConfig requestConfig = RequestConfig.custom().setConnectTimeout(5000).setSocketTimeout(5000).build();
+                httpPost.setConfig(requestConfig);
+                StringEntity stringEntity = new StringEntity(json, "UTF-8");
+                stringEntity.setContentEncoding("UTF-8");
+                httpPost.setEntity(stringEntity);
+                response = httpClient.execute(httpPost);
+
+                //响应结果
+                HttpEntity entity = response.getEntity();
+                String resp = EntityUtils.toString(entity, "UTF-8");
+                logging.info("[博之旺质保请求]-1055555"+entity);
+                logging.info("[博之旺质保请求]-json："+json);
+                logging.info("[博之旺质保请求]-resp："+resp);
+            } catch (Exception e) {
+                // 关键：捕获HTTP请求所有异常，仅记录日志，不抛出
+                logging.info("[博之旺质保请求]第三方URL请求失败" + e.getMessage(), e);
+            } finally {
+                // 安全关闭资源，避免泄漏
+                if (response != null) {
+                    try { response.close(); } catch (Exception e) { logging.info("关闭响应失败", e); }
+                }
+                if (httpClient != null) {
+                    try { httpClient.close(); } catch (Exception e) { logging.info("关闭HttpClient失败", e); }
+                }
+
+            }
+        }
+        resultMap.put("code","1");
+        return resultMap;
+    }
+
 }
