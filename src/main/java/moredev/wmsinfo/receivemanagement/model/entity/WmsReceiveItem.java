@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：入库单物料料号列表模型
- * @author lj
- * 2024-08-27
+ * @author lql
+ * 2025-09-08
  */
 @Table("T_WMS_RECEIVE_ITEM")
 @DataVersion
@@ -25,6 +25,12 @@ public class WmsReceiveItem implements BaseDomain {
 	@Column(name = "ID", pk = true)
 	@JsonProperty("id")
 	private String id;
+	/**
+	* 入库单ID
+	*/
+	@Column(name = "RECEIVE_DOC_ID")
+	@JsonProperty("receiveDocId")
+	private String receiveDocId;
 	/**
 	* 部门
 	*/
@@ -50,12 +56,6 @@ public class WmsReceiveItem implements BaseDomain {
 	@JsonProperty("editUser")
 	private String editUser;
 	/**
-	* 制令单号
-	*/
-	@BussVirtualColumn(alias = "CON_MO_NUMBER")
-	@JsonProperty("conMoNumber")
-	private String conMoNumber;
-	/**
 	* 修改时间
 	*/
 	@Column(name = "EDIT_TIME", setTimeWhenUpdate = true)
@@ -74,6 +74,12 @@ public class WmsReceiveItem implements BaseDomain {
 	@JsonProperty("batchNo")
 	private String batchNo;
 	/**
+	* 制令单号
+	*/
+	@BussVirtualColumn(alias = "CON_MO_NUMBER")
+	@JsonProperty("conMoNumber")
+	private String conMoNumber;
+	/**
 	* 退料类型
 	*/
 	@Column(name = "RETURN_TYPE")
@@ -85,12 +91,6 @@ public class WmsReceiveItem implements BaseDomain {
 	@Column(name = "PRINT_QTY")
 	@JsonProperty("printQty")
 	private BigDecimal printQty;
-	/**
-	* 物料行ERP回传状态，主要用在回传取数用
-	*/
-	@Column(name = "ERP_RETURN_STATUS")
-	@JsonProperty("erpReturnStatus")
-	private String erpReturnStatus;
 	/**
 	* IQC不良入库回传ERP状态
 	*/
@@ -109,6 +109,12 @@ public class WmsReceiveItem implements BaseDomain {
 	@Column(name = "CONNECT_SEQ")
 	@JsonProperty("connectSeq")
 	private BigDecimal connectSeq;
+	/**
+	* 物料行ERP回传状态，主要用在回传取数用
+	*/
+	@Column(name = "ERP_RETURN_STATUS")
+	@JsonProperty("erpReturnStatus")
+	private String erpReturnStatus;
 	/**
 	* 收料回传状态，采购入库单使用
 	*/
@@ -236,12 +242,6 @@ public class WmsReceiveItem implements BaseDomain {
 	@JsonProperty("poDetailId")
 	private String poDetailId;
 	/**
-	* 入库单ID
-	*/
-	@Column(name = "RECEIVE_DOC_ID")
-	@JsonProperty("receiveDocId")
-	private String receiveDocId;
-	/**
 	* 仓库ID
 	*/
 	@Column(name = "WH_ID")
@@ -361,6 +361,18 @@ public class WmsReceiveItem implements BaseDomain {
 	@Column(name = "CLOSE_USER")
 	@JsonProperty("closeUser")
 	private String closeUser;
+	/**
+	* ERP返回信息
+	*/
+	@Column(name = "ERP_RETURN_MSG")
+	@JsonProperty("erpReturnMsg")
+	private String erpReturnMsg;
+	/**
+	* 金蝶明细ID
+	*/
+	@Column(name = "F_ENTRY_ID")
+	@JsonProperty("fEntryId")
+	private String fEntryId;
 
 	@Override
 	public String getId() {
@@ -370,6 +382,14 @@ public class WmsReceiveItem implements BaseDomain {
 	@Override
 	public void setId(String id) {
 		this.id = id;
+	}
+
+	public String getReceiveDocId() {
+		return this.receiveDocId;
+	}
+
+	public void setReceiveDocId(String receiveDocId) {
+		this.receiveDocId = receiveDocId;
 	}
 
 	@Override
@@ -412,14 +432,6 @@ public class WmsReceiveItem implements BaseDomain {
 		this.editUser = editUser;
 	}
 
-	public String getConMoNumber() {
-		return this.conMoNumber;
-	}
-
-	public void setConMoNumber(String conMoNumber) {
-		this.conMoNumber = conMoNumber;
-	}
-
 	@Override
 	public Date getEditTime() {
 		return this.editTime;
@@ -448,6 +460,14 @@ public class WmsReceiveItem implements BaseDomain {
 		this.batchNo = batchNo;
 	}
 
+	public String getConMoNumber() {
+		return this.conMoNumber;
+	}
+
+	public void setConMoNumber(String conMoNumber) {
+		this.conMoNumber = conMoNumber;
+	}
+
 	public String getReturnType() {
 		return this.returnType;
 	}
@@ -462,14 +482,6 @@ public class WmsReceiveItem implements BaseDomain {
 
 	public void setPrintQty(BigDecimal printQty) {
 		this.printQty = printQty;
-	}
-
-	public String getErpReturnStatus() {
-		return this.erpReturnStatus;
-	}
-
-	public void setErpReturnStatus(String erpReturnStatus) {
-		this.erpReturnStatus = erpReturnStatus;
 	}
 
 	public String getErpNgWhReturnStatus() {
@@ -494,6 +506,14 @@ public class WmsReceiveItem implements BaseDomain {
 
 	public void setConnectSeq(BigDecimal connectSeq) {
 		this.connectSeq = connectSeq;
+	}
+
+	public String getErpReturnStatus() {
+		return this.erpReturnStatus;
+	}
+
+	public void setErpReturnStatus(String erpReturnStatus) {
+		this.erpReturnStatus = erpReturnStatus;
 	}
 
 	public String getErpReceiveReturnStatus() {
@@ -664,14 +684,6 @@ public class WmsReceiveItem implements BaseDomain {
 		this.poDetailId = poDetailId;
 	}
 
-	public String getReceiveDocId() {
-		return this.receiveDocId;
-	}
-
-	public void setReceiveDocId(String receiveDocId) {
-		this.receiveDocId = receiveDocId;
-	}
-
 	public String getWhId() {
 		return this.whId;
 	}
@@ -830,6 +842,22 @@ public class WmsReceiveItem implements BaseDomain {
 
 	public void setCloseUser(String closeUser) {
 		this.closeUser = closeUser;
+	}
+
+	public String getErpReturnMsg() {
+		return this.erpReturnMsg;
+	}
+
+	public void setErpReturnMsg(String erpReturnMsg) {
+		this.erpReturnMsg = erpReturnMsg;
+	}
+
+	public String getFEntryId() {
+		return this.fEntryId;
+	}
+
+	public void setFEntryId(String fEntryId) {
+		this.fEntryId = fEntryId;
 	}
 
 

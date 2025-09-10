@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：安灯停机信息模型
  * @author diguang.li
- * 2025-08-12
+ * 2025-09-06
  */
 @Table("T_ANDON_INFO")
 @DataVersion
@@ -114,6 +114,12 @@ public class AndonInfo implements BaseDomain {
 	@Column(name = "SOLUTION")
 	@JsonProperty("solution")
 	private String solution;
+	/**
+	* 停机类型
+	*/
+	@Column(name = "ANDON_TYPE")
+	@JsonProperty("andonType")
+	private String andonType;
 
 	@Override
 	public String getId() {
@@ -255,6 +261,14 @@ public class AndonInfo implements BaseDomain {
 
 	public void setSolution(String solution) {
 		this.solution = solution;
+	}
+
+	public String getAndonType() {
+		return this.andonType;
+	}
+
+	public void setAndonType(String andonType) {
+		this.andonType = andonType;
 	}
 
 

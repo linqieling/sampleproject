@@ -45,7 +45,7 @@ import net.bytebuddy.asm.Advice.This;
 /**
  * @param
  * @ClassName: FAIservice
- * @Description: 首件检验service
+ * @Description: 首件检验service 
  * @author: nyj
  * @date: 2023年3月6日 10:35:39
  * @Copyright:
@@ -669,7 +669,7 @@ public class FAIservice {
             String device_sn = moBaseList.get(0).get("device_sn").toString();
             CloseableHttpClient httpClient = HttpClientBuilder.create().build();
             Map<String, Object> params = new HashMap<String, Object>();
-            int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
+            int flagNum = (!"1".equals(flag)) ? 2 : Integer.parseInt(flag);
             params.put("Status", flagNum);
             params.put("Msg", "检验完成");
             params.put("MoNumber", moNumber);

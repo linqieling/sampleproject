@@ -13,7 +13,6 @@ import com.more.fw.api.timer.Job;
 
 import java.util.Map;
 import java.util.List;
-import org.apache.commons.lang3.StringUtils;
 import org.json.JSONObject;
 /**
  *
@@ -64,13 +63,13 @@ public class WriteBackProdReport implements Job {
             "\tFROM t_pm_project_base\n" +
             "\tWHERE close_time::DATE = CURRENT_DATE\n" +
             "\tAND status = '3'\n" +
-            "\tAND upload_qty IS NULL\n" +
-            "\tAND project_no = 'EPB000000000000'";
+            "\tAND is_erp IS NULL\n";
+//            "\tAND project_no = 'E01Q21C250816'";
 
     List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{});
     for (Map<String, Object> map : list) {
       projectNo = map.get("PROJECT_NO").toString();
-      String outputQty = map.get("OUTPUT_QTY").toString();
+      int outputQty = Integer.parseInt(map.get("OUTPUT_QTY").toString());
       pushProdReport(outputQty);
     }
   }
@@ -79,7 +78,7 @@ public class WriteBackProdReport implements Job {
    * 下推生产汇报单
    * @param outputQty 输出数量
    */
-  public void pushProdReport(String outputQty) throws JobExecutionException  {
+  public void pushProdReport(int outputQty) throws JobExecutionException  {
     LOGGER.info("更新下推的信息3333333333333333333-------------》start");
     String jsonPush = "{\n" +
             "    \"Ids\": \"\",\n" +
@@ -108,19 +107,20 @@ public class WriteBackProdReport implements Job {
     //对返回结果进行解析和校验
     RepoRet repoRet = gson.fromJson(resultJson, RepoRet.class);
     String msg = gson.toJson(repoRet.getResult().getResponseStatus());
-    JSONObject jsonObject = new JSONObject(msg);
-    String fId = String.valueOf(jsonObject.getJSONArray("SuccessEntitys").getJSONObject(0).getInt("Id"));
-    String fNumber = jsonObject.getJSONArray("SuccessEntitys").getJSONObject(0).getString("Number");
-    String fEntryId = String.valueOf(jsonObject.getJSONArray("SuccessEntitys").getJSONObject(0).getJSONObject("EntryIds").getJSONArray("FEntity").get(0));
 
     if (!repoRet.getResult().getResponseStatus().isIsSuccess()){
-      LOGGER.info("【生产订单下推生产汇报单】 修改数量失败！接口返回结果: " + msg);
-      updateStatus(fNumber,"",msg);
-      throw new JobExecutionException("【生产订单下推生产汇报单】失败！接口返回结果: " + gson.toJson(repoRet.getResult().getResponseStatus()));
-    }
+      updateStatus("",0,msg);
+      LOGGER.info("【生产订单下推生产汇报单】 下推失败！接口返回结果: " + msg);
+    }else {
+      JSONObject jsonObject = new JSONObject(msg);
+      JSONObject jsonObject1 = new JSONObject(resultJson).getJSONObject("Result").getJSONObject("ResponseStatus");
 
-    saveProdReport(fId, fEntryId, outputQty,fNumber);
-    updateStatus(fNumber,outputQty,"回写生产汇报单成功！");
+      String fId = String.valueOf(jsonObject.getJSONArray("SuccessEntitys").getJSONObject(0).getInt("Id"));
+      String fNumber = jsonObject.getJSONArray("SuccessEntitys").getJSONObject(0).getString("Number");
+      String fEntryId = String.valueOf(jsonObject1.getJSONArray("SuccessEntitys").getJSONObject(0).getJSONObject("EntryIds").getJSONArray("FEntity").get(0));
+
+      saveProdReport(fId, fEntryId, outputQty, fNumber);
+    }
   }
 
   /**
@@ -130,13 +130,13 @@ public class WriteBackProdReport implements Job {
    * @param outputQty 输出数量
    * @param fNumber 单据编号
    */
-  public void saveProdReport(String fId, String fEntryId, String outputQty,String fNumber) throws JobExecutionException {
+  public void saveProdReport(String fId, String fEntryId, int outputQty,String fNumber) throws JobExecutionException {
     LOGGER.info("保存生产汇报单111111111111111111111111111111111-------------》start");
 
     String json = "{\n" +
             "    \"NeedUpDateFields\": [\"FFinishQty\"],\n" +
             "    \"NeedReturnFields\": [],\n" +
-        //    "    \"IsAutoSubmitAndAudit\": \"true\",\n" +
+            "    \"IsAutoSubmitAndAudit\": \"true\",\n" +
             "    \"IsDeleteEntry\": \"true\",\n" +
             "    \"SubSystemId\": \"\",\n" +
             "    \"IsVerifyBaseDataField\": \"false\",\n" +
@@ -173,9 +173,11 @@ public class WriteBackProdReport implements Job {
     String msg = "";
     if (!repoRet.getResult().getResponseStatus().isIsSuccess()){
       msg = gson.toJson(repoRet.getResult().getResponseStatus());
+      updateStatus(fNumber,0,msg);
       LOGGER.info("【保存生产汇报单】 修改数量失败！接口返回结果: " + msg);
-      updateStatus(fNumber,"",msg);
-      throw new JobExecutionException("【保存生产汇报单】失败！接口返回结果: " + gson.toJson(repoRet.getResult().getResponseStatus()));
+     }
+    else {
+      updateStatus(fNumber, outputQty, "回写生产汇报单成功！");
     }
   }
 
@@ -185,14 +187,15 @@ public class WriteBackProdReport implements Job {
    * @param outputQty 输出数量
    * @param msg 消息
    */
-  public void updateStatus(String fNumber,String outputQty,String msg){
+  public void updateStatus(String fNumber,int outputQty,String msg){
+    LOGGER.info("【更新数据库】"+projectNo);
     // 如果输出数量为空
-    if (StringUtils.isBlank(outputQty)) {
-      String sql = "UPDATE t_pm_project_base set erp_morpt_no = ?,erp_return_msg = ? WHERE project_no = ? ";
-      ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {fNumber,msg,projectNo});
+    if (outputQty == 0) {
+      String sql = "UPDATE t_pm_project_base set is_erp = 'NG', erp_morpt_no = ?,erp_return_msg = ? WHERE project_no = ? ";
+      ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {fNumber, msg,projectNo});
     }
     else {
-      String sql = "UPDATE t_pm_project_base set erp_morpt_no = ?,upload_qty = ?,erp_return_msg = ? WHERE project_no = ? ";
+      String sql = "UPDATE t_pm_project_base set is_erp = 'Y', erp_morpt_no = ?,upload_qty = ?,erp_return_msg = ? WHERE project_no = ? ";
       ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {fNumber,outputQty,msg,projectNo});
     }
   }

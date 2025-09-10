@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：嘉立铭电测信息模型
  * @author chi.zhang
- * 2025-08-14
+ * 2025-08-19
  */
 @Table("T_SC_JLM_EM")
 @DataVersion
@@ -83,7 +83,7 @@ public class ScJlmEm implements BaseDomain {
 	*/
 	@Column(name = "TEST_DATETIME")
 	@JsonProperty("testDatetime")
-	private Date testDatetime;
+	private String testDatetime;
 	/**
 	* 上传时间
 	*/
@@ -96,6 +96,12 @@ public class ScJlmEm implements BaseDomain {
 	@Column(name = "UPLOAD_PATH")
 	@JsonProperty("uploadPath")
 	private String uploadPath;
+	/**
+	* 传出路径
+	*/
+	@Column(name = "OUTPUT_PATH")
+	@JsonProperty("outputPath")
+	private String outputPath;
 	/**
 	* 是否上传成功
 	*/
@@ -197,11 +203,11 @@ public class ScJlmEm implements BaseDomain {
 		this.testResult = testResult;
 	}
 
-	public Date getTestDatetime() {
+	public String getTestDatetime() {
 		return this.testDatetime;
 	}
 
-	public void setTestDatetime(Date testDatetime) {
+	public void setTestDatetime(String testDatetime) {
 		this.testDatetime = testDatetime;
 	}
 
@@ -219,6 +225,14 @@ public class ScJlmEm implements BaseDomain {
 
 	public void setUploadPath(String uploadPath) {
 		this.uploadPath = uploadPath;
+	}
+
+	public String getOutputPath() {
+		return this.outputPath;
+	}
+
+	public void setOutputPath(String outputPath) {
+		this.outputPath = outputPath;
 	}
 
 	public String getUploadSuccess() {

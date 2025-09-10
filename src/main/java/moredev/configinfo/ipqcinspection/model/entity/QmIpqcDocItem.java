@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_IPQC巡检单据检验项目模型
- * @author cqf
- * 2024-10-12
+ * @author suh
+ * 2025-08-19
  */
 @Table("T_QM_IPQC_DOC_ITEM")
 @DataVersion
@@ -138,18 +138,6 @@ public class QmIpqcDocItem implements BaseDomain {
 	@Column(name = "TEST_ITEM_MIN_VALUE")
 	@JsonProperty("testItemMinValue")
 	private BigDecimal testItemMinValue;
-	/**
-	* 检验项目检验内容（数据来源：IPQC巡检检验项目）
-	*/
-	@Column(name = "TEST_ITEM_CONTENT")
-	@JsonProperty("testItemContent")
-	private String testItemContent;
-	/**
-	* 检验项目单位数据（数据来源：IPQC巡检检验项目）
-	*/
-	@Column(name = "TEST_ITEM_UNIT")
-	@JsonProperty("testItemUnit")
-	private String testItemUnit;
 
 	@Override
 	public String getId() {
@@ -323,22 +311,6 @@ public class QmIpqcDocItem implements BaseDomain {
 
 	public void setTestItemMinValue(BigDecimal testItemMinValue) {
 		this.testItemMinValue = testItemMinValue;
-	}
-
-	public String getTestItemContent() {
-		return this.testItemContent;
-	}
-
-	public void setTestItemContent(String testItemContent) {
-		this.testItemContent = testItemContent;
-	}
-
-	public String getTestItemUnit() {
-		return this.testItemUnit;
-	}
-
-	public void setTestItemUnit(String testItemUnit) {
-		this.testItemUnit = testItemUnit;
 	}
 
 

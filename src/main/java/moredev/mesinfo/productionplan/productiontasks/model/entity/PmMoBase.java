@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_制令单信息基础表模型
- * @author gyh
- * 2024-02-25
+ * @author diguang.li
+ * 2025-09-06
  */
 @Table("T_PM_MO_BASE")
 @DataVersion
@@ -270,6 +270,12 @@ public class PmMoBase implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 成品物料料号（半成品特用）
+	*/
+	@Column(name = "CP_ITEM_CODE")
+	@JsonProperty("cpItemCode")
+	private String cpItemCode;
 
 	@Override
 	public String getId() {
@@ -619,6 +625,14 @@ public class PmMoBase implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getCpItemCode() {
+		return this.cpItemCode;
+	}
+
+	public void setCpItemCode(String cpItemCode) {
+		this.cpItemCode = cpItemCode;
 	}
 
 

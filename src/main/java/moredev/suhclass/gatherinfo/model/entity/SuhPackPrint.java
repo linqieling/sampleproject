@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：临时包装生产箱包主表模型
  * @author lql
- * 2025-04-16
+ * 2025-09-08
  */
 @Table("T_SUH_PACK_PRINT")
 @DataVersion
@@ -132,6 +132,12 @@ public class SuhPackPrint implements BaseDomain {
 	@Column(name = "ITEM_CODE")
 	@JsonProperty("itemCode")
 	private String itemCode;
+	/**
+	* 容器sn
+	*/
+	@Column(name = "CONTAINERSN")
+	@JsonProperty("containersn")
+	private String containersn;
 
 	@Override
 	public String getId() {
@@ -297,6 +303,14 @@ public class SuhPackPrint implements BaseDomain {
 
 	public void setItemCode(String itemCode) {
 		this.itemCode = itemCode;
+	}
+
+	public String getContainersn() {
+		return this.containersn;
+	}
+
+	public void setContainersn(String containersn) {
+		this.containersn = containersn;
 	}
 
 

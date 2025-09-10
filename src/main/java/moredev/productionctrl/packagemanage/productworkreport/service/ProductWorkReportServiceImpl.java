@@ -20,6 +20,7 @@ import com.more.mes.util.resolve.MapKeyToUpperCase;
 import moredev.baseinfo.configurationcenter.materiel.materialinfo.model.entity.CoItem;
 import moredev.configinfo.processconfiguration.operationinformation.model.entity.CoGroup;
 import moredev.datacenter.production.model.entity.WipStationItem;
+import moredev.ldgclass.equipment.GetWorkOrderInfoImpl;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.EsopInfoVo;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.PmProjectDetailVo;
 import moredev.mesinfo.productionplan.productiontasks.model.vo.ProcessPassVo;
@@ -44,6 +45,16 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
+
+import org.apache.http.HttpEntity;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.EntityUtils;
+import com.more.fw.common.tools.JsonKit;
 
 @Service 
 public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IProductWorkReportService {
@@ -488,6 +499,10 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(), e.getMessage());
 		}
 		resMap.put("msg", ServiceFacade.getMessageSource().getProText("保存成功", "default_module"));
+
+		// 调用自动机接口
+		postAutoMachineApi(map);
+
 		return Result.success(resMap);
 		// return Result.success(ServiceFacade.getMessageSource().getProText("保存成功",
 		// "default_module"));
@@ -1117,7 +1132,9 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 	 */
 	public Map<String, Object> getItemQty(JSONObject data) {
 		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+
 		HttpRequestContext context = HttpRequestContextHolder.getHttpRequestContext();
+
 		String itemSn = data.optString("itemSn");
 		String moNo = data.optString("moNo");
 		String workStationId = data.optString("workStationId");
@@ -1266,6 +1283,140 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		List<ProcessPassVo> ProcessPassVos = productWorkReportDaoImpl.getProcessPass(moNumber, groupCode);
 
 		return ProcessPassVos;
+	}
+
+	/**
+	 * 调用自动机接口
+	 * @param map
+	 * @return
+	 */
+	private void postAutoMachineApi(Map<String, Object> map) {
+		String groupCode = map.get("groupCode").toString();
+
+		// 查询工序名称
+		String sql = "SELECT group_name FROM T_CO_GROUP WHERE group_code = ? ";
+		Map<String, Object> groupInfo = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {groupCode});
+		String groupName = groupInfo.get("group_name").toString();
+
+		// 工序名称不包含“自动机”，则跳过
+		if (!groupName.contains("自动机")) {
+			return;
+		}
+
+		// 查询批次信息
+		String proSn = map.get("proSn").toString();
+		GetWorkOrderInfoImpl getWorkOrderInfoImpl = new GetWorkOrderInfoImpl();
+		List<Map<String, Object>> proInfoList = getWorkOrderInfoImpl.getLotInfo(proSn);
+		if (proInfoList == null || proInfoList.isEmpty()) {
+			return;
+		}
+		String moNumber = proInfoList.get(0).get("mo_number").toString();
+		String proQty = proInfoList.get(0).get("pro_qty").toString();
+
+		// 查询工单信息是否绑定设备
+		sql = "SELECT dv.device_sn\n" +
+				"FROM t_pm_mo_base mb\n" +
+				"LEFT JOIN t_pm_project_base pb ON pb.id = mb.project_id\n" +
+				"LEFT JOIN t_co_device dv ON dv.id = pb.prod_device\n" +
+				"WHERE mb.mo_number = ? ";
+		Map<String, Object> projectDeviceInfo = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {moNumber});
+		if (projectDeviceInfo == null || projectDeviceInfo.isEmpty()) {
+			return;
+		}
+		if (projectDeviceInfo.get("device_sn")==null) {
+			return;
+		}
+		String deviceIp = projectDeviceInfo.get("device_sn").toString();
+
+
+		// 查询工单信息
+		List<Map<String, Object>> projectInfoList = getWorkOrderInfoImpl.getProjectList(moNumber);
+		if (projectInfoList == null || projectInfoList.isEmpty()) {
+			return;
+		}
+		Map<String, Object> projectInfo = projectInfoList.get(0);
+		String itemCode = projectInfo.get("item_code").toString();
+
+		List<Map<String, Object>> techItemList = getWorkOrderInfoImpl.getTechItemInfo(moNumber,groupCode);
+		List<Map<String, Object>> moldList = getWorkOrderInfoImpl.getMoldList(itemCode);
+		techItemList.addAll(moldList);
+
+		projectInfo.put("plan_qty",proQty);
+		projectInfo.put("techItemList",techItemList);
+		projectInfo.put("lot_no",proSn);
+
+		projectInfo.put("method_no",1);
+
+		List<Integer> stationList = getKeyWorkStationInfo(deviceIp);
+		projectInfo.put("station_no",stationList);
+
+		CloseableHttpClient httpClient = HttpClientBuilder.create().build();
+		String url = "http://"+deviceIp+":3333/Common/ReceiveWorkInfo";
+		HttpPost httpPost = new HttpPost(url);
+		CloseableHttpResponse response = null;
+
+		try {
+			httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+			httpPost.addHeader("Accept", "application/json");
+
+			// 参数转 JSON 格式
+			String json = JsonKit.toJson(projectInfo);
+
+			// 设置超时配置
+			RequestConfig requestConfig = RequestConfig.custom()
+					.setConnectTimeout(5000)    // 连接超时5秒
+					.setSocketTimeout(10000)    // 响应超时10秒
+					.build();
+			httpPost.setConfig(requestConfig);
+
+			StringEntity stringEntity = new StringEntity(json, "UTF-8");
+			stringEntity.setContentEncoding("UTF-8");
+			httpPost.setEntity(stringEntity);
+			response = httpClient.execute(httpPost);
+
+			//响应结果
+			HttpEntity entity = response.getEntity();
+			String resp = EntityUtils.toString(entity, "UTF-8");
+			log.info("[博之旺工单下发请求]-json："+json);
+			log.info("[博之旺工单下发请求]-resp："+resp);
+
+		} catch (Exception e) {
+			// 关键：捕获HTTP请求所有异常，仅记录日志，不抛出
+			log.info("[博之旺工单下发请求]第三方URL请求失败" + e.getMessage(), e);
+		} finally {
+			// 安全关闭资源，避免泄漏
+			if (response != null) {
+				try { response.close(); } catch (Exception e) { log.info("关闭响应失败", e); }
+			}
+			if (httpClient != null) {
+				try { httpClient.close(); } catch (Exception e) { log.info("关闭HttpClient失败", e); }
+			}
+		}
+	}
+
+	/**
+	 * 查询设备关键工站
+	 * @param deviceSn
+	 * @return
+	 */
+	public List<Integer> getKeyWorkStationInfo(String deviceSn) {
+		String sql = "SELECT zw.work_code\n" +
+				"FROM t_co_device dv\n" +
+				"LEFT JOIN t_sc_zdjwork_em zw on zw.zdj_id = dv.id\n" +
+				"WHERE dv.device_sn = ?\n" +
+				"AND zw.is_keywork = '是'\n" +
+				"ORDER BY zw.work_code";
+		List<Map<String, Object>> workStationList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{deviceSn});
+
+		List<Integer> stationList = new ArrayList<>();
+		if (workStationList == null || workStationList.isEmpty()) {
+			stationList.add(1);
+			return stationList;
+		}
+		for (Map<String, Object> map : workStationList) {
+			stationList.add(Integer.parseInt(map.get("work_code").toString()));
+		}
+		return stationList;
 	}
 
 }

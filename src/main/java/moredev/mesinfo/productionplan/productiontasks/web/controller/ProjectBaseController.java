@@ -217,6 +217,7 @@ public class ProjectBaseController {
 			String linkQty = data.optString("linkQty");
 			String paneQty = data.optString("paneQty");
 			String areaId = data.optString("areaId");
+			String prodDevice = data.optString("prodDevice");
 
 			// 工单计划交货日期
 			Date docPlanDeliveryDate = null; 
@@ -254,6 +255,7 @@ public class ProjectBaseController {
 			pmProjectBase.setPlanEndTime(planEndTime);
 			pmProjectBase.setAreaId(areaId);
 			pmProjectBase.setMemo(memo);
+			pmProjectBase.setProdDevice(prodDevice);
 
 			projectBaseService.validateDocInfoWithReleaseProject(pmProjectBase, dataAuth, data);
 			BigDecimal checkPlanQty = projectBaseService.checkPlanQty(pmProjectBase, data.optInt("planQty"), "",

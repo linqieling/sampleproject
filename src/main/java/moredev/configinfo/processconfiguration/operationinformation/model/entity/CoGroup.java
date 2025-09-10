@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：PM_工序基础信息表模型
  * @author lql
- * 2025-07-23
+ * 2025-08-22
  */
 @Table("T_CO_GROUP")
 @DataVersion
@@ -162,6 +162,12 @@ public class CoGroup implements BaseDomain {
 	@Column(name = "ISPRINT", defaultValue = "N")
 	@JsonProperty("isprint")
 	private String isprint;
+	/**
+	* 是否需要拆标签
+	*/
+	@Column(name = "IS_DISMANTLE", defaultValue = "N")
+	@JsonProperty("isDismantle")
+	private String isDismantle;
 
 	@Override
 	public String getId() {
@@ -367,6 +373,14 @@ public class CoGroup implements BaseDomain {
 
 	public void setIsprint(String isprint) {
 		this.isprint = isprint;
+	}
+
+	public String getIsDismantle() {
+		return this.isDismantle;
+	}
+
+	public void setIsDismantle(String isDismantle) {
+		this.isDismantle = isDismantle;
 	}
 
 

@@ -13,7 +13,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：物料基础信息表模型
  * @author ljl
- * 2025-08-27
+ * 2025-09-09
  */
 @Table("T_CO_ITEM")
 @DataVersion
@@ -158,7 +158,7 @@ public class CoItem implements BaseDomain {
 	@JsonProperty("erpEditTime")
 	private Date erpEditTime;
 	/**
-	* 1
+	* 类型
 	*/
 	@Column(name = "CONTROL_TYPE")
 	@JsonProperty("controlType")
@@ -187,6 +187,12 @@ public class CoItem implements BaseDomain {
 	@Column(name = "SUP_CODE")
 	@JsonProperty("supCode")
 	private String supCode;
+	/**
+	* 捷翼号
+	*/
+	@Column(name = "JY_NO")
+	@JsonProperty("jyNo")
+	private String jyNo;
 
 	@Override
 	public String getId() {
@@ -424,6 +430,14 @@ public class CoItem implements BaseDomain {
 
 	public void setSupCode(String supCode) {
 		this.supCode = supCode;
+	}
+
+	public String getJyNo() {
+		return this.jyNo;
+	}
+
+	public void setJyNo(String jyNo) {
+		this.jyNo = jyNo;
 	}
 
 
