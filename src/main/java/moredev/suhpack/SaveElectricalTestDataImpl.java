@@ -4,6 +4,11 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.more.fw.api.http.IHttpServiceContext;
 import com.more.fw.api.http.IHttpService;
+import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.orm.DaoSupport;
+import com.more.fw.api.security.UserPrincipal;
+import moredev.mesinfo.packagingproduction.model.entity.SuhPackWuma;
+import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStatistic;
 import moredev.suhclass.equipment.model.entity.ScHbEm;
 import com.more.fw.api.result.Result;
 import com.more.fw.sdk.ServiceFacade;
@@ -42,6 +47,7 @@ import java.util.Map;
 @RestController
 public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	Logger LOGGER = LoggerFactory.getLogger(this.getClass());
+	private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
 	@Override
 	public Object exeFunc(IHttpServiceContext context) {
@@ -91,6 +97,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 
 				//ljl 
 				String emSn = content.getString("COUNTER");
+				LOGGER.info("[111111111111111111222:------------------》" + emSn);
 				LOGGER.info("[保存电测信息接口] 旧数据信息 emSn:------------------》" + emSn);
 				String testResult = content.getString("TestResult");//OK或者NG
 				//判断是否为制令单条码
@@ -103,7 +110,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 						"where t1.em_sn = ?";
 
 				List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
-				LOGGER.info("[保存电测信息接口] 旧数据信息  ------------------》" + scEmList);
+				LOGGER.info("[保存电测信息接口]旧数据信息  ------------------》" + scEmList);
 
 				if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
 					//获取当前工序信息 group_id,area_id,area_sn
@@ -155,18 +162,26 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 
 	/**
 	 * 林茄玲
+	 * 单条电测
 	 * @param sn
 	 * @param testResult
 	 * @param list
 	 * @return
 	 */
 	public Map<String, Object> singlePassProce(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
-		LOGGER.info("[111拆分保存报工]-222222222222");
+		LOGGER.info("[11拆分保存报99999999999999999999");
+		LOGGER.info("[111拆分保存报工]-group_id："+group_id);
+		LOGGER.info("[111拆分保存报工]-list："+list);
 		//判断是否不良重新测
 		String sql = "SELECT count(1) FROM t_wip_tracking WHERE pro_sn = ? AND repair_status = '1' AND ng_qty > 0 ";
 		int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ sn });
 		LOGGER.info("[11拆分保存报工]-"+count);
+
+		String moNumber = String.valueOf(list.get(0).get("mo_number"));
+
+		//已经修好的产品
 		if (count > 0 && testResult.equals("OK")) {
+
 			//自动维修，记录维修信息修改不良状态
 			ScEmBadLog emBadLog = new ScEmBadLog();
 			emBadLog.setId(SyncBase.GetUUid());
@@ -175,7 +190,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			emBadLog.setCreateTime(new Date());
 			emBadLog.setDataAuth("FA174AFF136D496A87B65443D22357E3");
 			emBadLog.setDataVersion(0L);
-			emBadLog.setMoNumber(String.valueOf(list.get(0).get("mo_number")));
+			emBadLog.setMoNumber(moNumber);
 			emBadLog.setProSn(sn);
 			emBadLog.setProQty(String.valueOf(list.get(0).get("pro_qty")));
 			emBadLog.setProStatus(String.valueOf(list.get(0).get("repair_status")));
@@ -185,13 +200,147 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			emBadLog.setModelCodeId(String.valueOf(list.get(0).get("model_code_id")));
 			ServiceFacade.getDaoSupport().insert(emBadLog);
 
-			//删除待维修记录并将状态改回正常
+			//删除待维修记录并将状态改回正常 
 			sql = "UPDATE t_wip_tracking SET pro_qty = 1,error_flag='0',repair_status='-1',ng_qty = 0 WHERE pro_sn = ? ";
 			ServiceFacade.getDaoSupport().executeSQL(sql,new Object[]{ sn });
 			group_id = last_group_id;
 			area_id = last_area_id;
+
+			//重测的良品，加良品数量统计
+			String sql2 = "SELECT ok_qty,ng_qty FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ? ORDER BY create_time DESC LIMIT 1";
+			List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {moNumber, group_id});
+			if (groupList != null && groupList.size() > 0) {
+				int okQty ;
+				Object val = groupList.get(0).get("ok_qty");
+				okQty = val == null ? 0 : Integer.parseInt(val.toString().trim());
+
+				String sql3 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+						"SET OK_QTY = ? \n" +
+						"WHERE ID IN (  \n" +
+						"    SELECT ID \n" +
+						"    FROM T_MID_GROUP_STATISTIC \n" +
+						"    WHERE MO_NUMBER = ? \n" +
+						"      AND GROUP_ID = ? \n" +
+						"    ORDER BY create_time DESC \n" +
+						"    LIMIT 1\n" +
+						");";
+				ServiceFacade.getDaoSupport().executeSQL(sql3, new Object[] { okQty+1, moNumber, group_id });
+
+				int ngQty ;
+				Object val1 = groupList.get(0).get("ng_qty");
+				ngQty = val1 == null ? 0 : Integer.parseInt(val1.toString().trim());
+
+				String sql7 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+						"SET NG_QTY = ? \n" +
+						"WHERE ID IN (  \n" +
+						"    SELECT ID \n" +
+						"    FROM T_MID_GROUP_STATISTIC \n" +
+						"    WHERE MO_NUMBER = ? \n" +
+						"      AND GROUP_ID = ? \n" +
+						"    ORDER BY create_time DESC \n" +
+						"    LIMIT 1\n" +
+						");";
+
+				ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty-1, moNumber, group_id });
+
+			}
 		}
 
+		//非重测的不良，加不良数量统计
+		if (count == 0 && testResult.equals("NG")) {
+			LOGGER.info("电测结果报工报错："+testResult);
+			String sql4 = "SELECT ng_qty FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ? ORDER BY create_time DESC LIMIT 1";
+			List<Map<String, Object>> groupList1 = ServiceFacade.getDaoSupport().queryForMapList(sql4, new Object[] {moNumber, group_id});
+			LOGGER.info("[groupList1:："+groupList1);
+			if (groupList1 != null && groupList1.size() > 0) {
+				int ngQty ;
+				Object val1 = groupList1.get(0).get("ng_qty");
+				ngQty = val1 == null ? 0 : Integer.parseInt(val1.toString().trim());
+
+				String sql7 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+						"SET NG_QTY = ? \n" +
+						"WHERE ID IN (  \n" +
+						"    SELECT ID \n" +
+						"    FROM T_MID_GROUP_STATISTIC \n" +
+						"    WHERE MO_NUMBER = ? \n" +
+						"      AND GROUP_ID = ? \n" +
+						"    ORDER BY create_time DESC \n" +
+						"    LIMIT 1\n" +
+						");";
+
+				ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty+1, moNumber, group_id });
+			} else {
+				//如果第一条为不良，需要创建工序统计记录
+				String sql8 = "SELECT * FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? ORDER BY create_time DESC LIMIT 1";
+				List<Map<String, Object>> groupStatisticList = ServiceFacade.getDaoSupport().queryForMapList(sql8, new Object[] {moNumber});
+				LOGGER.info("[groupStatisticList:："+groupStatisticList);
+				String sql9 = "SELECT * FROM T_CO_TECHNICS_ROUTE_GROUP T WHERE T.ID = ?";
+				List<Map<String, Object>> groupList2 = ServiceFacade.getDaoSupport().queryForMapList(sql9, new Object[] {group_id});
+				LOGGER.info("[groupList2:："+groupList2);
+				String groupCode = "";
+				String groupName = "";
+				if (groupList2 != null && groupList2.size() > 0) {
+					groupCode = groupList2.get(0).get("group_code").toString();
+					groupName = groupList2.get(0).get("group_name").toString();
+				}
+
+				if (groupStatisticList != null && groupStatisticList.size() > 0) {
+					LOGGER.info("[336666666:：");
+					// 当天00:00:00
+					Calendar startCal = Calendar.getInstance();
+					startCal.setTime(new Date());
+					startCal.set(Calendar.HOUR_OF_DAY, 0);
+					startCal.set(Calendar.MINUTE, 0);
+					startCal.set(Calendar.SECOND, 0);
+					startCal.set(Calendar.MILLISECOND, 0);
+					Date dayStart = startCal.getTime();
+					LOGGER.info("[77666666:：");
+					// 当天23:59:59 
+					Calendar endCal = Calendar.getInstance();
+					endCal.setTime(new Date());
+					endCal.set(Calendar.HOUR_OF_DAY, 23);
+					endCal.set(Calendar.MINUTE, 59);
+					endCal.set(Calendar.SECOND, 59);
+					endCal.set(Calendar.MILLISECOND, 0);
+					Date dayEnd = endCal.getTime();
+					LOGGER.info("[88866666:：");
+//					UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+					LOGGER.info("[9966666:：");
+					String projectNo = groupStatisticList.get(0).get("project_no").toString();
+					LOGGER.info("[00166666:：");
+					String areaSn = groupStatisticList.get(0).get("area_sn").toString();
+					LOGGER.info("[136666:：");
+					LOGGER.info("[44444444666666:：");
+
+					MidGroupStatistic midGroupStatistic = new MidGroupStatistic();
+					midGroupStatistic.setId(SyncBase.GetUUid());
+//					midGroupStatistic.setDeptId(userPrincipal.getDeptId());
+//					midGroupStatistic.setCreateUser(userPrincipal.getUserId());
+//					midGroupStatistic.setDataAuth(userPrincipal.getDataAuth());
+					midGroupStatistic.setDeptId("5f374e50f4b14de2b43227335901bbf2");
+					midGroupStatistic.setCreateUser("92cb9e0ea164219de0530c05a0bec331");
+					midGroupStatistic.setCreateTime(new Date());
+					midGroupStatistic.setDataAuth("FA174AFF136D496A87B65443D22357E3");
+					midGroupStatistic.setDataVersion(new Long("0"));
+					midGroupStatistic.setMoNumber(moNumber);
+					midGroupStatistic.setProjectNo(projectNo);
+					midGroupStatistic.setAreaSn(areaSn);
+					midGroupStatistic.setGroupCode(groupCode);
+					midGroupStatistic.setGroupName(groupName);
+					midGroupStatistic.setGroupId(group_id);
+					midGroupStatistic.setWorkDate(dayStart);
+					midGroupStatistic.setNgQty(new BigDecimal(1));
+					midGroupStatistic.setOkQty(new BigDecimal(0));
+					midGroupStatistic.setWorkClass("时段1");
+					midGroupStatistic.setWorkTime("1");
+					midGroupStatistic.setBeginTime(dayStart);
+					midGroupStatistic.setEndTime(dayEnd);
+					daoSupport.insert(midGroupStatistic);
+				}
+			}
+		}
+
+		LOGGER.info("[55555555666666:：");
 		//测试后自动过站 
 		WipTrackingLot lot = new WipTrackingLot();
 		lot.setMoId(String.valueOf(list.get(0).get("mo_id")));
@@ -207,9 +356,10 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			lot.setErrorCode("dc");
 			lot.setErrorName("电测不良");
 			lot.setNgQty(new BigDecimal("1"));
-			lot.setOkQty(new BigDecimal("1"));
+			lot.setOkQty(new BigDecimal("0"));
+
 		}else {
-			lot.setOkQty(new BigDecimal("1"));
+			lot.setOkQty(new BigDecimal("1")); 
 		}
 		return saveTracking(lot);
 
@@ -325,6 +475,14 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			}
 
 		} else {
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  dataAuth："+dataAuth);
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  getProSn："+trackingLot.getProSn());
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  getWorkStationId："+trackingLot.getWorkStationId());
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  workStationSn："+workStationSn);
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  admin：admin");
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  moNumber："+moNumber);
+			LOGGER.info("[保存电测-汇博-我是产品过站保存] 传参------》  getGroupId："+trackingLot.getGroupId());
+
 			String res = saveElectricalMeasurementImpl.passSaveSnAct(dataAuth, trackingLot.getProSn(),
 					trackingLot.getWorkStationId(), workStationSn, "admin",
 					"zh_CN", moNumber,  "N", trackingLot.getGroupId(),
