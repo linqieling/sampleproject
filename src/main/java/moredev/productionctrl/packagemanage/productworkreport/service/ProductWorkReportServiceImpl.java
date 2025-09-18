@@ -118,7 +118,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			return Result.success(userWorkListByUserAndMoId.get(0));
 		} else {
 			return Result.fail("无法找到对应工作中心，请联系管理员确认用户是否具备对应工作中心权限！");
-		}
+		} 
 
 //		List<Map<String, Object>> userWorkListByUser = productWorkReportDaoImpl.getUserWork(userPrincipal.getUserId(),
 //				null, groupId, userPrincipal.getDataAuth());
@@ -250,41 +250,41 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 				groupType = group.getGroupType();
 
  			}
-//				//关键管控物料
-//			List<Map<String,Object>> techItem = productWorkReportDaoImpl.getTechItemItem(trackingLot.getMoId(),group.getId());
-//			//开启关键物料管控
-//			if (!techItem.isEmpty() && techItem.size() > 0){
-//				//获取投料信息
-//				List<Map<String,Object>> feedingRecordInfoList = productWorkReportDaoImpl.getFeedRecordInfo(trackingLot.getMoId(),trackingLot.getWorkStationId());
-//				if (feedingRecordInfoList.isEmpty()){
-//					transactionManager.rollback(transactionStatus);
-//					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序还未上料，请先上料！", "default_module"));
-//				}
-//				if (techItem.size()>feedingRecordInfoList.size()){
-//					// 提取 techItem 中的所有 ID
-//					Set<String> techItemIds = new HashSet<>();
-//					for (Map<String, Object> item : techItem) {
-//						Object idObj = item.get("id");
-//						if (idObj != null) {
-//							techItemIds.add(idObj.toString());
-//						}
-//					}
-//
-//					// 提取 feedingRecordInfoList 中的所有 ID
-//					Set<String> feedingRecordIds = new HashSet<>();
-//					for (Map<String, Object> record : feedingRecordInfoList) {
-//						Object idObj = record.get("item_code_id");
-//						if (idObj != null) {
-//							feedingRecordIds.add(idObj.toString());
-//						}
-//					}
-//
-//					// 计算 techItemIds 中存在但 feedingRecordIds 中不存在的 ID
-//					techItemIds.removeAll(feedingRecordIds);
-//					transactionManager.rollback(transactionStatus);
-//					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序未全部上料，请检查上料信息！", "default_module"));
-//				}
-//			}
+			//关键管控物料
+			List<Map<String,Object>> techItem = productWorkReportDaoImpl.getTechItemItem(trackingLot.getMoId(),group.getId());
+			//开启关键物料管控
+			if (!techItem.isEmpty() && techItem.size() > 0){
+				//获取投料信息
+				List<Map<String,Object>> feedingRecordInfoList = productWorkReportDaoImpl.getFeedRecordInfo(trackingLot.getMoId(),trackingLot.getWorkStationId());
+				if (feedingRecordInfoList.isEmpty()){
+					transactionManager.rollback(transactionStatus);
+					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序还未上料，请先上料！", "default_module"));
+				}
+				if (techItem.size()>feedingRecordInfoList.size()){
+					// 提取 techItem 中的所有 ID
+					Set<String> techItemIds = new HashSet<>();
+					for (Map<String, Object> item : techItem) {
+						Object idObj = item.get("id");
+						if (idObj != null) {
+							techItemIds.add(idObj.toString());
+						}
+					}
+
+					// 提取 feedingRecordInfoList 中的所有 ID
+					Set<String> feedingRecordIds = new HashSet<>();
+					for (Map<String, Object> record : feedingRecordInfoList) {
+						Object idObj = record.get("item_code_id");
+						if (idObj != null) {
+							feedingRecordIds.add(idObj.toString());
+						}
+					}
+
+					// 计算 techItemIds 中存在但 feedingRecordIds 中不存在的 ID
+					techItemIds.removeAll(feedingRecordIds);
+					transactionManager.rollback(transactionStatus);
+					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序未全部上料，请检查上料信息！", "default_module"));
+				}
+			}
 			// 非投入站 后道工序报工需要校验总数量不能超过前道工序报工良品总数量
 			Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(trackingLot.getMoId(),
 					trackingLot.getGroupId(), dataAuth, trackingLot.getWorkStationId());
@@ -1132,9 +1132,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 	 */
 	public Map<String, Object> getItemQty(JSONObject data) {
 		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
-
 		HttpRequestContext context = HttpRequestContextHolder.getHttpRequestContext();
-
 		String itemSn = data.optString("itemSn");
 		String moNo = data.optString("moNo");
 		String workStationId = data.optString("workStationId");
@@ -1336,6 +1334,13 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		}
 		Map<String, Object> projectInfo = projectInfoList.get(0);
 		String itemCode = projectInfo.get("item_code").toString();
+		String project_no = projectInfo.get("project_no").toString();
+
+		Integer methodNo = getWorkOrderInfoImpl.getItemZdjMethod(project_no);
+		if (methodNo == -1) {
+			return;
+		}
+		projectInfo.put("method_no",methodNo);
 
 		List<Map<String, Object>> techItemList = getWorkOrderInfoImpl.getTechItemInfo(moNumber,groupCode);
 		List<Map<String, Object>> moldList = getWorkOrderInfoImpl.getMoldList(itemCode);
@@ -1345,7 +1350,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		projectInfo.put("techItemList",techItemList);
 		projectInfo.put("lot_no",proSn);
 
-		projectInfo.put("method_no",1);
+
 
 		List<Integer> stationList = getKeyWorkStationInfo(deviceIp);
 		projectInfo.put("station_no",stationList);

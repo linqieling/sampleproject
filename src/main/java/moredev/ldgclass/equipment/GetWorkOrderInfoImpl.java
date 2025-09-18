@@ -92,6 +92,16 @@ public class GetWorkOrderInfoImpl implements IHttpService<Object> {
 
 		Map<String, Object> res = dataList.get(0);
 		String itemCode = res.get("item_code").toString();
+		String project_no = res.get("project_no").toString();
+
+		Integer methodNo = getItemZdjMethod(project_no);
+		// 配方号不存在
+		if (methodNo == -1) {
+			resultMap.put("code","2");
+			resultMap.put("msg","料号未绑定配方号！");
+			return Result.success(resultMap);
+		}
+		res.put("method_no",methodNo);
 
 		List<Map<String, Object>> techItemList = getTechItemInfo(moNo,groupCode);
 		List<Map<String, Object>> moldList = getMoldList(itemCode);
@@ -100,7 +110,6 @@ public class GetWorkOrderInfoImpl implements IHttpService<Object> {
 		res.put("plan_qty",proQty);
 		res.put("techItemList",techItemList);
 		res.put("lot_no",lotNo);
-		res.put("method_no",1);
 
 		List<Integer> stationList = getKeyWorkStationInfo(deviceNo);
 		res.put("station_no",stationList);
@@ -479,5 +488,23 @@ public class GetWorkOrderInfoImpl implements IHttpService<Object> {
 			stationList.add(Integer.parseInt(map.get("work_code").toString()));
 		}
 		return stationList;
+	}
+
+	/**
+	 * 查询料号的配方号
+	 * @param project_no
+	 * @return
+	 */
+	public Integer getItemZdjMethod(String project_no) {
+		String sql = "SELECT zi.method_no \n" +
+				"FROM t_pm_project_base pb\n" +
+				"LEFT JOIN t_sc_zdjmethod_item_relation zi ON zi.prod_device = pb.prod_device AND zi.item_bom = pb.model_code_id\n" +
+				"WHERE pb.project_no = ?\n" +
+				"ORDER BY zi.edit_time DESC LIMIT 1";
+		List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{project_no});
+		if (list == null || list.isEmpty()) {
+			return -1;
+		}
+		return Integer.parseInt(list.get(0).get("method_no").toString());
 	}
 }
