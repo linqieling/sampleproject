@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.more.fw.sdk.ServiceFacade;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -41,6 +42,7 @@ public class PackPrinterServiceImpl implements FuncService
 			String templateId = DataUtils.getMapString(dataMap, "templateId");// 模板Id
 			String printerType = DataUtils.getMapString(dataMap, "printerType");// 打印类型：1.标签打印，2：模板打印
 			String templateType = DataUtils.getMapString(dataMap, "templateType");// 模板类型：1.btw打印，2：摩尔打印
+			String packWeight = DataUtils.getMapString(dataMap, "packWeight");// 包装重量
 			String dataAuth = context.getUserPrincipal().getDataAuth();
 			String proSn = "";
 			Map<String, Object> infoMap = new HashMap<String, Object>();
@@ -49,6 +51,9 @@ public class PackPrinterServiceImpl implements FuncService
 			List<Map<String, Object>> btwList = new ArrayList<Map<String,Object>>(); //btw模板数据 
 			String labelName="";
 			BussTemplate bussTemplate = new BussTemplate();
+			//修改父级包装总数和重量
+			updateWeight(boxSn, packWeight);
+
 			//String labelMd5="";
 			if (proArr != null && proArr.size() > 0) {
 				for (Map<String, Object> proMsg : proArr) {
@@ -108,6 +113,8 @@ public class PackPrinterServiceImpl implements FuncService
 					
 				}
 			}
+
+
 			resMap.put("btwList", btwList);
 			resMap.put("printList", printList);
 			//resMap.put("labelMd5", labelMd5);
@@ -123,5 +130,29 @@ public class PackPrinterServiceImpl implements FuncService
 			log.error(e);
 			return DataUtils.fail("获取打印信息失败" + e.getMessage());
 		}
+	}
+
+
+	/**
+	 * 林茄玲
+	 * 过站成功，更新容器重量
+	 * @param boxSn
+	 * @return
+	 */
+	public boolean updateWeight(String boxSn, String packWeight) {
+		log.info("林茄玲-更新容器重量:boxSn::" + boxSn);
+		String sql = "SELECT parent_sn,container_sn FROM t_pack_container_info WHERE container_sn = ?";
+		List<Map<String, Object>> containerList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ boxSn });
+		if (containerList == null || containerList.size() == 0 ) {
+			return false;
+		}
+
+		//更新重量
+		if ((!"".equals(packWeight))) {
+			String sql3 = "UPDATE t_pack_container_info SET pack_weight = ? WHERE container_sn = ?";
+			ServiceFacade.getDaoSupport().executeSQL(sql3, new Object[]{packWeight, boxSn});
+		}
+
+		return true;
 	}
 }

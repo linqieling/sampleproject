@@ -386,8 +386,8 @@ public class PacktacticssetController {
 					"  LEFT JOIN T_CO_AREA T1\r\n" +
 					"    ON T1.GROUP_CODE = T.GROUP_CODE\r\n" +
 					"   AND T1.DATA_AUTH = T.DATA_AUTH\r\n" +
-					"  LEFT JOIN T_CO_TECHNICS T2\r\n" +
-					"    ON T.TECH_ID = T2.ID\r\n" +
+					"  LEFT JOIN t_pm_mo_base T2\r\n" +
+					"    ON T.TECH_ID = T2.TECH_ID\r\n" +
 					" WHERE T1.ID = ? \r\n" +
 					"   AND T2.MO_NUMBER = ?";
 

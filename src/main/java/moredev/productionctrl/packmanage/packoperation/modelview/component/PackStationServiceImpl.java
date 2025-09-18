@@ -13,6 +13,7 @@ import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.apache.kafka.common.protocol.types.Field;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -94,7 +95,7 @@ public class PackStationServiceImpl implements FuncService
 			String zTreeRightSn = DataUtils.getMapString(map, "zTreeRightSn");//容器SN
 			String enclosureProSn = DataUtils.getMapString(map, "enclosureProSn");// 附件SN前的产品SN
 			String docNo = DataUtils.getMapString(map, "docNo");// 单号
-			String encActualWeiht = DataUtils.getMapString(map, "encActualWeiht");// 重量
+			String encActualWeiht = DataUtils.getMapString(map, "encActualWeiht");// 单根重量
 			isMixPack = DataUtils.getMapString(map, "isMixPack");
 			rightPackQty = StringUtils.isBlank(DataUtils.getMapString(map, "rightPackQty")) ? "0": DataUtils.getMapString(map, "rightPackQty");
 			rightCurContainer = DataUtils.getMapString(map, "rightCurContainer");
@@ -341,6 +342,10 @@ public class PackStationServiceImpl implements FuncService
 					}
 				}
 			}
+
+			//修改父级包装总数
+			updateTotalPack(supSn);
+
 			log.info("1111::11111111");
 			boxSnMap.put("treeList", treeList);
 			boxSnMap.put("autoMap", autoMap);
@@ -348,9 +353,12 @@ public class PackStationServiceImpl implements FuncService
 			resultMsg.put("boxSnMap", boxSnMap);
 			//resultMsg.put("list", (List) encMap.get("enclosureList"));
 			transactionManager.commit(transactionStatus);
-			return (T) Result.success(resrult, resultMsg); 
+
+
+
+			return (T) Result.success(resrult, resultMsg);
 		} catch (Exception e) {
-			if (!Objects.isNull(transactionManager)) { 
+			if (!Objects.isNull(transactionManager)) {
 				transactionManager.rollback(transactionStatus);
 			}
 			e.printStackTrace();
@@ -1228,6 +1236,49 @@ public class PackStationServiceImpl implements FuncService
 		    	returnStr = "OK";
 			}
 		}
-		return returnStr;        
+		return returnStr;
+	}
+
+
+
+	/**
+	 * 林茄玲
+	 * 过站成功，父级箱包的包装数更新和
+	 * @param supSn 
+	 * @return 
+	 */
+	public boolean updateTotalPack(String supSn) {
+		log.info("林茄玲-级箱包的包装数更新:supSn::" + supSn);
+		String sql = "SELECT parent_sn,container_sn FROM t_pack_container_info WHERE container_sn = ?";
+		List<Map<String, Object>> containerList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ supSn });
+		if (containerList == null || containerList.size() == 0 ) {
+			return false;
+		}
+
+
+		//更新父级箱包的包装数
+		Object parentObj =  containerList.get(0).get("parent_sn");
+		if (parentObj == null) {
+			return false;
+		}
+
+		//父级sn 
+		String parentSn = parentObj.toString();
+
+		String sql4 = "SELECT COALESCE(SUM(total_pack), 0) AS total_sum FROM t_pack_container_info WHERE parent_sn = ?";
+		List<Map<String, Object>> parentList = ServiceFacade.getDaoSupport().queryForMapList(sql4, new Object[]{parentSn});
+		int newTotalPack = 0;
+		if (parentList != null && !parentList.isEmpty()) {
+			Object totalPackObj = parentList.get(0).get("total_sum");
+			if (totalPackObj == null) {
+				return false;
+			}
+			newTotalPack = Integer.parseInt(totalPackObj.toString());
+		}
+
+		String sql2 = "UPDATE t_pack_container_info SET total_pack = ? WHERE container_sn = ?";
+		ServiceFacade.getDaoSupport().executeSQL(sql2, new Object[]{newTotalPack, parentSn});
+
+		return true;
 	}
 }
