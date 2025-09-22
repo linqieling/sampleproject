@@ -251,40 +251,40 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
  			}
 			//关键管控物料
-			List<Map<String,Object>> techItem = productWorkReportDaoImpl.getTechItemItem(trackingLot.getMoId(),group.getId());
-			//开启关键物料管控
-			if (!techItem.isEmpty() && techItem.size() > 0){
-				//获取投料信息
-				List<Map<String,Object>> feedingRecordInfoList = productWorkReportDaoImpl.getFeedRecordInfo(trackingLot.getMoId(),trackingLot.getWorkStationId());
-				if (feedingRecordInfoList.isEmpty()){
-					transactionManager.rollback(transactionStatus);
-					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序还未上料，请先上料！", "default_module"));
-				}
-				if (techItem.size()>feedingRecordInfoList.size()){
-					// 提取 techItem 中的所有 ID
-					Set<String> techItemIds = new HashSet<>();
-					for (Map<String, Object> item : techItem) {
-						Object idObj = item.get("id");
-						if (idObj != null) {
-							techItemIds.add(idObj.toString());
-						}
-					}
-
-					// 提取 feedingRecordInfoList 中的所有 ID
-					Set<String> feedingRecordIds = new HashSet<>();
-					for (Map<String, Object> record : feedingRecordInfoList) {
-						Object idObj = record.get("item_code_id");
-						if (idObj != null) {
-							feedingRecordIds.add(idObj.toString());
-						}
-					}
-
-					// 计算 techItemIds 中存在但 feedingRecordIds 中不存在的 ID
-					techItemIds.removeAll(feedingRecordIds);
-					transactionManager.rollback(transactionStatus);
-					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序未全部上料，请检查上料信息！", "default_module"));
-				}
-			}
+//			List<Map<String,Object>> techItem = productWorkReportDaoImpl.getTechItemItem(trackingLot.getMoId(),group.getId());
+//			//开启关键物料管控
+//			if (!techItem.isEmpty() && techItem.size() > 0){
+//				//获取投料信息
+//				List<Map<String,Object>> feedingRecordInfoList = productWorkReportDaoImpl.getFeedRecordInfo(trackingLot.getMoId(),trackingLot.getWorkStationId());
+//				if (feedingRecordInfoList.isEmpty()){
+//					transactionManager.rollback(transactionStatus);
+//					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序还未上料，请先上料！", "default_module"));
+//				}
+//				if (techItem.size()>feedingRecordInfoList.size()){
+//					// 提取 techItem 中的所有 ID
+//					Set<String> techItemIds = new HashSet<>();
+//					for (Map<String, Object> item : techItem) { 
+//						Object idObj = item.get("id");
+//						if (idObj != null) {
+//							techItemIds.add(idObj.toString());
+//						}
+//					}
+//
+//					// 提取 feedingRecordInfoList 中的所有 ID
+//					Set<String> feedingRecordIds = new HashSet<>();
+//					for (Map<String, Object> record : feedingRecordInfoList) {
+//						Object idObj = record.get("item_code_id");
+//						if (idObj != null) {
+//							feedingRecordIds.add(idObj.toString());
+//						}
+//					}
+//
+//					// 计算 techItemIds 中存在但 feedingRecordIds 中不存在的 ID
+//					techItemIds.removeAll(feedingRecordIds);
+//					transactionManager.rollback(transactionStatus);
+//					return Result.fail(ServiceFacade.getMessageSource().getProText("当前工序未全部上料，请检查上料信息！", "default_module"));
+//				}
+//			}
 			// 非投入站 后道工序报工需要校验总数量不能超过前道工序报工良品总数量
 			Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(trackingLot.getMoId(),
 					trackingLot.getGroupId(), dataAuth, trackingLot.getWorkStationId());

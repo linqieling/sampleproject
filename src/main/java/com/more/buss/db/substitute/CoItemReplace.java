@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_替代物料信息模型
- * @author cjf
- * 2024-04-16
+ * @author lql
+ * 2025-09-19
  */
 @Table("T_CO_ITEM_REPLACE")
 @DataVersion
@@ -125,6 +125,24 @@ public class CoItemReplace implements BaseDomain {
 	@Column(name = "BOM_DETAIL_ID")
 	@JsonProperty("bomDetailId")
 	private String bomDetailId;
+	/**
+	* ERP创建时间
+	*/
+	@Column(name = "ERP_CREATE_TIME")
+	@JsonProperty("erpCreateTime")
+	private Date erpCreateTime;
+	/**
+	* ERP修改时间
+	*/
+	@Column(name = "ERP_EDIT_TIME")
+	@JsonProperty("erpEditTime")
+	private Date erpEditTime;
+	/**
+	* ERP编码
+	*/
+	@Column(name = "ERP_FNUMBER")
+	@JsonProperty("erpFnumber")
+	private String erpFnumber;
 
 	@Override
 	public String getId() {
@@ -282,6 +300,30 @@ public class CoItemReplace implements BaseDomain {
 
 	public void setBomDetailId(String bomDetailId) {
 		this.bomDetailId = bomDetailId;
+	}
+
+	public Date getErpCreateTime() {
+		return this.erpCreateTime;
+	}
+
+	public void setErpCreateTime(Date erpCreateTime) {
+		this.erpCreateTime = erpCreateTime;
+	}
+
+	public Date getErpEditTime() {
+		return this.erpEditTime;
+	}
+
+	public void setErpEditTime(Date erpEditTime) {
+		this.erpEditTime = erpEditTime;
+	}
+
+	public String getErpFnumber() {
+		return this.erpFnumber;
+	}
+
+	public void setErpFnumber(String erpFnumber) {
+		this.erpFnumber = erpFnumber;
 	}
 
 

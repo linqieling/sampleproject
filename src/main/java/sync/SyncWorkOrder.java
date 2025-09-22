@@ -72,12 +72,12 @@ public class SyncWorkOrder extends SyncBase implements Job {
                     //sbf.append("\"FilterString\": \" FBillNo = 'MO053506' \",");
                     //sbf.append("\"FilterString\": \" FSaleOrderId = 120870 AND FDocumentStatus = 'C' AND ( FStatus= '4') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
                     //OR  FStatus= '6'
-                    sbf.append("\"FilterString\": \" FCREATEDATE >= '"+maxCreateTime+"' AND FDocumentStatus = 'C' AND ( FStatus= '4' ) AND (FBillType.FNumber = '01' OR FBillType.FNumber = '02') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
-                }else{
+                    sbf.append("\"FilterString\": \" FCREATEDATE >= '"+maxCreateTime+"' AND FDocumentStatus = 'C' AND ( FStatus= '4' ) AND ( FBillType.FNumber = '02' OR FBillType.FNumber = '0201') AND FCancelStatus = 'A'  AND FWorkShopID.FNumber IS NOT NULL \",");
+                }else{ 
                     String maxEditTime = getMaxTime(tableName, "ERP_EDIT_TIME", "ERP_EDIT_TIME");
 //                    String maxEditTime = getMaxTimeWhereAnd(tableName,"ERP_EDIT_TIME","PROJECT_TYPE","WWDD01_SYS","ERP_EDIT_TIME");
                     //sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"' AND FDocumentStatus = 'C' AND FStatus= '4' AND FCancelStatus = 'A' \",");
-                    sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"'AND FDocumentStatus = 'C' AND  ( FStatus= '4' OR  FStatus= '6') AND (FBillType.FNumber = '01' OR FBillType.FNumber = '02') AND FCancelStatus = 'A' AND FWorkShopID.FNumber IS NOT NULL  \",");
+                    sbf.append("\"FilterString\": \" FMODIFYDATE >= '"+maxEditTime+"'AND FDocumentStatus = 'C' AND  ( FStatus= '4' OR  FStatus= '6') AND (FBillType.FNumber = '02' OR FBillType.FNumber = '0201') AND FCancelStatus = 'A' AND FWorkShopID.FNumber IS NOT NULL  \",");
                 }
                 //sbf.append("\"FilterString\": \"FBillNo IN('EPB20250721007','EPB20250721007-1') \",");
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");
@@ -104,7 +104,7 @@ public class SyncWorkOrder extends SyncBase implements Job {
      * @param listInfo
      * @param type
      */
-    public void saveWorkOrder(List<List<Object>> listInfo,int type) throws JobExecutionException {
+    public void saveWorkOrder(List<List<Object>> listInfo,int type) {
         List<PmProjectBase> addList = new ArrayList<PmProjectBase>();
         List<PmProjectBase> upList = new ArrayList<PmProjectBase>();
         PmProjectBase projectBase;
@@ -184,69 +184,77 @@ public class SyncWorkOrder extends SyncBase implements Job {
     }
 
 
-    public void getWorkOrderDetail(int type,String projectId,String projectNo) throws JobExecutionException {
+    public void getWorkOrderDetail(int type,String projectId,String projectNo) {
         List<PmProjectDetail> addList = new ArrayList<PmProjectDetail>();
         List<PmProjectDetail> upList = new ArrayList<PmProjectDetail>();
 
         List<List<Object>> listInfo = new ArrayList<>();
+        
+        StringBuffer sbf = new StringBuffer();
+        sbf.append("{ ");
+        sbf.append("\"FormId\":\"PRD_PPBOM\",");
+        sbf.append("\"FieldKeys\":\"FMaterialID2.FNumber,FMaterialName,FUnitId.FNumber,FStockID.FNumber,FMustQty\",");
+        sbf.append("\"FilterString\": \"FMOBillNO = '"+projectNo+"'\",");
+        sbf.append("\"OrderString\":\"FCREATEDATE\",");
+        sbf.append("\"TopRowCount\":0,");
+        sbf.append("\"StartRow\":0,");
+        sbf.append("\"Limit\":10000,");
+        sbf.append("\"SubSystemId\":\"\"");
+        sbf.append(" }");
+        //调用接口
         try {
-            StringBuffer sbf = new StringBuffer();
-            sbf.append("{ ");
-            sbf.append("\"FormId\":\"PRD_PPBOM\",");
-            sbf.append("\"FieldKeys\":\"FMaterialID2.FNumber,FMaterialName,FUnitId.FNumber,FStockID.FNumber,FMustQty\",");
-            sbf.append("\"FilterString\": \"FMOBillNO = '"+projectNo+"'\",");
-            sbf.append("\"OrderString\":\"FCREATEDATE\",");
-            sbf.append("\"TopRowCount\":0,");
-            sbf.append("\"StartRow\":0,");
-            sbf.append("\"Limit\":10000,");
-            sbf.append("\"SubSystemId\":\"\"");
-            sbf.append(" }");
-            //调用接口
-            listInfo = client.executeBillQuery(sbf.toString());
-            PmProjectDetail projectDetail;
-            BigDecimal itemSeq = BigDecimal.ONE;
-            for (List<Object> objects : listInfo) {
-                projectDetail = new PmProjectDetail();
-                String itemId = getOldId("t_co_item","item_code",String.valueOf(objects.get(0)));
-                String oldId = getDetailId("T_PM_PROJECT_DETAIL","project_id","item_code_id",projectId,itemId);
-                int forType = type;
-                //新增时判断是否存在，存在则跳过
-                if (forType == 1 && StringUtils.isNotBlank(oldId)) continue;
-                
-                String outItemId;
-                if (forType == 1){
-                    outItemId = GetUUid();
-                }else {
-                    outItemId = oldId;
-                    if (StringUtils.isBlank(outItemId)) forType = 2;
-                }
-                
-                projectDetail.setId(outItemId);
-                projectDetail.setDeptId(deptId);
-                projectDetail.setCreateUser(createUser);
-                projectDetail.setCreateTime(new Date());
-                projectDetail.setDataAuth(dataAuth);
-                projectDetail.setItemCodeId(itemId);
-                projectDetail.setItemCode(String.valueOf(objects.get(0)));
-                projectDetail.setItemQty(new BigDecimal(String.valueOf(objects.get(4))));
-                projectDetail.setItemUnit(String.valueOf(objects.get(2)));
-                projectDetail.setProductStep("3");
-                projectDetail.setProjectId(projectId);
-                projectDetail.setProjectSeq(itemSeq);
-                projectDetail.setDataVersion(new Long("0"));
-                itemSeq = itemSeq.add(BigDecimal.ONE);
-                if (forType == 1){
-                    addList.add(projectDetail);
-                }else {
-                    upList.add(projectDetail);
-                }
+			listInfo = client.executeBillQuery(sbf.toString());
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			LOGGER.info("【工单同步定时任务】：查询工单BOM失败，失败报错："+ printError(e));
+			try {
+				throw new JobExecutionException(e.getMessage());
+			} catch (JobExecutionException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}
+		}
+        PmProjectDetail projectDetail;
+        BigDecimal itemSeq = BigDecimal.ONE;
+        for (List<Object> objects : listInfo) {
+            projectDetail = new PmProjectDetail();
+            String itemId = getOldId("t_co_item","item_code",String.valueOf(objects.get(0)));
+            String oldId = getDetailId("T_PM_PROJECT_DETAIL","project_id","item_code_id",projectId,itemId);
+            int forType = type;
+            //新增时判断是否存在，存在则跳过
+            if (forType == 1 && StringUtils.isNotBlank(oldId)) continue;
+            
+            String outItemId;
+            if (forType == 1){
+                outItemId = GetUUid();
+            }else {
+                outItemId = oldId;
+                if (StringUtils.isBlank(outItemId)) forType = 2;
             }
-            if (addList.size() > 0) ServiceFacade.getDaoSupport().insertBatch(addList);
-            if (upList.size() > 0) ServiceFacade.getDaoSupport().updateBatch(upList);
-        }catch (Exception e){
-            LOGGER.error("【工单同步定时任务】：工单同步失败，失败报错："+ printError(e));
-            throw new JobExecutionException(e.getMessage());
+            
+            projectDetail.setId(outItemId);
+            projectDetail.setDeptId(deptId);
+            projectDetail.setCreateUser(createUser);
+            projectDetail.setCreateTime(new Date());
+            projectDetail.setDataAuth(dataAuth);
+            projectDetail.setItemCodeId(itemId);
+            projectDetail.setItemCode(String.valueOf(objects.get(0)));
+            projectDetail.setItemQty(new BigDecimal(String.valueOf(objects.get(4))));
+            projectDetail.setItemUnit(String.valueOf(objects.get(2)));
+            projectDetail.setProductStep("3");
+            projectDetail.setProjectId(projectId);
+            projectDetail.setProjectSeq(itemSeq);
+            projectDetail.setDataVersion(new Long("0"));
+            itemSeq = itemSeq.add(BigDecimal.ONE);
+            if (forType == 1){
+                addList.add(projectDetail);
+            }else {
+                upList.add(projectDetail);
+            }
         }
+        if (addList.size() > 0) ServiceFacade.getDaoSupport().insertBatch(addList);
+        if (upList.size() > 0) ServiceFacade.getDaoSupport().updateBatch(upList);
+ 
     }
 
 

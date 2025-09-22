@@ -267,7 +267,7 @@ public class SyncBase {
 
     private String getTiemStr(String columnName, SimpleDateFormat simpleDateFormat, String maxTime, String sql) throws ParseException {
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ });
-        log.info("【同步公用继承类】：list-----------》,columnName:------->"+columnName+",----list:"+ list.toString());
+//        log.info("【同步公用继承类】：list-----------》,columnName:------->"+columnName+",----list:"+ list.toString());
         if(null != list && list.size() > 0){
             maxTime = String.valueOf(list.get(0).get(columnName));
             // 将字符串解析为 Date 对象
@@ -281,11 +281,11 @@ public class SyncBase {
             Date newDate = calendar.getTime();
         	return simpleDateFormat.format(newDate);
         }
-        log.info("【同步公用继承类】：查询返回时间------》"+maxTime);
+//        log.info("【同步公用继承类】：查询返回时间------》"+maxTime);
         return maxTime;
     } 
 
-    // 辅助方法，用于从JSON字符串中提取指定键的值
+    // 辅助方法，用于从JSON字符串中提取指定键的值 
     static String extractValueFromJson(String json, String key) {
         int startIndex = json.indexOf("\"" + key + "\":");
         if (startIndex == -1) {

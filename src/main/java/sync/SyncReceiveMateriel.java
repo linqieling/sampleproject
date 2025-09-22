@@ -68,8 +68,9 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
                 }else{
                     String maxEditTime = getMaxTimeWhereAnd(tableName,"ERP_EDIT_TIME","DOC_TYPE","DJ02","ERP_EDIT_TIME");
                     //sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FCreatorId != '119884' \",");
-                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '20250101' AND FCreatorId != '119884' \",");
-//                    sbf.append("\"FilterString\": \"FBillNo = 'CGSL2025072137' \",");
+                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FCreatorId != '119884' \",");
+                    //sbf.append("\"FilterString\": \"FMODIFYDATE >= '20250101' AND FCreatorId != '119884' \",");
+                    //sbf.append("\"FilterString\": \"FBillNo = 'CGSL2025072137' \",");
                 }
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");
                 sbf.append("\"TopRowCount\":0,");
