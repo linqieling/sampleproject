@@ -44,7 +44,7 @@ import moredev.productionctrl.packmanage.packtacticsset.model.entity.PackTactics
  * @Author yuqian
  * @Copyright: Copyright © 2011-2023 morewis
  * @ChangeLog: 2022-4-19 yuqian 创建类
- * @Description old c1b8dfde4fd14b31ba4f54135a066c12  new  53c6a83260c64435a012c586291dc514
+ * @Description old c1b8dfde4fd14b31ba4f54135a066c12  new  53c6a83260c64435a012c586291dc514 
  */ 
 public class PackStationServiceImpl implements FuncService
 {
@@ -150,7 +150,7 @@ public class PackStationServiceImpl implements FuncService
 							}
 						}
 						// 生成容器SN
-						resList = new PackSnInfoDao().createBoxSn(dataAuth, tacticsId, boxLevel, boxSn,
+						resList = new PackSnInfoDao().createBoxSnNew(dataAuth, tacticsId, boxLevel, boxSn,
 								(i + 1) == bonList.size() ? "" : supBoxSn, moNumber,
 								StringUtils.isBlank(workStationSn) || workStationSn.equals("null") ? "" : workStationSn,
 								"", "",context.getUserPrincipal().getUserDetails().getLoginName(),userDetails);
@@ -200,7 +200,7 @@ public class PackStationServiceImpl implements FuncService
 							}
 						}
 						// 生成容器SN
-						resList = new PackSnInfoDao().createBoxSn(dataAuth, tacticsId, boxLevel, boxSn,
+						resList = new PackSnInfoDao().createBoxSnNew(dataAuth, tacticsId, boxLevel, boxSn,
 								(i + 1) == bonList.size() ? "" : supBoxSn, moNumber,
 								StringUtils.isBlank(workStationSn) || workStationSn.equals("null") ? "" : workStationSn,
 								"", "",context.getUserPrincipal().getLoginName(),userDetails);
@@ -298,7 +298,7 @@ public class PackStationServiceImpl implements FuncService
 						}
 					}
 					// 生成容器SN
-					resList = new PackSnInfoDao().createBoxSn(dataAuth, tacticsId, boxLevel, boxSn,
+					resList = new PackSnInfoDao().createBoxSnNew(dataAuth, tacticsId, boxLevel, boxSn,
 							(i + 1) == bonList.size() ? "" : supBoxSn, "",
 							StringUtils.isBlank(workStationSn) || workStationSn.equals("null") ? "" : workStationSn,
 							docNo, DataUtils.getMapString(map, "modelCodeId"),context.getUserPrincipal().getUserDetails().getLoginName(),userDetails);
@@ -828,11 +828,11 @@ public class PackStationServiceImpl implements FuncService
 		}
 		snNum=snNum==0?1:snNum;
 		try {
-	        if(!isTakeplace) { 
+	        if(!isTakeplace) {
 	        	  scanList=new PackSnInfoDao().checkScanSn(dataAuth,sectionSn,moNumber,null,snNum,actualWeiht,operaBoxSn,
 	            		  workStationId,workStationSn,packtype,null,null,null,new PackSnInfoDao().isProductPack(isSelected, isCheckMinContiane),
 	            		  checkIndex.toList(),loginName,userDetails);
-	          }else{ 
+	          }else{
 	              scanList=new PackSnInfoDao().checkScanSn(dataAuth,null,moNumber,null,snNum,actualWeiht,operaBoxSn,
 	            		  workStationId,workStationSn,packtype,null,sectionSn,nextSectionSn,
 	            		new PackSnInfoDao().isProductPack(isSelected, isCheckMinContiane),checkIndex.toList(),loginName,userDetails);

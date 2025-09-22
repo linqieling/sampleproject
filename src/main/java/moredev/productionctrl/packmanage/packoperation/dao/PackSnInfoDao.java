@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.security.UserPrincipal;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -34,13 +36,15 @@ import moredev.productionctrl.packmanage.packoperation.model.entity.PackContaine
 import moredev.productionctrl.packmanage.packoperation.model.entity.PackSnInfo;
 import moredev.productionctrl.packmanage.packoperation.model.vo.PackContainerInfoTreeVo;
 import moredev.productionctrl.packmanage.packoperation.model.vo.PackSnInfoVo;
+import sync.SyncBase;
+
 /**
  * @Title 包装dao类
  * @Description 包装dao类
  * @ClassName PackSnInfoDao
  * @Author yuqian
  * @Copyright: Copyright © 2011-2023 morewis
- * @ChangeLog: 2022-4-19 yuqian 创建类
+ * @ChangeLog: 2022-4-19 yuqian 创建类 
  */
 public class PackSnInfoDao {
 	
@@ -101,7 +105,8 @@ public class PackSnInfoDao {
 	 */
 	public List<Object> createBoxSn(String dataAuth, String mPtiSn, String mPtdLevel, String mBoxSn,
 			String mFatherBoxSn, String mMoNumber, String mWorkstationSn,String docNo,String modelCodeId,
-			String loginName,UserDetail userDetails) throws Exception {
+			String loginName,UserDetail userDetailsuserDetails) throws Exception {
+		log.info("进入林茄玲包装临时旧接口");
 		//输出参数 输出参数类型，有多少个输出参数对应多少个类型
 		int[] outMap = new int[] {Types.VARCHAR, Types.VARCHAR};
 		//输入参数
@@ -135,6 +140,137 @@ public class PackSnInfoDao {
 //			logOperation.recodeWipOperationLog(wipOperationLog);
 		}
 	}
+
+	/**
+	 * 鉴于上个方法传不了变量到sn，重写
+	 * @Title 创建容器sn (new)
+	 * @param dataAuth 组织机构
+	 * @param mPtiId 策略编码Id
+	 * @param mBoxSn 容器SN
+	 * @param mPtdLevel 容器层级
+	 * @param mFatherBoxSn 父级容器
+	 * @param mMoNumber 制令单号
+	 * @param mWorkstationSn 工作中心
+	 * @return
+	 * @Author: 林茄玲
+	 * @ChangeLog: 2025-9-22  创建方法
+	 */
+	public List<Object> createBoxSnNew(String dataAuth, String mPtiSn, String mPtdLevel, String mBoxSn,
+									String mFatherBoxSn, String mMoNumber, String mWorkstationSn,String docNo,String modelCodeId,
+									String loginName,UserDetail userDetailsuserDetails) throws Exception {
+
+		log.info("进入林茄玲新接口");
+
+		String dataSource = "P_C_GET_SN";
+		long startTime = System.currentTimeMillis();
+		Object[] executeProcedure = null;
+		List<Object> relist = new ArrayList<Object>();
+		try {
+			String packTacticSql = "select a.*,b.SN_GEN_RULE,b.PACK_LEVEL,b.LEVEL_NAME,b.PACK_QTY from T_PACK_TACTICS_INFO a " +
+					"left join T_PACK_TACTICS_DETAIL b on b.TACTICS_ID = a.id and b.PACK_LEVEL = ? " +
+					" where a.ID = ?";
+			List<Map<String, Object>> packTacticList =  ServiceFacade.getDaoSupport().queryForMapList(packTacticSql, new Object[] {mPtdLevel, mPtiSn});
+			if (packTacticList == null || packTacticList.size() == 0) {
+				return null;
+			}
+			String baseSql = " SELECT A.*,B.ITEM_CODE_ID from T_PM_MO_BASE A LEFT JOIN T_CO_BOM B ON B.ID = A.MODEL_CODE_ID where A.MO_NUMBER = ? ";
+			List<Map<String, Object>> baseList =  ServiceFacade.getDaoSupport().queryForMapList(baseSql, new Object[] {mMoNumber});
+			if (baseList == null || baseList.size() == 0) {
+				return null;
+			}
+
+			String areaSql = "SELECT A.AREA_SN, A.ID  \n" +
+					"        FROM T_CO_AREA A  \n" +
+					"        WHERE A.AREA_SN = (SELECT B.PARENT_SN  \n" +
+					"        FROM T_CO_AREA B  \n" +
+					"        WHERE 1 = 1  \n" +
+					"        AND B.AREA_SN = ?  \n" +
+					"        AND B.AREA_TYPE = '2') ";
+			List<Map<String, Object>> areaList =  ServiceFacade.getDaoSupport().queryForMapList(areaSql, new Object[] {mWorkstationSn});
+			if (areaList == null || areaList.size() == 0) {
+				return null;
+			}
+
+			String snGenRule = packTacticList.get(0).get("SN_GEN_RULE").toString();
+			String packLevel = packTacticList.get(0).get("PACK_LEVEL").toString();
+			String levelName = packTacticList.get(0).get("LEVEL_NAME").toString();
+			BigDecimal packQty = (BigDecimal)packTacticList.get(0).get("PACK_QTY");
+			String projectId = baseList.get(0).get("PROJECT_ID").toString();
+			String deptId = baseList.get(0).get("DEPT_ID").toString();
+			String aresSn = areaList.get(0).get("AREA_SN").toString();
+			String aresId = areaList.get(0).get("ID").toString();
+			String item_id = baseList.get(0).get("ITEM_CODE_ID").toString();
+
+			//输出参数 输出参数类型，有多少个输出参数对应多少个类型 
+			int[] outMap = new int[] { Types.VARCHAR, Types.VARCHAR };
+			//输入参数
+			String params = "M_PARAM:1;ITEM_ID:'d367a6040d614c4c8f6169c8c7edd53d'";
+			List<Object> list = new ArrayList<Object>();
+			list.add(dataAuth);//dataAuth
+			list.add(snGenRule);// 条码生成配置ID
+			list.add(params); // sql的参数
+			list.add("1"); // 条码的数量
+			list.add("lql");//用户ID
+			list.add(HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getLocale());
+
+			//调用存储过程
+			executeProcedure = daoSupport.executeProcedure(dataSource, list.toArray(),outMap);
+			relist.add(executeProcedure[0]);
+			relist.add(executeProcedure[1]);
+
+
+			if ("OK".equals(executeProcedure[1])) {
+				String boxSn = executeProcedure[0].toString();
+				UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+
+				//生成容器 
+				PackContainerInfo packContainerInfo = new PackContainerInfo();
+				packContainerInfo.setId(SyncBase.GetUUid());
+				packContainerInfo.setDeptId(userPrincipal.getDeptId());
+				packContainerInfo.setCreateUser(userPrincipal.getUserId());
+				packContainerInfo.setCreateTime(new Date());
+				packContainerInfo.setDataAuth(userPrincipal.getDataAuth());
+				packContainerInfo.setDataVersion(new Long("0"));
+
+				packContainerInfo.setContainerSn(boxSn);
+				packContainerInfo.setPackLevel(packLevel);
+				packContainerInfo.setLevelName(levelName);
+				packContainerInfo.setParentSn(mFatherBoxSn);
+				packContainerInfo.setCapacity(packQty);
+				packContainerInfo.setPackQty(new BigDecimal(0));
+				packContainerInfo.setMoNumber(mMoNumber);
+				packContainerInfo.setProjectId(projectId);
+				packContainerInfo.setModelCodeId(modelCodeId);
+				packContainerInfo.setAreaId(aresId);
+				packContainerInfo.setContainerFlag("0");
+				packContainerInfo.setWorkStationsn(mWorkstationSn);
+				daoSupport.insert(packContainerInfo);
+
+				if ("".equals(mFatherBoxSn)) {
+					//父级容器包装数量+1
+					String updateSql = "UPDATE T_PACK_CONTAINER_INFO  " +
+							"         SET PACK_QTY = PACK_QTY + 1  " +
+							"       WHERE CONTAINER_SN = ? ";
+					ServiceFacade.getDaoSupport().executeSQL(updateSql, new Object[] { mFatherBoxSn });
+				}
+
+			}
+			return relist;
+		} catch (Exception e) {
+			e.printStackTrace();
+			log.error(e);
+			throw new N2MachineException("创建容器sn异常，异常原因：" + e.getMessage());
+		}finally {
+			long endTime = System.currentTimeMillis();
+			String validResult = "NG";
+			if(relist != null && relist.get(1) != null) {
+				validResult = DataUtils.validOrderResultString(relist.get(1).toString());
+			}
+
+		}
+	}
+
+
 
 	/**
 	 *	获取打印信息
@@ -569,12 +705,14 @@ public class PackSnInfoDao {
 	 * @param checkFlowCount 连续多少个SN需要提示
 	 * @param isFalg         是否容器包装
 	 * @param checkLevels    层级
-	 * @param mIsInput       是否首次投入 Y是 N否
+	 * @param mIsInput       是否首次投入 Y是 N否 
 	 * @return
 	 */
 	public String[] getAvailableBoxBySn(String dataAuth, String moNumber, String packSn, String mWorkStationSn,
 			String mWorkStationId, int checkFlowCount, String packtype, boolean isProductPack, String checkLevels,
 			String mIsInput,UserDetail userDetails) throws Exception {
+
+		log.info("进入林茄玲1111111111111");
 		long startTime = System.currentTimeMillis();
 		String maxLevel = "";// 勾选最小层级index+1
 		String minLevel = "";// 勾选最大层级index+1
@@ -1767,6 +1905,7 @@ public class PackSnInfoDao {
 			String mPtiSn, String mMoNumber, String mPciModelCode, String mWorkStationId, String mWorkStationSn,
 			String mPackType, String mNum, String mIsProductPack, String mPackMaxLevel, 
 			String mPackMinLevel,String loginName,UserDetail userDetails) throws Exception {
+		log.info("林茄玲222222222222222222222222222" ); 
 		long startTime = System.currentTimeMillis();
 		// 输出的参数
 		int[] outMap = new int[] {Types.VARCHAR,Types.VARCHAR};
