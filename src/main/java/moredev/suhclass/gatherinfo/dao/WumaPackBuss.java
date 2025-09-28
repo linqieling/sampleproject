@@ -22,7 +22,7 @@ import java.math.BigDecimal;
  * @ClassName: WumaPackBuss
  * @Description:保存检测信息1
  * @author suh
- * @date 2025-02-14 15:35:57
+ * @date 2025-02-14 15:35:57 
  */
 @Service
 public class WumaPackBuss {
@@ -41,7 +41,7 @@ public class WumaPackBuss {
     public Map<String, Object> saveWumaPack(UserPrincipal userPrincipal, Map<String, Object> map) throws Exception{
         LOGGER.info("[无码包装接口] -----------进入实现类-------------");
         // 生成当前日期（年月日格式）
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy.MM.dd");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMdd");
         String current_date = dateFormat.format(new Date());
 
         // 生成4位随机数（不足补零）   
@@ -82,7 +82,7 @@ public class WumaPackBuss {
 
 
         String item_code = String.valueOf(itemList.get(0).get("item_code"));
-        String production_sn = item_code + "-" + current_date + "-" + formatted_random + "-" + production_num;
+        String production_sn = item_code + "-" + current_date + "-" + formatted_random;
 
         LOGGER.info("[无码二维码sn] -----------" + production_sn);
 

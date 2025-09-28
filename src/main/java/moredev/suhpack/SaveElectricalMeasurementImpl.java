@@ -447,6 +447,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
 
                 //ljl 
                 String emSn = content.getString("sn");
+                emSn = (emSn == null) ? "" : emSn.replaceAll(" +", " "); 
 //                String emSn = "FK0-00XP-0F30B-001 20250829-HR0974"; 
                 LOGGER.info("[保存中襄电测信息接口] 旧数据信息 -----------------》emSn：" + emSn);
                 String testResult = content.getString("testResult");//OK或者NG 

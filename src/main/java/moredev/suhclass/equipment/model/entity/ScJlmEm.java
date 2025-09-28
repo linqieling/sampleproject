@@ -4,15 +4,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.Table;
 import com.more.fw.api.orm.annotation.DataVersion;
 
-import java.math.BigDecimal;
 import com.more.fw.api.buss.orm.model.BaseDomain;
 import java.util.Date;
 import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：嘉立铭电测信息模型
- * @author chi.zhang
- * 2025-08-19
+ * @author lql
+ * 2025-09-26
  */
 @Table("T_SC_JLM_EM")
 @DataVersion
@@ -83,13 +82,13 @@ public class ScJlmEm implements BaseDomain {
 	*/
 	@Column(name = "TEST_DATETIME")
 	@JsonProperty("testDatetime")
-	private String testDatetime;
+	private Date testDatetime;
 	/**
 	* 上传时间
 	*/
 	@Column(name = "UPLOAD_DATETIME")
 	@JsonProperty("uploadDatetime")
-	private BigDecimal uploadDatetime;
+	private Date uploadDatetime;
 	/**
 	* 上传路径
 	*/
@@ -203,19 +202,19 @@ public class ScJlmEm implements BaseDomain {
 		this.testResult = testResult;
 	}
 
-	public String getTestDatetime() {
+	public Date getTestDatetime() {
 		return this.testDatetime;
 	}
 
-	public void setTestDatetime(String testDatetime) {
+	public void setTestDatetime(Date testDatetime) {
 		this.testDatetime = testDatetime;
 	}
 
-	public BigDecimal getUploadDatetime() {
+	public Date getUploadDatetime() {
 		return this.uploadDatetime;
 	}
 
-	public void setUploadDatetime(BigDecimal uploadDatetime) {
+	public void setUploadDatetime(Date uploadDatetime) {
 		this.uploadDatetime = uploadDatetime;
 	}
 

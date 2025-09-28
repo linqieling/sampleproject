@@ -58,12 +58,12 @@ public class GetSnByBatchNoImpl implements IHttpService<Object> {
                         "    t1.pro_sn = ?\n" +
                         "\t\tAND CURRENT_DATE >= t3.plan_start::date;";
                 int count  = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ batchNo });
-                if (count<=0){
-                    resultMap.put("code","2");
-                    resultMap.put("msg","查询失败，未到开工日期不允许电测！");
-                    resultMap.put("sn",null);
-                    return Result.fail(resultMap.toString());
-                }
+//                if (count<=0){
+//                    resultMap.put("code","2");
+//                    resultMap.put("msg","查询失败，未到开工日期不允许电测！");
+//                    resultMap.put("sn",null);
+//                    return Result.fail(resultMap.toString());
+//                }
                 int okQty = Integer.parseInt(String.valueOf(list.get(0).get("ok_qty")));
                 sql = "SELECT COUNT(*) qty,test_result FROM t_sc_yj_em WHERE test_batchno = ? GROUP BY test_result ";
                 list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
