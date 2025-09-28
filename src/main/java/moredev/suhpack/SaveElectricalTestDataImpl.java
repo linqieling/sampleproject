@@ -95,54 +95,10 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				em.setHighfreq(content.getString("HighFreq"));
 				list.add(em);
 
-				//ljl 
+				//检验是否需要电测过站
 				String emSn = content.getString("COUNTER");
-				LOGGER.info("[111111111111111111222:------------------》" + emSn);
-				LOGGER.info("[保存电测信息接口] 旧数据信息 emSn:------------------》" + emSn);
-				String testResult = content.getString("TestResult");//OK或者NG
-				//判断是否为制令单条码
-				String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.area_id as parent_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
-						"FROM T_SC_EM_PRINT t1 " +
-						"LEFT JOIN t_wip_tracking t4 on t1.em_sn = t4.pro_sn " +
-						"LEFT JOIN t_pm_mo_base t3 on t4.mo_number = t3.mo_number " +
-						"LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
-						"LEFT JOIN t_co_area t6 on t6.group_code = t5.group_code " +
-						"where t1.em_sn = ?";
-
-				List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
-				LOGGER.info("[保存电测信息接口]旧数据信息  ------------------》" + scEmList);
-
-				if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
-					//获取当前工序信息 group_id,area_id,area_sn
-					BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
-					//贴对标打印产品标签
-					int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
-					String tech_id = (String) scEmList.get(0).get("tech_id");
-					String last_group_id = (String) scEmList.get(0).get("last_group_id");
-					String last_area_id = (String) scEmList.get(0).get("last_area_id");
-					String parentId = (String) scEmList.get(0).get("parent_id");
-					String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
-							"FROM t_co_technics_route_group t1 " +
-							"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
-							"where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
-					List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id, parentId});
-					LOGGER.info("[保存电测信息接口] 新数据信息 ------------------》" + groupList);
-
-					if (groupList != null && groupList.size() > 0) {
-						String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
-						String area_id = (String) groupList.get(0).get("area_id");
-						String area_sn = (String) groupList.get(0).get("area_sn");
-						String group_code = (String) groupList.get(0).get("group_code");
-
-						//如果监测结果是ok，并且已过站，重复电测的不继续过站
-						String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
-						List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
-						if (wipLotList == null || wipLotList.size() == 0) {
-							singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
-						}
-					}
-
-				}
+				String testResult = content.getString("TestResult");
+				isVoltage(emSn, testResult);
 			}
 
 
@@ -159,103 +115,108 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	}
 
 
+	/**
+	 * 林茄玲
+	 * 检验是否需要电测过站
+	 * @param emSn
+	 * 2025-09-26
+	 * @return
+	 */
+	public boolean isVoltage(String emSn, String testResult){
+		LOGGER.info("[进入验证是否需要电测接口] emSn:------------------》" + emSn);
+
+		//testResult：OK或者NG
+		//判断是否为制令单条码
+		String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.area_id as parent_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
+				"FROM T_SC_EM_PRINT t1 " +
+				"LEFT JOIN t_wip_tracking t4 on t1.em_sn = t4.pro_sn " +
+				"LEFT JOIN t_pm_mo_base t3 on t4.mo_number = t3.mo_number " +
+				"LEFT JOIN t_co_technics_route_group t5 on t5.tech_id = t3.tech_id and t5.group_code = t4.group_code " +
+				"LEFT JOIN t_co_area t6 on t6.group_code = t5.group_code " +
+				"where t1.em_sn = ?";
+
+		List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
+		LOGGER.info("[保存电测信息接口]旧数据信息  ------------------》" + scEmList);
+
+		if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
+			//获取当前工序信息 group_id,area_id,area_sn
+			BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
+			//贴对标打印产品标签
+			int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
+			String tech_id = (String) scEmList.get(0).get("tech_id");
+			String last_group_id = (String) scEmList.get(0).get("last_group_id");
+			String last_area_id = (String) scEmList.get(0).get("last_area_id");
+			String parentId = (String) scEmList.get(0).get("parent_id");
+			String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
+					"FROM t_co_technics_route_group t1 " +
+					"LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
+					"where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
+			List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id, parentId});
+			LOGGER.info("[保存电测信息接口] 新数据信息 ------------------》" + groupList);
+
+			if (groupList != null && groupList.size() > 0) {
+				String group_id = (String) groupList.get(0).get("group_id");//t_co_technics_route_group的ID
+				String area_id = (String) groupList.get(0).get("area_id");
+				String area_sn = (String) groupList.get(0).get("area_sn");
+				String group_code = (String) groupList.get(0).get("group_code");
+
+				//如果监测结果是ok，并且已过站，重复电测的不继续过站
+				String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
+				List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
+				if (wipLotList == null || wipLotList.size() == 0) {
+					singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
+				}
+			}
+
+		}
+
+		return true;
+
+	}
+
+
 
 	/**
 	 * 林茄玲
 	 * 单条电测
 	 * @param sn
 	 * @param testResult
-	 * @param list
+	 * @param list 
 	 * @return
 	 */
 	public Map<String, Object> singlePassProce(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
-		LOGGER.info("[11拆分保存报99999999999999999999");
-		LOGGER.info("[111拆分保存报工]-group_id："+group_id);
-		LOGGER.info("[111拆分保存报工]-list："+list);
-		//判断是否不良重新测
+		LOGGER.info("[单条电测报工-处理]-group_id："+group_id);
+		LOGGER.info("[单条电测报工-处理]-list："+list);
+		//sn是否重新测
 		String sql = "SELECT count(1) FROM t_wip_tracking WHERE pro_sn = ? AND repair_status = '1' AND ng_qty > 0 ";
 		int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ sn });
-		LOGGER.info("[11拆分保存报工]-"+count);
+		LOGGER.info("[单条电测报工-处理]-"+count);
 
 		String moNumber = String.valueOf(list.get(0).get("mo_number"));
 
-		//已经修好的产品
-		if (count > 0 && testResult.equals("OK")) {
-
-			//自动维修，记录维修信息修改不良状态
-			ScEmBadLog emBadLog = new ScEmBadLog();
-			emBadLog.setId(SyncBase.GetUUid());
-			emBadLog.setDeptId("5f374e50f4b14de2b43227335901bbf2");
-			emBadLog.setCreateUser("92cb9e0ea164219de0530c05a0bec331");
-			emBadLog.setCreateTime(new Date());
-			emBadLog.setDataAuth("FA174AFF136D496A87B65443D22357E3");
-			emBadLog.setDataVersion(0L);
-			emBadLog.setMoNumber(moNumber);
-			emBadLog.setProSn(sn);
-			emBadLog.setProQty(String.valueOf(list.get(0).get("pro_qty")));
-			emBadLog.setProStatus(String.valueOf(list.get(0).get("repair_status")));
-			emBadLog.setWorkStationid(area_id);
-			emBadLog.setWorkStationsn(area_sn);
-			emBadLog.setErrerCode("dc");
-			emBadLog.setModelCodeId(String.valueOf(list.get(0).get("model_code_id")));
-			ServiceFacade.getDaoSupport().insert(emBadLog);
-
-			//删除待维修记录并将状态改回正常 
-			sql = "UPDATE t_wip_tracking SET pro_qty = 1,error_flag='0',repair_status='-1',ng_qty = 0 WHERE pro_sn = ? ";
-			ServiceFacade.getDaoSupport().executeSQL(sql,new Object[]{ sn });
-			group_id = last_group_id;
-			area_id = last_area_id;
-
-			//重测的良品，加良品数量统计
-			String sql2 = "SELECT ok_qty,ng_qty FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ? ORDER BY create_time DESC LIMIT 1";
-			List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {moNumber, group_id});
-			if (groupList != null && groupList.size() > 0) {
-				int okQty ;
-				Object val = groupList.get(0).get("ok_qty");
-				okQty = val == null ? 0 : Integer.parseInt(val.toString().trim());
-
-				String sql3 = "UPDATE T_MID_GROUP_STATISTIC \n" +
-						"SET OK_QTY = ? \n" +
-						"WHERE ID IN (  \n" +
-						"    SELECT ID \n" +
-						"    FROM T_MID_GROUP_STATISTIC \n" +
-						"    WHERE MO_NUMBER = ? \n" +
-						"      AND GROUP_ID = ? \n" +
-						"    ORDER BY create_time DESC \n" +
-						"    LIMIT 1\n" +
-						");";
-				ServiceFacade.getDaoSupport().executeSQL(sql3, new Object[] { okQty+1, moNumber, group_id });
-
-				int ngQty ;
-				Object val1 = groupList.get(0).get("ng_qty");
-				ngQty = val1 == null ? 0 : Integer.parseInt(val1.toString().trim());
-
-				String sql7 = "UPDATE T_MID_GROUP_STATISTIC \n" +
-						"SET NG_QTY = ? \n" +
-						"WHERE ID IN (  \n" +
-						"    SELECT ID \n" +
-						"    FROM T_MID_GROUP_STATISTIC \n" +
-						"    WHERE MO_NUMBER = ? \n" +
-						"      AND GROUP_ID = ? \n" +
-						"    ORDER BY create_time DESC \n" +
-						"    LIMIT 1\n" +
-						");";
-
-				ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty-1, moNumber, group_id });
-
-			}
-		}
-
-		//非重测的不良，加不良数量统计
+		//SN首次不良处理，加不良数量统计
 		if (count == 0 && testResult.equals("NG")) {
-			LOGGER.info("电测结果报工报错："+testResult);
+			LOGGER.info("SN首次不良处理-moNumber："+moNumber);
+			LOGGER.info("SN首次不良处理-group_id："+group_id);
+
 			String sql4 = "SELECT ng_qty FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ? ORDER BY create_time DESC LIMIT 1";
 			List<Map<String, Object>> groupList1 = ServiceFacade.getDaoSupport().queryForMapList(sql4, new Object[] {moNumber, group_id});
 			LOGGER.info("[groupList1:："+groupList1);
+			//判断是否有工序统计单
 			if (groupList1 != null && groupList1.size() > 0) {
-				int ngQty ;
-				Object val1 = groupList1.get(0).get("ng_qty");
-				ngQty = val1 == null ? 0 : Integer.parseInt(val1.toString().trim());
+				int ngQty = 0;
+				//统计实际ok和ng数量
+				// 直接获取工序统计表数据经常错误，直接获取过站表ng总数
+				String sql5 = "SELECT COALESCE(SUM(ng_qty), 0) FROM T_WIP_TRACKING T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ?";
+				ngQty = ServiceFacade.getDaoSupport().queryForInt(sql5, new Object[] {moNumber, group_id});
+				ngQty = ngQty + 1;
+				LOGGER.info("SN首次不良处理-ngQty："+ngQty);
+
+				String sql8 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+						"SET NG_QTY = ? \n" +
+						"WHERE MO_NUMBER = ? \n" +
+						"AND GROUP_ID = ? "; 
+				ServiceFacade.getDaoSupport().executeSQL(sql8, new Object[] { 0, moNumber, group_id });
 
 				String sql7 = "UPDATE T_MID_GROUP_STATISTIC \n" +
 						"SET NG_QTY = ? \n" +
@@ -268,7 +229,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 						"    LIMIT 1\n" +
 						");";
 
-				ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty+1, moNumber, group_id });
+				ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty, moNumber, group_id });
 			} else {
 				//如果第一条为不良，需要创建工序统计记录
 				String sql8 = "SELECT * FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? ORDER BY create_time DESC LIMIT 1";
@@ -285,7 +246,6 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				}
 
 				if (groupStatisticList != null && groupStatisticList.size() > 0) {
-					LOGGER.info("[336666666:：");
 					// 当天00:00:00
 					Calendar startCal = Calendar.getInstance();
 					startCal.setTime(new Date());
@@ -294,8 +254,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					startCal.set(Calendar.SECOND, 0);
 					startCal.set(Calendar.MILLISECOND, 0);
 					Date dayStart = startCal.getTime();
-					LOGGER.info("[77666666:：");
-					// 当天23:59:59 
+					// 当天23:59:59
 					Calendar endCal = Calendar.getInstance();
 					endCal.setTime(new Date());
 					endCal.set(Calendar.HOUR_OF_DAY, 23);
@@ -303,14 +262,9 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					endCal.set(Calendar.SECOND, 59);
 					endCal.set(Calendar.MILLISECOND, 0);
 					Date dayEnd = endCal.getTime();
-					LOGGER.info("[88866666:：");
 //					UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
-					LOGGER.info("[9966666:：");
 					String projectNo = groupStatisticList.get(0).get("project_no").toString();
-					LOGGER.info("[00166666:：");
 					String areaSn = groupStatisticList.get(0).get("area_sn").toString();
-					LOGGER.info("[136666:：");
-					LOGGER.info("[44444444666666:：");
 
 					MidGroupStatistic midGroupStatistic = new MidGroupStatistic();
 					midGroupStatistic.setId(SyncBase.GetUUid());
@@ -340,8 +294,12 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			}
 		}
 
-		LOGGER.info("[55555555666666:：");
-		//测试后自动过站 
+		//重测并且已经修好的产品，ng不需要处理
+		if (count > 0 && testResult.equals("OK")) {
+			retest(sn, list, moNumber, area_id, area_sn, last_group_id);
+		}
+
+		//测试后自动过站
 		WipTrackingLot lot = new WipTrackingLot();
 		lot.setMoId(String.valueOf(list.get(0).get("mo_id")));
 		lot.setGroupId(group_id);
@@ -366,8 +324,80 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	}
 
 	/**
+	 * 重测处理并且ok情况
+	 */
+	public boolean retest(String sn,List<Map<String,Object>> list, String moNumber, String area_id, String area_sn, String last_group_id) {
+		LOGGER.info("[重测处理]-list："+list);
+		String sql = "";
+		String group_id = "";
+		//自动维修，记录维修信息修改不良状态
+		ScEmBadLog emBadLog = new ScEmBadLog();
+		emBadLog.setId(SyncBase.GetUUid());
+		emBadLog.setDeptId("5f374e50f4b14de2b43227335901bbf2");
+		emBadLog.setCreateUser("92cb9e0ea164219de0530c05a0bec331");
+		emBadLog.setCreateTime(new Date());
+		emBadLog.setDataAuth("FA174AFF136D496A87B65443D22357E3");
+		emBadLog.setDataVersion(0L);
+		emBadLog.setMoNumber(moNumber);
+		emBadLog.setProSn(sn);
+		emBadLog.setProQty(String.valueOf(list.get(0).get("pro_qty")));
+		emBadLog.setProStatus(String.valueOf(list.get(0).get("repair_status")));
+		emBadLog.setWorkStationid(area_id);
+		emBadLog.setWorkStationsn(area_sn);
+		emBadLog.setErrerCode("dc");
+		emBadLog.setModelCodeId(String.valueOf(list.get(0).get("model_code_id")));
+		ServiceFacade.getDaoSupport().insert(emBadLog);
+
+		//删除待维修记录并将状态改回正常
+		sql = "UPDATE t_wip_tracking SET pro_qty = 1,error_flag='0',repair_status='-1',ng_qty = 0 WHERE pro_sn = ? ";
+		ServiceFacade.getDaoSupport().executeSQL(sql,new Object[]{ sn });
+		group_id = last_group_id;
+
+		//重测的良品，加良品数量统计和不良品统计
+		String sql2 = "SELECT ok_qty,ng_qty FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? AND T.GROUP_ID = ? ORDER BY create_time DESC LIMIT 1";
+		List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {moNumber, group_id});
+		if (groupList != null && groupList.size() > 0) {
+			int okQty ;
+			Object val = groupList.get(0).get("ok_qty");
+			okQty = val == null ? 0 : Integer.parseInt(val.toString().trim());
+
+			String sql3 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+					"SET OK_QTY = ? \n" +
+					"WHERE ID IN (  \n" +
+					"    SELECT ID \n" +
+					"    FROM T_MID_GROUP_STATISTIC \n" +
+					"    WHERE MO_NUMBER = ? \n" +
+					"      AND GROUP_ID = ? \n" +
+					"    ORDER BY create_time DESC \n" +
+					"    LIMIT 1\n" +
+					");";
+			ServiceFacade.getDaoSupport().executeSQL(sql3, new Object[] { okQty+1, moNumber, group_id });
+
+			int ngQty ;
+			Object val1 = groupList.get(0).get("ng_qty");
+			ngQty = val1 == null ? 0 : Integer.parseInt(val1.toString().trim());
+
+			String sql7 = "UPDATE T_MID_GROUP_STATISTIC \n" +
+					"SET NG_QTY = ? \n" +
+					"WHERE ID IN (  \n" +
+					"    SELECT ID \n" +
+					"    FROM T_MID_GROUP_STATISTIC \n" +
+					"    WHERE MO_NUMBER = ? \n" +
+					"      AND GROUP_ID = ? \n" +
+					"    ORDER BY create_time DESC \n" +
+					"    LIMIT 1\n" +
+					");";
+
+			ServiceFacade.getDaoSupport().executeSQL(sql7, new Object[] { ngQty-1, moNumber, group_id });
+
+		}
+		return true;
+	}
+
+
+	/**
 	 * 林茄玲
-	 * 保存过站信息-批次
+	 * 保存过站信息
 	 * @param trackingLot
 	 * @return
 	 */
@@ -407,12 +437,8 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
 					: new BigDecimal(sMap.get("PASS_QTY").toString());
 		}
-		LOGGER.info("[保存电测-汇博-过站] ------》 88888881111111111！");
 		BigDecimal lastOkQtyTotal = new BigDecimal(0);
-		LOGGER.info("[保存电测-汇博-过站] -----过站数量：" + trackingLot.getOkQty());
 
-		LOGGER.info("[保存电测-汇博-过站] ------》  88888882222222222！");
-		LOGGER.info("[保存电测-汇博-过站] ------》 88888883333333333！");
 		scQtyTotal = scQtyTotal
 				.add((null == trackingLot.getOkQty() ? new BigDecimal(0) : trackingLot.getOkQty())
 						.add(null == trackingLot.getNgQty() ? new BigDecimal(0) : trackingLot.getNgQty()));
@@ -466,7 +492,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					"zh_CN", moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),
 					trackingLot.getErrorCode(), "", trackingLot.getNgQty() + "", "", "", "");
 			String res = StrKit.toString(resArr.get("RES"));
-			LOGGER.info("[保存电测-汇博-过站] ------》 {} res："+res);
+			LOGGER.info("[保存批次--过站] ------》 {} res："+res);
 
 			if (res.indexOf("NG") != -1) {
 				resultMap.put("code","-1");
@@ -487,7 +513,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					trackingLot.getWorkStationId(), workStationSn, "admin",
 					"zh_CN", moNumber,  "N", trackingLot.getGroupId(),
 					trackingLot.getErrorCode());
-			LOGGER.info("[保存电测-汇博-过站] ------》 {} res："+res);
+			LOGGER.info("[保存产品-过站] ------》 {} res："+res);
 
 			if (res.indexOf("NG") != -1) {
 				resultMap.put("code","-1");
