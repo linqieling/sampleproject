@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：包装策略主表模型
- * @author yuqian
- * 2024-02-25
+ * @author lql
+ * 2025-09-23
  */
 @Table("T_PACK_TACTICS_INFO")
 @DataVersion
@@ -108,6 +108,24 @@ public class PackTacticsInfo implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 是否气密测试
+	*/
+	@Column(name = "IS_AIRTIGHT")
+	@JsonProperty("isAirtight")
+	private String isAirtight;
+	/**
+	* 是否电压测试
+	*/
+	@Column(name = "IS_VOLTAGE")
+	@JsonProperty("isVoltage")
+	private String isVoltage;
+	/**
+	* 是否网络测试
+	*/
+	@Column(name = "IS_NETWORK")
+	@JsonProperty("isNetwork")
+	private String isNetwork;
 
 	@Override
 	public String getId() {
@@ -241,6 +259,30 @@ public class PackTacticsInfo implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getIsAirtight() {
+		return this.isAirtight;
+	}
+
+	public void setIsAirtight(String isAirtight) {
+		this.isAirtight = isAirtight;
+	}
+
+	public String getIsVoltage() {
+		return this.isVoltage;
+	}
+
+	public void setIsVoltage(String isVoltage) {
+		this.isVoltage = isVoltage;
+	}
+
+	public String getIsNetwork() {
+		return this.isNetwork;
+	}
+
+	public void setIsNetwork(String isNetwork) {
+		this.isNetwork = isNetwork;
 	}
 
 

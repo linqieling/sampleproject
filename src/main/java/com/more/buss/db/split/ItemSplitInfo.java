@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：PM-条码打印模型
- * @author lj
- * 2025-02-26
+ * @author lql
+ * 2025-08-07
  */
 @Table("T_CO_ITEM_SPLIT_INFO")
 @DataVersion

@@ -14,6 +14,7 @@ import moredev.ldgclass.prod.model.entity.AndonInfo;
 
 import sync.SyncBase;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -220,16 +221,17 @@ public class SaveAndonDataImpl implements IHttpService<Object> {
 			Date startTime = SyncBase.strParseDate(andonInfoMap.get("start_time").toString());
 			String id = andonInfoMap.get("id").toString();
 
-			// 计算停机分钟数
+			// 计算停机分钟数,保留一位小数
 			long diff = nowData.getTime() - startTime.getTime();
-			long minutes = diff / (60 * 1000);
+			BigDecimal milliseconds = new BigDecimal(diff);
+			BigDecimal minutesDecimal = milliseconds.divide(new BigDecimal(60000), 1, RoundingMode.HALF_UP);
 
 			AndonInfo andonInfo = new AndonInfo();
 			andonInfo.setId(id);
 			andonInfo.setEndTime(nowData);
 			andonInfo.setEditUser("92cb9e0ea164219de0530c05a0bec331");
 			andonInfo.setEditTime(nowData);
-			andonInfo.setTotalTime(new BigDecimal(minutes));
+			andonInfo.setTotalTime(minutesDecimal);
 			andonInfo.setAndonType(andonTypeStr);
 
 			ServiceFacade.getDaoSupport().update(andonInfo);

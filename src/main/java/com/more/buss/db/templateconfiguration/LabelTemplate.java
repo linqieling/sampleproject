@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：标签模板信息模型
- * @author gyh
- * 2024-02-25
+ * @author lql
+ * 2025-09-29
  */
 @Table("T_CO_LABEL_TEMPLATE")
 @DataVersion
@@ -252,6 +252,12 @@ public class LabelTemplate implements BaseDomain {
 	@Column(name = "MODEL_FILE_ID")
 	@JsonProperty("modelFileId")
 	private String modelFileId;
+	/**
+	* 对应批次标签ID（对标专用）
+	*/
+	@Column(name = "BATCH_TEMPLATE_ID")
+	@JsonProperty("batchTemplateId")
+	private String batchTemplateId;
 
 	@Override
 	public String getId() {
@@ -577,6 +583,14 @@ public class LabelTemplate implements BaseDomain {
 
 	public void setModelFileId(String modelFileId) {
 		this.modelFileId = modelFileId;
+	}
+
+	public String getBatchTemplateId() {
+		return this.batchTemplateId;
+	}
+
+	public void setBatchTemplateId(String batchTemplateId) {
+		this.batchTemplateId = batchTemplateId;
 	}
 
 

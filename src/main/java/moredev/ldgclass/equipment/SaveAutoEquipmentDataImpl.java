@@ -21,6 +21,7 @@ import org.apache.http.HttpEntity;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpGet;
 import org.apache.http.entity.StringEntity;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
@@ -42,14 +43,14 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 	public Object exeFunc(IHttpServiceContext context) {
 		Map<String, Object> resultMap = new HashMap<String, Object>();
 		String dataList = context.parseRequestBodyAsJson();
-		logger.info("[保存自动机信息接口] 进入接口，参数信息 ---------------》" + dataList);
+//		logger.info("[保存自动机信息接口] 进入接口，参数信息 ---------------》" + dataList);
 		JSONObject jsonObject = JSONObject.parseObject(dataList);
 		//检测类型
 		String emType = String.valueOf(jsonObject.getString("EmType"));
 		if ("1".equals(emType)) {
 			resultMap = saveBzwAutoEquipmentInfo(jsonObject);
 		}
-		logger.info("[保存自动机信息接口] 返回信息 ------------------》" + resultMap);
+//		logger.info("[保存自动机信息接口] 返回信息 ------------------》" + resultMap);
 
 		return Result.success(resultMap);
 	}
@@ -65,6 +66,7 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 		String lotNo = jsonObject.getString("LotNo");
 		String snCode = jsonObject.getString("SnCode");
 		String deviceNo = jsonObject.getString("device_no");
+		String checkResult = jsonObject.getString("CheckResult").toUpperCase();
 
 		// 检查批次号是否为空
 		if (lotNo == null || lotNo.isEmpty()) {
@@ -141,7 +143,7 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 			scZdjEm.setMoNo(moNo);
 			scZdjEm.setSnCode(snCode);
 			scZdjEm.setPlcSnCode(jsonObject.getString("PlcSnCode"));
-			scZdjEm.setCheckResult(jsonObject.getString("CheckResult").toUpperCase());
+			scZdjEm.setCheckResult(checkResult);
 			scZdjEm.setDevice("博之旺-"+jsonObject.getString("device_no"));
 			// 创建时间不为空
 			if (!jsonObject.getString("CreateTime").isEmpty() && jsonObject.getString("CreateTime") != null) {
@@ -217,7 +219,7 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 		}
 		transactionManager.commit(transactionStatus);
 
-		if (is_last) {
+		if (is_last && "OK".equals(checkResult)) {
 			// 工单完成
 			postZdjFinishWorkOrder(lotNo, moNo);
 		}
@@ -368,37 +370,31 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 			return;
 		}
 
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("lotNo", lotNo);
+//		Map<String, Object> params = new HashMap<String, Object>();
+//		params.put("LotNo", lotNo);
 
 		CloseableHttpClient httpClient = HttpClientBuilder.create().build();
-		String url = "http://"+deviceIp+":3333/Common/FinishWorkLot";
-		HttpPost httpPost = new HttpPost(url);
+		String url = "http://"+deviceIp+":3333/Common/FinishWorkLot?LotNo="+lotNo;
+		HttpGet httpGet = new HttpGet(url);
 		CloseableHttpResponse response = null;
 
 		try{
-			httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
-			httpPost.addHeader("Accept", "application/json");
-
-			// 参数转 JSON 格式
-			String json = JsonKit.toJson(params);
+			httpGet.addHeader("Content-Type", "application/json; charset=utf-8");
+			httpGet.addHeader("Accept", "application/json");
 
 			// 设置超时配置
 			RequestConfig requestConfig = RequestConfig.custom()
 					.setConnectTimeout(5000)    // 连接超时5秒
 					.setSocketTimeout(10000)    // 响应超时10秒
 					.build();
-			httpPost.setConfig(requestConfig);
+			httpGet.setConfig(requestConfig);
 
-			StringEntity stringEntity = new StringEntity(json, "UTF-8");
-			stringEntity.setContentEncoding("UTF-8");
-			httpPost.setEntity(stringEntity);
-			response = httpClient.execute(httpPost);
+			response = httpClient.execute(httpGet);
 
 			//响应结果
 			HttpEntity entity = response.getEntity();
 			String resp = EntityUtils.toString(entity, "UTF-8");
-			logger.info("[博之旺工单完成请求]-json："+json);
+			logger.info("[博之旺工单完成请求]-url："+url);
 			logger.info("[博之旺工单完成请求]-resp："+resp);
 		} catch (Exception e) {
 			// 关键：捕获HTTP请求所有异常，仅记录日志，不抛出

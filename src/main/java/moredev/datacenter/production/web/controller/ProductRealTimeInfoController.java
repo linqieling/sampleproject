@@ -42,7 +42,7 @@ public class ProductRealTimeInfoController {
         // ZTF_TODO:2023/9/7 增加dataAuth入参
         return productRealTimeInfoService.queryGroupQty(requestJson.getString("moNumber"),
                 requestJson.getString("queryFlag"), requestJson.getString("querySn"),
-                requestJson.getString("dataAuth"));
+                requestJson.getString("dataAuth"),requestJson.getString("areaName"));
     }
 
     /**

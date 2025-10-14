@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：永捷电测信息模型
- * @author suh
- * 2025-05-22
+ * @author lql
+ * 2025-09-25
  */
 @Table("T_SC_YJ_EM")
 @DataVersion
@@ -72,6 +72,12 @@ public class ScYjEm implements BaseDomain {
 	@JsonProperty("deviceNo")
 	private String deviceNo;
 	/**
+	* 测试批次
+	*/
+	@Column(name = "TEST_BATCHNO")
+	@JsonProperty("testBatchno")
+	private String testBatchno;
+	/**
 	* 测试SN
 	*/
 	@Column(name = "TEST_SN")
@@ -89,12 +95,6 @@ public class ScYjEm implements BaseDomain {
 	@Column(name = "TEST_DETAIL")
 	@JsonProperty("testDetail")
 	private String testDetail;
-	/**
-	* 测试批次
-	*/
-	@Column(name = "TEST_BATCHNO")
-	@JsonProperty("testBatchno")
-	private String testBatchno;
 
 	@Override
 	public String getId() {
@@ -182,6 +182,14 @@ public class ScYjEm implements BaseDomain {
 		this.deviceNo = deviceNo;
 	}
 
+	public String getTestBatchno() {
+		return this.testBatchno;
+	}
+
+	public void setTestBatchno(String testBatchno) {
+		this.testBatchno = testBatchno;
+	}
+
 	public String getTestSn() {
 		return this.testSn;
 	}
@@ -204,14 +212,6 @@ public class ScYjEm implements BaseDomain {
 
 	public void setTestDetail(String testDetail) {
 		this.testDetail = testDetail;
-	}
-
-	public String getTestBatchno() {
-		return this.testBatchno;
-	}
-
-	public void setTestBatchno(String testBatchno) {
-		this.testBatchno = testBatchno;
 	}
 
 

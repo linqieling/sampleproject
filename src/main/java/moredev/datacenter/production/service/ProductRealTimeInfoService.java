@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import com.more.fw.sdk.ServiceFacade;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +36,7 @@ public class ProductRealTimeInfoService {
      * @param querySn
      * @return
      */
-    public Object queryGroupQty(String moNumber, String queryFlag, String querySn, String dataAuth) {
+    public Object queryGroupQty(String moNumber, String queryFlag, String querySn, String dataAuth,String areaName) {
         // ZTF_TODO:2023/9/7
         MessageSource messageSource = ServiceFacade.getMessageSource();
         List<Map> resList = new ArrayList<Map>();
@@ -89,6 +90,10 @@ public class ProductRealTimeInfoService {
                 }
                 resMap.put("GROUP_TYPE", groupMap.get("GROUP_TYPE"));
                 resMap.put("DATA_AUTH", groupMap.get("DATA_AUTH"));
+
+                // 添加区域ID,250916 ldg
+                String areaId = getAreaIdBygroup(StrKit.toString(groupMap.get("GROUP_CODE")),areaName);
+                resMap.put("AREA_ID", areaId);
                 resList.add(resMap);
             }
             return Result.success(messageSource.getProText("获取成功", "default_module"), resList);
@@ -112,4 +117,22 @@ public class ProductRealTimeInfoService {
 //		Pager pager = Pager.byPage(offset, limit);
 //		PagingResult<Map<String, Object>> trackingMsg = bussRealTimeInfoDao.getTrackingMsg(moNumber, groupCode, groupSeq, querySn);
 //	}
+
+    /**
+     * 根据线体名称和工序代码获取区域ID
+     * @param areaName
+     * @return
+     */
+    private String getAreaIdBygroup(String groupCode,String areaName){
+        String sql = "SELECT ca1.id \n" +
+                "FROM t_co_area ca1\n" +
+                "LEFT JOIN t_co_area ca2 ON ca2.area_sn = ca1.parent_sn\n" +
+                "WHERE ca1.group_code = ?\n" +
+                "AND ca2.area_name = ?";
+        List<Map<String,Object>> resList = ServiceFacade.getDaoSupport().queryForMapList(sql,new Object[] {groupCode,areaName});
+        if(resList != null && !resList.isEmpty()){
+            return resList.get(0).get("id").toString();
+        }
+        return null;
+    }
 }

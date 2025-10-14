@@ -31,6 +31,7 @@ import sync.SyncBase;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
@@ -81,7 +82,6 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                 transactionManager.rollback(transactionStatus);
                 resultMap.put("code",resultMap.get("code"));
                 resultMap.put("msg",resultMap.get("msg"));
-                transactionManager.rollback(transactionStatus);
                 return Result.fail(resultMap.get("code").toString(),"保存出现异常",resultMap);
             }
         }catch (Exception e){
@@ -243,36 +243,49 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
             list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ sn });
             return singlePassProcess(sn,testResult,list);
         }else{
-            String bcSql;
-            if ("ng".equals(testBatchNo)){
-                //增加不良数
-                bcSql = "UPDATE t_wip_tracking SET ng_qty = ng_qty+1 WHERE pro_sn = ? ";
-                ServiceFacade.getDaoSupport().executeSQL(bcSql, new Object[]{testBatchNo});
-            }else {
-                bcSql = "SELECT COUNT(*) qty FROM t_sc_yj_em WHERE test_batchno = ? AND test_result = 'ok' ";
-                int okCount = ServiceFacade.getDaoSupport().queryForInt(bcSql, new Object[]{testBatchNo});
-                if (okQty == okCount){
-                    //查询过站需要的信息
-                    sql = "SELECT\n" +
-                            "t1.device_no,t4.device_name,t2.pro_sn,t2.mo_id,t3.mo_number,t3.model_code_id,t6.id area_id,t6.area_sn,t8.id group_id,t9.ok_qty\n" +
-                            "FROM\n" +
-                            "t_sc_yj_em t1\n" +
-                            "LEFT JOIN t_wip_tracking_lot t2 on t1.test_batchno = t2.pro_sn\n" +
-                            "LEFT JOIN t_pm_mo_base t3 on t2.mo_id = t3.id\n" +
-                            "LEFT JOIN t_co_device t4 on t1.device_no = t4.device_sn\n" +
-                            "LEFT JOIN t_co_area_device t5 on t4.id = t5.device_id\n" +
-                            "LEFT JOIN t_co_area t6 on t5.area_id = t6.id\n" +
-                            "LEFT JOIN t_co_group t7 on t7.group_code = t6.group_code\n" +
-                            "LEFT JOIN t_co_technics_route_group t8 on t8.tech_id = t3.tech_id AND t8.group_id = t7.id\n" +
-                            "LEFT JOIN t_wip_tracking_lot t9 on t1.test_batchno = t9.pro_sn \n" +
-                            "WHERE  \n" +
-                            "t1.test_sn = ? ";
-                    //满足条码数量，自动过站
-                    list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ sn });
-                    String workStationId = String.valueOf(list.get(0).get("area_id"));
-                    String workStationSn = String.valueOf(list.get(0).get("area_sn"));
-                    String moNumber = String.valueOf(list.get(0).get("mo_number"));
-                    String nextGroupId = String.valueOf(list.get(0).get("group_id"));
+            // 测试使用
+            if ("PC-20250910112321".equals(testBatchNo)){
+                return saveYjStation(testBatchNo,testResult);
+            }
+
+            // 跳过这些批次
+//            String[] batchNos = {"PC-20251012135109","PC-20251013124614","PC-20251012122016"};
+//            if (!Arrays.asList(batchNos).contains(testBatchNo)){
+//                return saveYjStation(testBatchNo,testResult);
+//            }
+
+//            return saveYjStation(testBatchNo,testResult);
+
+//            String bcSql;
+//            if ("ng".equals(testBatchNo)){
+//                //增加不良数
+//                bcSql = "UPDATE t_wip_tracking SET ng_qty = ng_qty+1 WHERE pro_sn = ? ";
+//                ServiceFacade.getDaoSupport().executeSQL(bcSql, new Object[]{testBatchNo});
+//            }else {
+//                bcSql = "SELECT COUNT(*) qty FROM t_sc_yj_em WHERE test_batchno = ? AND test_result = 'ok' ";
+//                int okCount = ServiceFacade.getDaoSupport().queryForInt(bcSql, new Object[]{testBatchNo});
+//                if (okQty == okCount){
+//                    //查询过站需要的信息
+//                    sql = "SELECT\n" +
+//                            "t1.device_no,t4.device_name,t2.pro_sn,t2.mo_id,t3.mo_number,t3.model_code_id,t6.id area_id,t6.area_sn,t8.id group_id,t9.ok_qty\n" +
+//                            "FROM\n" +
+//                            "t_sc_yj_em t1\n" +
+//                            "LEFT JOIN t_wip_tracking_lot t2 on t1.test_batchno = t2.pro_sn\n" +
+//                            "LEFT JOIN t_pm_mo_base t3 on t2.mo_id = t3.id\n" +
+//                            "LEFT JOIN t_co_device t4 on t1.device_no = t4.device_sn\n" +
+//                            "LEFT JOIN t_co_area_device t5 on t4.id = t5.device_id\n" +
+//                            "LEFT JOIN t_co_area t6 on t5.area_id = t6.id\n" +
+//                            "LEFT JOIN t_co_group t7 on t7.group_code = t6.group_code\n" +
+//                            "LEFT JOIN t_co_technics_route_group t8 on t8.tech_id = t3.tech_id AND t8.group_id = t7.id\n" +
+//                            "LEFT JOIN t_wip_tracking_lot t9 on t1.test_batchno = t9.pro_sn \n" +
+//                            "WHERE  \n" +
+//                            "t1.test_sn = ? ";
+//                    //满足条码数量，自动过站
+//                    list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ sn });
+//                    String workStationId = String.valueOf(list.get(0).get("area_id"));
+//                    String workStationSn = String.valueOf(list.get(0).get("area_sn"));
+//                    String moNumber = String.valueOf(list.get(0).get("mo_number"));
+//                    String nextGroupId = String.valueOf(list.get(0).get("group_id"));
 
 //                    ProductInputForm form = new ProductInputForm();
 //                    form.setProSn(testBatchNo);
@@ -291,8 +304,8 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
 //                        resultMap.put("msg",res);
 //                    }
 //                    return resultMap;
-                }
-            }
+//                }
+//            }
         }
         resultMap.put("code","1");
         resultMap.put("msg","上传成功！");
@@ -491,6 +504,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                         String area_id = (String) groupList.get(0).get("area_id");
                         String area_sn = (String) groupList.get(0).get("area_sn");
                         String group_code = (String) groupList.get(0).get("group_code");
+                        String group_name = (String) groupList.get(0).get("group_name");
 
 //                        LOGGER.info("[保存中襄电测信息接口] emSn: ------------------》" + emSn);
 //                        LOGGER.info("[保存中襄电测信息接口] testResult: ------------------》" + testResult);
@@ -501,13 +515,16 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
 //                        LOGGER.info("[保存中襄电测信息接口] last_group_id: ------------------》" + last_group_id);
 //                        LOGGER.info("[保存中襄电测信息接口] last_area_id: ------------------》" + last_area_id);
 
-                        //如果监测结果是ok，并且已过站，重复电测的不继续过站
-                        String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_code = ? AND ng_qty = 0";
-                        List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, group_code});
-                        if (wipLotList == null || wipLotList.size() == 0) {
+                        //检测当前工序是电测或者电测重测
+                        String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_id = ? AND ng_qty = 1";
+                        List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, last_group_id});
+
+                        if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0)) {
                             SaveElectricalTestDataImpl saveElectricalTestData = new SaveElectricalTestDataImpl();
                             saveElectricalTestData.singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
                         }
+
+
                     }
                 }
             }
@@ -770,6 +787,255 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
         resultMap.put("code","1");
         resultMap.put("msg","过站成功");
         return resultMap;
+    }
+
+    /**
+     * 永捷电测过站
+     * 2025-10-10
+     * ldg
+     */
+    private  Map<String, Object> saveYjStation(String testBatchNo, String testResult) {
+        Map<String, Object> res = new HashMap<>();
+        String groupCode = "EPB-HD-007";
+//        String groupCode = "FK-QD-015";
+
+        String sql = "SELECT tl.pro_sn, tl.mo_id, mb.mo_number, mb.model_code_id, trg.id group_id, ca.id area_id, dcl.pro_sn dc_lot\n" +
+                "FROM t_wip_tracking_lot tl \n" +
+                "LEFT JOIN t_pm_mo_base mb ON mb.id = tl.mo_id \n" +
+                "LEFT JOIN t_co_technics_route_group trg ON trg.tech_id = mb.tech_id\n" +
+                "LEFT JOIN t_co_area ca ON ca.parent_id = mb.area_id AND ca.group_code = trg.group_code\n" +
+                "LEFT JOIN t_wip_tracking_lot dcl ON dcl.mo_id = mb.id AND dcl.group_id = trg.id\n" +
+                "WHERE tl.pro_sn = ?\n" +
+                "AND trg.group_code = ?\n" +
+                "ORDER BY dcl.create_time DESC LIMIT 1";
+        Map<String, Object> resMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[]{ testBatchNo, groupCode });
+        if (resMap == null || resMap.isEmpty()){
+            res.put("code","2");
+            res.put("msg","请检查制令单工序是否包含EPB-HD-007电测工序");
+            return res;
+        }
+        String moId = resMap.get("mo_id").toString();
+        String moNumber = resMap.get("mo_number").toString();
+        String groupId = resMap.get("group_id").toString();
+        String areaId = resMap.get("area_id").toString();
+        String dcLot = resMap.get("dc_lot") == null ? "" : resMap.get("dc_lot").toString();
+
+        // 数量校验
+        if (testResult.equals("ok")){
+            Map<String, Object> resQtyCheck = checkLotQty(resMap);
+            // code不等于1，则返回错误信息
+            if (!resQtyCheck.get("code").equals("1")){
+                // 取消数量限制
+//                    res.put("code", "1");
+//                    res.put("msg","上传成功！");
+//                    return res;
+
+                // 大于计划数且未超出计划数20%时,不进行过站直接返回上传成功
+                if (resQtyCheck.get("code").equals("11")){
+                    res.put("code", "1");
+                    res.put("msg","上传成功！");
+                    return res;
+                }
+
+                // 其他返回错误信息
+                return resQtyCheck;
+            }
+        }
+
+        if (dcLot.isEmpty()) {
+            // 电测批次为空，则就行报工
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
+            String pcSn = "PC-" + sdf.format(new Date());
+            WipTrackingLot lot = new WipTrackingLot();
+            lot.setMoId(moId);
+            lot.setGroupId(groupId);
+            lot.setWorkStationId(areaId);
+            lot.setProSn(pcSn);
+            lot.setReportUser("92cb9e0ea164219de0530c05a0bec331");
+            if (testResult.equals("ng")){
+                lot.setErrorCode("dc");
+                lot.setErrorName("电测不良");
+                lot.setNgQty(new BigDecimal("1"));
+                lot.setOkQty(new BigDecimal("0"));
+            }else {
+                lot.setOkQty(new BigDecimal("1"));
+            }
+
+            return saveTrackingLot(lot);
+        }else {
+            return updateLotQty(moNumber, moId, dcLot, testResult, groupCode);
+        }
+    }
+
+    /**
+     * 检查过站数量
+     * 2025-10-10
+     * ldg
+     */
+    private Map<String, Object> checkLotQty(Map<String, Object> resMap) {
+        String allowRatio = "1.2";
+        Map<String, Object> res = new HashMap<>();
+        String moId = resMap.get("mo_id").toString();
+        String groupId = resMap.get("group_id").toString();
+        String workStationId = resMap.get("area_id").toString();
+        ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
+        String dataAuth = "FA174AFF136D496A87B65443D22357E3";
+        // 非投入站 后道工序报工需要校验总数量不能超过前道工序报工良品总数量
+        Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(moId,
+                groupId, dataAuth, workStationId);
+        String isInput;
+        if (groupMap != null) {
+            isInput = groupMap.get("START_FLAG") != null ? groupMap.get("START_FLAG").toString() : "";
+        }else {
+            res.put("code","2");
+            res.put("msg","所选工作中心不属于当前制令单线别");
+            return res;
+        }
+        // 查询电测OK数量
+        String sql1 = "SELECT COUNT(*) \n" +
+                "from t_sc_yj_em yj\n" +
+                "LEFT JOIN t_wip_tracking_lot lot ON lot.pro_sn = yj.test_batchno\n" +
+                "WHERE lot.mo_id = ?\n" +
+                "AND yj.test_result = 'ok'";
+        BigDecimal okQtyYj = (BigDecimal) ServiceFacade.getDaoSupport().queryForObject(sql1, new Object[]{moId}, BigDecimal.class);
+        // ok数量加1
+        okQtyYj = okQtyYj.add(new BigDecimal(1));
+
+        // 获取当前工序已过站数量
+        BigDecimal scQtyTotal = new BigDecimal(0);
+        Map<String, Object> sMap;
+        String sql = "SELECT SUM(T.PRO_QTY) PASS_QTY\n" +
+                "  FROM T_WIP_DETAIL T\n" +
+                "  LEFT JOIN T_WIP_TRACKING T8\n" +
+                "    ON T.PRO_SN = T8.PRO_SN\n" +
+                "   AND T8.DATA_AUTH = T.DATA_AUTH\n" +
+                "  LEFT JOIN T_PM_MO_BASE T2\n" +
+                "    ON T8.MO_NUMBER = T2.MO_NUMBER\n" +
+                "   AND T.DATA_AUTH = T2.DATA_AUTH\n" +
+                " WHERE T2.ID = ?\n" +
+                "   AND T.GROUP_ID = ?\n" +
+                "   AND T.DATA_AUTH = ?";
+        sMap  = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] { moId, groupId, dataAuth });
+        if (sMap != null && !sMap.isEmpty()) {
+            scQtyTotal = null == sMap.get("PASS_QTY") ? new BigDecimal(0)
+                    : new BigDecimal(sMap.get("PASS_QTY").toString());
+        }
+        scQtyTotal = scQtyTotal.add(new BigDecimal(1));
+        if (!"Y".equals(isInput)) {
+            BigDecimal lastOkQtyTotal = new BigDecimal(0);
+            sMap = productWorkReportDaoImpl.getlastOkQtyTotal(moId, groupId, dataAuth);
+            if (sMap != null && !sMap.isEmpty()) {
+                lastOkQtyTotal = null == sMap.get("TOTAL_QTY") ? new BigDecimal(0)
+                        : new BigDecimal(sMap.get("TOTAL_QTY").toString());
+            }
+            BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
+            if (tempNum.compareTo(new BigDecimal(0)) == -1) {
+                // 校验电测数量是否超出20%
+                BigDecimal maxQty = lastOkQtyTotal.multiply(new BigDecimal(allowRatio));
+                if (okQtyYj.compareTo(maxQty) == 1) {
+                    res.put("code","2");
+                    res.put("msg","当前电测数量超出计划数20%!"+lastOkQtyTotal+"//"+scQtyTotal);
+                    return res;
+                }
+
+                res.put("code","11");
+                res.put("msg","当前电测数量大于上一工序良品数!"+lastOkQtyTotal+"//"+scQtyTotal);
+                return res;
+            }
+            res.put("msg",lastOkQtyTotal+"//"+scQtyTotal);
+        } else {
+            // 投入站校验投入数是否大于制令单计划数
+            // 获取制令单计划数
+            BigDecimal moPlanQty = new BigDecimal(0);
+            sMap = productWorkReportDaoImpl.getMoPlanQty(moId, dataAuth);
+            if (sMap != null && !sMap.isEmpty()) {
+                moPlanQty = null == sMap.get("PLAN_QTY") ? new BigDecimal(0)
+                        : new BigDecimal(sMap.get("PLAN_QTY").toString());
+            }
+            BigDecimal tempNum = moPlanQty.subtract(scQtyTotal);
+            if (tempNum.compareTo(new BigDecimal(0)) == -1) {
+                // 校验电测数量是否超出20%
+                BigDecimal maxQty = moPlanQty.multiply(new BigDecimal(allowRatio));
+                if (okQtyYj.compareTo(maxQty) == 1) {
+                    res.put("code","2");
+                    res.put("msg","当前电测数量超出计划数20%!"+moPlanQty+"//"+scQtyTotal);
+                    return res;
+                }
+
+                res.put("code","11");
+                res.put("msg","电测数量大于制令单计划数!"+moPlanQty+"//"+scQtyTotal);
+                return res;
+            }
+            res.put("msg", moPlanQty+"//"+scQtyTotal);
+        }
+        res.put("code","1");
+        return res;
+    }
+
+
+    /**
+     * 更新过站数量
+     * 2025-10-10
+     * ldg
+     */
+    private Map<String, Object> updateLotQty(String moNumber, String moId, String Lot, String testResult, String groupCode) {
+        String sql;
+        Map<String, Object> res = new HashMap<>();
+
+        // 数据库事务
+        JdbcTransactionManager transactionManager = null;
+        JdbcTransactionStatus transactionStatus = null;
+        try {
+            transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
+            transactionStatus = transactionManager.getTransaction();
+            // 存在电测批次，则更新批次数量
+            String testResult1;
+            if (testResult.equals("ok")){
+                testResult1 = "pro";
+            }else {
+                testResult1 = "ng";
+            }
+            sql = "UPDATE t_wip_tracking\n" +
+                    "SET " + testResult1 + "_qty = " + testResult1 + "_qty + 1\n" +
+                    "WHERE mo_number = ?\n" +
+                    "AND pro_sn = ?";
+            ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ moNumber, Lot });
+
+            sql = "UPDATE t_wip_tracking_lot\n" +
+                    "SET " + testResult + "_qty = " + testResult + "_qty + 1\n" +
+                    "WHERE mo_id = ?\n" +
+                    "AND pro_sn = ?";
+            ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ moId, Lot });
+
+            sql = "UPDATE t_wip_detail\n" +
+                    "SET " + testResult1 + "_qty = " + testResult1 + "_qty + 1\n" +
+                    "WHERE mo_number = ?\n" +
+                    "AND pro_sn = ?";
+            ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ moNumber, Lot });
+
+            sql = "SELECT id\n" +
+                    "FROM t_mid_group_statistic\n" +
+                    "WHERE mo_number = ?\n" +
+                    "AND group_code = ?\n" +
+                    "ORDER BY begin_time DESC LIMIT 1";
+            Map<String, Object> resMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[]{ moNumber, groupCode });
+            String gsId = resMap.get("id").toString();
+
+            sql = "UPDATE t_mid_group_statistic\n" +
+                    "SET " + testResult + "_qty = " + testResult + "_qty + 1\n" +
+                    "WHERE id = ?";
+            ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ gsId });
+            transactionManager.commit(transactionStatus);
+        } catch (Exception e) {
+            LOGGER.info(e.getMessage());
+            res.put("code", "-1");
+            res.put("msg", "保存出现异常，请联系MES人员！");
+            transactionManager.rollback(transactionStatus);
+            return res;
+        }
+        res.put("code", "1");
+        res.put("msg","上传成功！");
+        return res;
     }
 
 }

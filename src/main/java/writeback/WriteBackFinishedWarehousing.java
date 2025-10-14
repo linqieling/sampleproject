@@ -32,7 +32,7 @@ public class WriteBackFinishedWarehousing extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【完工入库单回写定时任务】：回写完工入库单开始-------------》start");
-        getProductionReturn("SCRK20241121013");
+        getProductionReturn("WG-20250806060");
         LOGGER.info("【完工入库单回写定时任务】：回写完工入库单结束-------------》end");
     }
 
@@ -41,6 +41,7 @@ public class WriteBackFinishedWarehousing extends SyncBase implements Job {
      * @param docNo
      */
     public void getProductionReturn(String docNo) throws JobExecutionException {
+        LOGGER.info("erp回写完工入库单111111111111111111111111111111111-------------》start" + docNo);
         String sql;
         if (StringUtils.isNotBlank(docNo)){
             uploadQtyToErp(docNo);
@@ -49,7 +50,7 @@ public class WriteBackFinishedWarehousing extends SyncBase implements Job {
                     "\tLEFT JOIN t_wms_receive_item t2 on t1.id = t2.receive_doc_id\n" +
                     "\tWHERE t1.doc_status  = '3' AND t1.doc_type = 'DJ05' AND t2.erp_receive_return_status is NULL AND t1.doc_no = ?\n" +
                     "\tGROUP BY t1.doc_no ";
-            List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{});
+            List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{docNo});
             for (Map<String, Object> map : list) {
                 uploadQtyToErp(map.get("DOC_NO").toString());
             }
@@ -63,9 +64,11 @@ public class WriteBackFinishedWarehousing extends SyncBase implements Job {
      * @return
      */
     public List<Map<String, Object>> getUploadInfo(String docNo){
+         LOGGER.info("erp回写完工入库单2222222222222222222222-------------》start");
         String sql = "\tSELECT t2.item_code,t1.handover_qty receive_num FROM t_wms_receive_item t1\n" +
                 "\tLEFT JOIN t_co_item t2 on t1.item_code_id = t2.id\n" +
-                "\tWHERE t1.doc_no = ?";
+                "\tLEFT JOIN t_wms_receive_doc t3 on t1.receive_doc_id = t3.id" +
+                "\tWHERE t3.doc_no = ?";
         return ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{docNo});
     }
 
@@ -74,11 +77,17 @@ public class WriteBackFinishedWarehousing extends SyncBase implements Job {
      * @param docNo
      */
     public void uploadQtyToErp(String docNo) throws JobExecutionException {
+         LOGGER.info("erp回写完工入库单3333333333333333333-------------》start");
         List<Map<String, Object>> list = getUploadInfo(docNo);
         String fromId = "PRD_INSTOCK";
         String keys = "FID,FEntity_FEntryID,FMaterialId.FNumber,FMaterialName";
         String filter = "FBillNo = '"+docNo+"'";
+        LOGGER.info("erp回写完工入库单44444444444444444" + client);
+        LOGGER.info("erp回写完工入库单555555555" + fromId);
+        LOGGER.info("erp回写完工入库单66666" + keys);
+        LOGGER.info("erp回写完工入库单777" + filter);
         List<Map<String, Object>> erpList = getErpInfo(client,fromId,keys,filter);
+        
         String fId = String.valueOf(erpList.get(0).get("FID"));
         String json = "{\n" +
                 "    \"NeedUpDateFields\": [\n" +

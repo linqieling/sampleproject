@@ -13,7 +13,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：华阳物料基础信息表模型
  * @author ljl
- * 2025-09-09
+ * 2025-09-10
  */
 @Table("T_HUAYANG_CO_ITEM")
 @DataVersion
@@ -134,17 +134,11 @@ public class HuayangCoItem implements BaseDomain {
 	@JsonProperty("supCode")
 	private String supCode;
 	/**
-	* 供应商编码
+	* 供应商代码
 	*/
 	@Column(name = "SUP_ID")
 	@JsonProperty("supId")
 	private String supId;
-	/**
-	* 1
-	*/
-	@Column(name = "TEST")
-	@JsonProperty("test")
-	private String test;
 
 	@Override
 	public String getId() {
@@ -318,14 +312,6 @@ public class HuayangCoItem implements BaseDomain {
 
 	public void setSupId(String supId) {
 		this.supId = supId;
-	}
-
-	public String getTest() {
-		return this.test;
-	}
-
-	public void setTest(String test) {
-		this.test = test;
 	}
 
 

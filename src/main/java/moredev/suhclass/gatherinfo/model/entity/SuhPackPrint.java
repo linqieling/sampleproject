@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：临时包装生产箱包主表模型
- * @author lql
- * 2025-09-08
+ * @author ljl
+ * 2025-09-09
  */
 @Table("T_SUH_PACK_PRINT")
 @DataVersion

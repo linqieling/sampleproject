@@ -36,4 +36,19 @@ public class PrintDcSnController {
 		JSONObject data = new JSONObject(requestPostData);
 		return Result.success(printDcSnService.createDcSn(data, userPrincipal));
 	}
+
+	/**
+	 * 单个模板ID查询
+	 * @return
+	 */
+	@PostMapping("/singlePrint")
+	@ResponseBody
+	public Response singlePrint() {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(printDcSnService.singlePrint(data, userPrincipal));
+	}
+
+
 }

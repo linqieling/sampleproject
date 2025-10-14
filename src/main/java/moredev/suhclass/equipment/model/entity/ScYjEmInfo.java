@@ -9,8 +9,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：永捷测试信息模型
- * @author suh
- * 2025-05-26
+ * @author diguang.li
+ * 2025-09-19
  */
 @BussVirtualTable
 @DataVersion
@@ -112,6 +112,12 @@ public class ScYjEmInfo {
 	@BussVirtualColumn(alias = "PRINT_DEVICE")
 	@JsonProperty("printDevice")
 	private String printDevice;
+	/**
+	* 制令单号
+	*/
+	@BussVirtualColumn(alias = "MO_NUMBER")
+	@JsonProperty("moNumber")
+	private String moNumber;
 
 	public String getId() {
 		return this.id;
@@ -239,6 +245,14 @@ public class ScYjEmInfo {
 
 	public void setPrintDevice(String printDevice) {
 		this.printDevice = printDevice;
+	}
+
+	public String getMoNumber() {
+		return this.moNumber;
+	}
+
+	public void setMoNumber(String moNumber) {
+		this.moNumber = moNumber;
 	}
 
 

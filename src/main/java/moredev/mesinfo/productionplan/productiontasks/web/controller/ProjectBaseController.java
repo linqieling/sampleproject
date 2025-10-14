@@ -255,7 +255,6 @@ public class ProjectBaseController {
 			pmProjectBase.setPlanEndTime(planEndTime);
 			pmProjectBase.setAreaId(areaId);
 			pmProjectBase.setMemo(memo);
-			pmProjectBase.setProdDevice(prodDevice);
 
 			projectBaseService.validateDocInfoWithReleaseProject(pmProjectBase, dataAuth, data);
 			BigDecimal checkPlanQty = projectBaseService.checkPlanQty(pmProjectBase, data.optInt("planQty"), "",
@@ -283,6 +282,7 @@ public class ProjectBaseController {
 			pmProjectBase.setPlanStart(docPlanStart); // 工单预计开工日期
 			pmProjectBase.setPlanEndTime(docPlanEndTime); // 工单预计完工时间
 			pmProjectBase.setSalesNo(docSalesNo); // 工单销售单号
+			pmProjectBase.setProdDevice(prodDevice);
 			projectBaseService.updateProject(pmProjectBase);
 
 			//找半成品对应的成品code

@@ -26,4 +26,16 @@ public class PrintDcSnService {
         return Result.success(dao.createDcSn(data, userPrincipal));
     }
 
+
+    /**
+     * 单个打印
+     * @param userPrincipal
+     * @param data
+     * @return
+     */
+    public Object singlePrint(JSONObject data, UserPrincipal userPrincipal) {
+        PrintDcSnDao dao = new PrintDcSnDao();
+        return Result.success(dao.singlePrint(data, userPrincipal));
+    }
+
 }

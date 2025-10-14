@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：自动机工位参数表模型
- * @author ljl
- * 2025-09-01
+ * @author diguang.li
+ * 2025-09-11
  */
 @Table("T_SC_ZDJ_WORKCS")
 @DataVersion
@@ -108,6 +108,30 @@ public class ScZdjWorkcs implements BaseDomain {
 	@Column(name = "IS_KEYCS")
 	@JsonProperty("isKeycs")
 	private String isKeycs;
+	/**
+	* 工站号
+	*/
+	@Column(name = "WORKSTATION_NO")
+	@JsonProperty("workstationNo")
+	private BigDecimal workstationNo;
+	/**
+	* 工站名称
+	*/
+	@Column(name = "WORKSTATION_NAME")
+	@JsonProperty("workstationName")
+	private String workstationName;
+	/**
+	* 配方
+	*/
+	@Column(name = "ZDJ_METHOD")
+	@JsonProperty("zdjMethod")
+	private String zdjMethod;
+	/**
+	* 参数值
+	*/
+	@Column(name = "CS_VALUE")
+	@JsonProperty("csValue")
+	private String csValue;
 
 	@Override
 	public String getId() {
@@ -241,6 +265,38 @@ public class ScZdjWorkcs implements BaseDomain {
 
 	public void setIsKeycs(String isKeycs) {
 		this.isKeycs = isKeycs;
+	}
+
+	public BigDecimal getWorkstationNo() {
+		return this.workstationNo;
+	}
+
+	public void setWorkstationNo(BigDecimal workstationNo) {
+		this.workstationNo = workstationNo;
+	}
+
+	public String getWorkstationName() {
+		return this.workstationName;
+	}
+
+	public void setWorkstationName(String workstationName) {
+		this.workstationName = workstationName;
+	}
+
+	public String getZdjMethod() {
+		return this.zdjMethod;
+	}
+
+	public void setZdjMethod(String zdjMethod) {
+		this.zdjMethod = zdjMethod;
+	}
+
+	public String getCsValue() {
+		return this.csValue;
+	}
+
+	public void setCsValue(String csValue) {
+		this.csValue = csValue;
 	}
 
 

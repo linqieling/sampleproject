@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：包装容器信息表模型
- * @author lj
- * 2024-05-16
+ * @author lql
+ * 2025-09-15
  */
 @Table("T_PACK_CONTAINER_INFO")
 @DataVersion
@@ -180,6 +180,12 @@ public class PackContainerInfo implements BaseDomain {
 	@Column(name = "SHIPMENT_NO")
 	@JsonProperty("shipmentNo")
 	private String shipmentNo;
+	/**
+	* 重量
+	*/
+	@Column(name = "PACK_WEIGHT")
+	@JsonProperty("packWeight")
+	private String packWeight;
 
 	@Override
 	public String getId() {
@@ -409,6 +415,14 @@ public class PackContainerInfo implements BaseDomain {
 
 	public void setShipmentNo(String shipmentNo) {
 		this.shipmentNo = shipmentNo;
+	}
+
+	public String getPackWeight() {
+		return this.packWeight;
+	}
+
+	public void setPackWeight(String packWeight) {
+		this.packWeight = packWeight;
 	}
 
 

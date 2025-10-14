@@ -4,14 +4,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.Table;
 import com.more.fw.api.orm.annotation.DataVersion;
 
+import java.math.BigDecimal;
 import com.more.fw.api.buss.orm.model.BaseDomain;
 import java.util.Date;
 import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：自动机配方管理信息模型
- * @author chi.zhang
- * 2025-09-04
+ * @author diguang.li
+ * 2025-09-11
  */
 @Table("T_SC_ZDJPF_EM")
 @DataVersion
@@ -66,59 +67,41 @@ public class ScZdjpfEm implements BaseDomain {
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
 	/**
-	* 配方编号
+	* 自动机
 	*/
-	@Column(name = "RECIPE_ID")
-	@JsonProperty("recipeId")
-	private String recipeId;
+	@Column(name = "DEVICE")
+	@JsonProperty("device")
+	private String device;
 	/**
-	* 自动机设备编号
+	* 配方号
 	*/
-	@Column(name = "AUTOMATION_DEVICE")
-	@JsonProperty("automationDevice")
-	private String automationDevice;
+	@Column(name = "METHOD_NO")
+	@JsonProperty("methodNo")
+	private BigDecimal methodNo;
 	/**
-	* 配方地址
+	* 配方名称
 	*/
-	@Column(name = "RECIPE_ADDRESS")
-	@JsonProperty("recipeAddress")
-	private String recipeAddress;
+	@Column(name = "METHOD_NAME")
+	@JsonProperty("methodName")
+	private String methodName;
 	/**
-	* 配方名
+	* 状态(0:未审核;1:已审核；2:旧版本)
 	*/
-	@Column(name = "RECIPE_NAME")
-	@JsonProperty("recipeName")
-	private String recipeName;
-	/**
-	* 自动机工位
-	*/
-	@Column(name = "AUTOMATION_STATION")
-	@JsonProperty("automationStation")
-	private String automationStation;
-	/**
-	* 首次配方上传确认
-	*/
-	@Column(name = "FIRST_RECIPE_UPLOAD_CONFIRM")
-	@JsonProperty("firstRecipeUploadConfirm")
-	private String firstRecipeUploadConfirm;
-	/**
-	* 配方上传日期
-	*/
-	@Column(name = "RECIPE_UPLOAD_DATETIME")
-	@JsonProperty("recipeUploadDatetime")
-	private Date recipeUploadDatetime;
-	/**
-	* 审核配方上传确认
-	*/
-	@Column(name = "SECOND_RECIPE_UPLOAD_CONFIRM")
-	@JsonProperty("secondRecipeUploadConfirm")
-	private String secondRecipeUploadConfirm;
+	@Column(name = "STATUS")
+	@JsonProperty("status")
+	private String status;
 	/**
 	* 内容
 	*/
 	@Column(name = "CONTENT")
 	@JsonProperty("content")
 	private String content;
+	/**
+	* 审核时间
+	*/
+	@Column(name = "APPROVAL_TIME")
+	@JsonProperty("approvalTime")
+	private Date approvalTime;
 
 	@Override
 	public String getId() {
@@ -198,68 +181,36 @@ public class ScZdjpfEm implements BaseDomain {
 		this.dataVersion = dataVersion;
 	}
 
-	public String getRecipeId() {
-		return this.recipeId;
+	public String getDevice() {
+		return this.device;
 	}
 
-	public void setRecipeId(String recipeId) {
-		this.recipeId = recipeId;
+	public void setDevice(String device) {
+		this.device = device;
 	}
 
-	public String getAutomationDevice() {
-		return this.automationDevice;
+	public BigDecimal getMethodNo() {
+		return this.methodNo;
 	}
 
-	public void setAutomationDevice(String automationDevice) {
-		this.automationDevice = automationDevice;
+	public void setMethodNo(BigDecimal methodNo) {
+		this.methodNo = methodNo;
 	}
 
-	public String getRecipeAddress() {
-		return this.recipeAddress;
+	public String getMethodName() {
+		return this.methodName;
 	}
 
-	public void setRecipeAddress(String recipeAddress) {
-		this.recipeAddress = recipeAddress;
+	public void setMethodName(String methodName) {
+		this.methodName = methodName;
 	}
 
-	public String getRecipeName() {
-		return this.recipeName;
+	public String getStatus() {
+		return this.status;
 	}
 
-	public void setRecipeName(String recipeName) {
-		this.recipeName = recipeName;
-	}
-
-	public String getAutomationStation() {
-		return this.automationStation;
-	}
-
-	public void setAutomationStation(String automationStation) {
-		this.automationStation = automationStation;
-	}
-
-	public String getFirstRecipeUploadConfirm() {
-		return this.firstRecipeUploadConfirm;
-	}
-
-	public void setFirstRecipeUploadConfirm(String firstRecipeUploadConfirm) {
-		this.firstRecipeUploadConfirm = firstRecipeUploadConfirm;
-	}
-
-	public Date getRecipeUploadDatetime() {
-		return this.recipeUploadDatetime;
-	}
-
-	public void setRecipeUploadDatetime(Date recipeUploadDatetime) {
-		this.recipeUploadDatetime = recipeUploadDatetime;
-	}
-
-	public String getSecondRecipeUploadConfirm() {
-		return this.secondRecipeUploadConfirm;
-	}
-
-	public void setSecondRecipeUploadConfirm(String secondRecipeUploadConfirm) {
-		this.secondRecipeUploadConfirm = secondRecipeUploadConfirm;
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 	public String getContent() {
@@ -268,6 +219,14 @@ public class ScZdjpfEm implements BaseDomain {
 
 	public void setContent(String content) {
 		this.content = content;
+	}
+
+	public Date getApprovalTime() {
+		return this.approvalTime;
+	}
+
+	public void setApprovalTime(Date approvalTime) {
+		this.approvalTime = approvalTime;
 	}
 
 

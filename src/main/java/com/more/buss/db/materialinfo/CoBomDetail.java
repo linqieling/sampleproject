@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：产品BOM信息详情表模型
- * @author ldt
- * 2024-08-16
+ * @author lql
+ * 2025-09-05
  */
 @Table("T_CO_BOM_DETAIL")
 @DataVersion

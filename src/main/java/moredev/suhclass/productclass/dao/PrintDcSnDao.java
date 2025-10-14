@@ -37,7 +37,8 @@ public class PrintDcSnDao {
         String deviceNo = data.getString("deviceNo"); //设备编号
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
-        String version = data.getString("version");   //FK电测打印版本 
+        String version = data.getString("version");   //FK和ETH电测打印版本
+        String templateId = data.getString("templateId");   //打印模板ID
         String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
@@ -92,8 +93,7 @@ public class PrintDcSnDao {
             return map;
         }
 
-
-        //获取批次条码基础信息 
+        //获取批次条码基础信息
         sql = "SELECT \n" +
                 "  t.dept_id,\n" +
                 "\tt.data_auth,\n" +
@@ -179,6 +179,8 @@ public class PrintDcSnDao {
             emPrint.setEmSn(sn);
             emPrint.setVersion(version);
             emPrint.setSerialNumber(serialNumber);
+            emPrint.setTemplateId(templateId);
+            emPrint.setSerialNumber(serialNumber);
             emPrint.setDeviceNo(deviceNo);
             //保存
             ServiceFacade.getDaoSupport().insert(emPrint);
@@ -217,5 +219,40 @@ public class PrintDcSnDao {
         map.put("data",list);
         return map;
     }
+
+
+    public Map<String, Object> singlePrint(JSONObject data, UserPrincipal userPrincipal){
+
+        Map<String,Object> map = new HashMap<String,Object>();
+        String emSn = data.getString("emSn");   //sn
+        log.info("[电测获取单个模板ID接口-----emSn:"+emSn);
+
+        String sql = "SELECT * FROM T_SC_EM_PRINT WHERE  em_sn = ? ";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ emSn });
+        if (list==null || list.isEmpty()){
+            map.put("code","-1");
+            map.put("msg","失败，该打印信息不存在或已被删除！");
+            return map;
+        }
+
+        String batchTemplateId = list.get(0).get("template_id").toString();   //获取批次模板ID
+
+        //通过批次模板找到单个模板 
+        String sql1 = "SELECT * FROM T_CO_LABEL_TEMPLATE WHERE batch_template_id = ? ";
+        List<Map<String, Object>> list1 = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[]{ batchTemplateId });
+        if (list1==null || list1.isEmpty()){
+            map.put("code","-1");
+            map.put("msg","失败，找不到对应的单个模板标签！");
+            return map;
+        }
+
+        String templateId = list1.get(0).get("id").toString();   //获取单个模板ID
+
+        map.put("code","1");
+        map.put("msg","生成成功");
+        map.put("templateId",templateId);
+        return map;
+    }
+
 
 }

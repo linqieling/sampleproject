@@ -1,11 +1,21 @@
 package moredev.suhclass.gatherinfo.web.controller;
 
+import com.more.fw.api.buss.base.HttpRequestContext;
+import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.orm.DaoSupport;
+import com.more.fw.api.security.UserPrincipal;
+import com.more.fw.common.tools.IdKit;
 import com.more.fw.common.tools.JsonKit;
 import com.more.fw.common.tools.StrKit;
 import com.more.fw.sdk.ServiceFacade;
+import com.more.mes.common.barcode.GetSnService;
+import com.more.mes.common.utils.exception.N2MachineException;
+import com.more.mes.common.utils.tools.DataUtils;
 import com.more.mes.util.log.BussLogger;
+import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStatistic;
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
+import moredev.productionctrl.packmanage.packoperation.model.entity.PackContainerInfo;
 import moredev.suhclass.productclass.model.entity.ScEmBadLog;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.config.RequestConfig;
@@ -22,10 +32,8 @@ import org.springframework.web.bind.annotation.*;
 import com.more.fw.api.result.Result;
 import sync.SyncBase;
 import java.math.BigDecimal;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.sql.Types;
+import java.util.*;
 
 /**
  *
@@ -37,98 +45,368 @@ import java.util.Map;
 public class TestController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TestController.class);
+	private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
 	/**
 	* 测试请求 
-	* @return
+	* @return 
 	*/
 	@PostMapping("/testSave")
 	@ResponseBody
 	public Object testSave(@RequestBody Map<String, Object> map) {
+//		LOGGER.info("进入林茄玲测试控制器");
+//		String moNumber = "FK20250903059-03001";
+//		String tacticsId = "5a46fe2df70a492ca1dce416013502ea";
+//
+//		String sql = " SELECT B.ITEM_CODE_ID,C.IS_AIRTIGHT,C.IS_VOLTAGE,C.IS_NETWORK  \n" +
+//				"        FROM T_PM_MO_BASE A  \n" +
+//				"        LEFT JOIN T_PACK_TACTICS_CONNECT_INFO B ON B.MODEL_CODE_ID = A.MODEL_CODE_ID\n" +
+//				"        LEFT JOIN T_PACK_TACTICS_INFO C ON B.TACTICS_ID = C.ID\n" +
+//				"        WHERE A.MO_NUMBER = ? AND C.ID = ?";
+//
+//		List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {moNumber, tacticsId});
+//
+//		if (list == null || list.size() == 0) {
+//			return "NG:未关联包装策略";
+//		}
+
+return 1111;
+
+
+
+
+//      条码生成配置变量测试
+//		String mPtiSn= "5a46fe2df70a492ca1dce416013502ea";
+//		String mPtdLevel= "1";
+//		String dataAuth = "FA174AFF136D496A87B65443D22357E3";
+//		String mFatherBoxSn = "BAG-20250917-0020";
+//		String moNumber= "FK20250903059-03001";
+//		String mWorkstationSn = "FK-HD-32";
+////		String = "";
+////		String = "";
+////		String = "";
+//
+//		String packTacticSql = "select a.*,b.SN_GEN_RULE,b.PACK_LEVEL,b.LEVEL_NAME,b.PACK_QTY from T_PACK_TACTICS_INFO a " +
+//				"left join T_PACK_TACTICS_DETAIL b on b.TACTICS_ID = a.id and b.PACK_LEVEL = ? " +
+//				" where a.ID = ?";
+//		List<Map<String, Object>> packTacticList =  ServiceFacade.getDaoSupport().queryForMapList(packTacticSql, new Object[] {mPtdLevel, mPtiSn});
+//		if (packTacticList == null || packTacticList.size() == 0) {
+//			return 111;
+//		}
+//		String baseSql = "SELECT A.*,B.ITEM_CODE_ID from T_PM_MO_BASE A LEFT JOIN T_CO_BOM B ON B.ID = A.MODEL_CODE_ID where A.MO_NUMBER = ? ";
+//		List<Map<String, Object>> baseList =  ServiceFacade.getDaoSupport().queryForMapList(baseSql, new Object[] {moNumber});
+//		if (baseList == null || baseList.size() == 0) {
+//			return 111;
+//		}
+//
+//		String areaSql = "SELECT A.AREA_SN, A.ID  \n" +
+//				"        FROM T_CO_AREA A  \n" +
+//				"        WHERE A.AREA_SN = (SELECT B.PARENT_SN  \n" +
+//				"        FROM T_CO_AREA B  \n" +
+//				"        WHERE 1 = 1  \n" +
+//				"        AND B.AREA_SN = ?  \n" +
+//				"        AND B.AREA_TYPE = '2') ";
+//		List<Map<String, Object>> areaList =  ServiceFacade.getDaoSupport().queryForMapList(areaSql, new Object[] {mWorkstationSn});
+//		if (areaList == null || areaList.size() == 0) {
+//			return 111;
+//		}
+//
+//		LOGGER.info("packTacticList:"+packTacticList);
+//		String snGenRule = packTacticList.get(0).get("SN_GEN_RULE").toString();
+//		String packLevel = packTacticList.get(0).get("PACK_LEVEL").toString();
+//		String levelName = packTacticList.get(0).get("LEVEL_NAME").toString();
+//		BigDecimal packQty = (BigDecimal)packTacticList.get(0).get("PACK_QTY");
+//		String projectId = baseList.get(0).get("PROJECT_ID").toString();
+//		String modelCodeId = baseList.get(0).get("MODEL_CODE_ID").toString();
+//		String deptId = baseList.get(0).get("DEPT_ID").toString();
+//		String aresSn = areaList.get(0).get("AREA_SN").toString();
+//		String aresId = areaList.get(0).get("ID").toString();
+//		LOGGER.info("snGenRule:"+snGenRule);
+//
+//		//输出参数 输出参数类型，有多少个输出参数对应多少个类型
+//		int[] outMap = new int[] { Types.VARCHAR, Types.VARCHAR };
+//		//输入参数
+//		String params = "M_PARAM:"+mPtdLevel+";ITEM_ID:'d367a6040d614c4c8f6169c8c7edd53d'";
+//		List<Object> list = new ArrayList<Object>();
+//		list.add(dataAuth);//dataAuth
+//		list.add(snGenRule);// 条码生成配置ID
+//		list.add(params); // sql的参数
+//		list.add("1"); // 条码的数量
+//		list.add("lql");//用户ID
+//		list.add(HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getLocale());
+//		//存储过程名称
+//		String dataSource = "P_C_GET_SN";
+//		long startTime = System.currentTimeMillis();
+//		Object[] executeProcedure = null;
+//		List<Object> relist = new ArrayList<Object>();
+//		//调用存储过程
+//		executeProcedure = daoSupport.executeProcedure(dataSource, list.toArray(),outMap);
+//		relist.add(executeProcedure[0]);
+//		relist.add(executeProcedure[1]);
+//
+//
+//		if ("OK".equals(executeProcedure[1])) {
+//			String boxSn = executeProcedure[0].toString();
+//			UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+//
+//			//生成容器
+//			PackContainerInfo packContainerInfo = new PackContainerInfo();
+//			packContainerInfo.setId(SyncBase.GetUUid());
+//			packContainerInfo.setDeptId(userPrincipal.getDeptId());
+//			packContainerInfo.setCreateUser(userPrincipal.getUserId());
+//			packContainerInfo.setCreateTime(new Date());
+//			packContainerInfo.setDataAuth(userPrincipal.getDataAuth());
+//			packContainerInfo.setDataVersion(new Long("0"));
+//
+//			packContainerInfo.setContainerSn(boxSn);
+//			packContainerInfo.setPackLevel(packLevel);
+//			packContainerInfo.setLevelName(levelName);
+//			packContainerInfo.setParentSn(mFatherBoxSn);
+//			packContainerInfo.setCapacity(packQty);
+//			packContainerInfo.setPackQty(new BigDecimal(0));
+//			packContainerInfo.setMoNumber(moNumber);
+//			packContainerInfo.setProjectId(projectId);
+//			packContainerInfo.setModelCodeId(modelCodeId);
+//			packContainerInfo.setAreaId(aresId);
+//			packContainerInfo.setContainerFlag("0");
+//			packContainerInfo.setWorkStationsn(mWorkstationSn);
+//			daoSupport.insert(packContainerInfo);
+//
+//			if ("".equals(mFatherBoxSn)) {
+//				//父级容器包装数量+1
+//				String updateSql = "UPDATE T_PACK_CONTAINER_INFO  " +
+//						"         SET PACK_QTY = PACK_QTY + 1  " +
+//						"       WHERE CONTAINER_SN = ? ";
+//				ServiceFacade.getDaoSupport().executeSQL(updateSql, new Object[] { mFatherBoxSn });
+//			}
+//
+//		}
+//
+//		return relist;
+
+
+//		//调用存储过程
+//		Object[] executeProcedure = null;
+//		String procedureName = "p_c_get_sn";
+//		int[] outMap = new int[] { Types.VARCHAR, Types.VARCHAR };
+////		String params = "M_PARAM:'" + 1 + "';M_EMP:'" + emp + "';M_DATA_AUTH:'" + dataAuth + "'";
+//		String params = "M_PARAM:'d367a6040d614c4c8f6169c8c7edd53d'";
+//		//输入参数
+//		List<Object> list = new ArrayList<Object>();
+//		list.add("FA174AFF136D496A87B65443D22357E3");//dataAuth
+//		list.add("410b99d1ed0444c585948761b46dcbda");// 条码生成配置ID
+//		list.add(params); // sql的参数
+//		list.add("1"); // 条码的数量
+//		list.add("lql");//用户ID
+//		list.add(HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getLocale());
+//		executeProcedure =  daoSupport.executeProcedure(procedureName, list.toArray(), outMap);
+//
+//		return executeProcedure;
+
+
+
+
+
+		//箱包sn
+//		String packSn = "";
+//		//袋包sn
+//		String bagSn = "";
+//		String params;
+//		Map<String, Object> rulelist;
+//		String errMsg;
+//		String packRuleId = "595ba6988c4b45d08ead6b833e29e518";
+//		params = "M_PARAM:1;ITEM_ID:af641bd2f70240ac991d459542c0ac59";
+//		//根据规则ID生成包装SN
+//		rulelist = new GetSnService().getSnByConfigureId(packRuleId, params, "1", "92cb9e0ea164219de0530c05a0bec331",
+//				"FA174AFF136D496A87B65443D22357E3");
+//		errMsg = String.valueOf(rulelist.get("errmsg"));
+//		List<String> rules = (List<String>) rulelist.get("list");
+//		packSn = rules.get(0);
+//		return packSn;
+
+
+
+//		LOGGER.info("进入林茄玲测试控制器");
+//
+//		String parentSn = "PACK-20250916-0019";
+//
+//		String selectSql = "SELECT total_pack FROM t_pack_container_info WHERE container_sn = ?";
+//		List<Map<String, Object>> parentList = ServiceFacade.getDaoSupport().queryForMapList(selectSql, new Object[]{parentSn});
+//
+//		int newTotalPack = 0;
+//		if (parentList != null && !parentList.isEmpty()) {
+//			Object totalPackObj = parentList.get(0).get("total_pack");
+//			if (totalPackObj == null) {
+//				newTotalPack = 1;
+//			} else {
+//				LOGGER.info("林茄玲-级箱包的包装数更新::oldTotalPack:" + (totalPackObj.toString()));
+//				newTotalPack = Integer.parseInt(totalPackObj.toString()) + 1;
+//			}
+//		}
+//
+//		LOGGER.info("林茄玲-级箱包的包装数更新::newTotalPack:" + newTotalPack);
+//		LOGGER.info("林茄玲-级箱包的包装数更新::parentSn:" + parentSn);
+//		String sql2 = "UPDATE t_pack_container_info SET total_pack = ? WHERE container_sn = ?";
+//		ServiceFacade.getDaoSupport().executeSQL(sql2, new Object[]{newTotalPack, parentSn});
+//
+//
+//
+//		return 333;
+
+
+
+//		LOGGER.info("[自动过站1111111111111111111111请求]-qmFaiDocInfoList1111:：");
+//		String moNumber = "FK2025082753-03001";
+//		String groupId = "a9b02531d0804ef78ca856a942444544";
+//		//如果第一条为不良，需要创建工序统计记录
+//		String sql8 = "SELECT * FROM T_MID_GROUP_STATISTIC T WHERE T.MO_NUMBER = ? ORDER BY create_time DESC LIMIT 1";
+//		List<Map<String, Object>> groupStatisticList = ServiceFacade.getDaoSupport().queryForMapList(sql8, new Object[] {moNumber});
+//		LOGGER.info("[自动过站groupStatisticList:："+groupStatisticList);
+//		String sql9 = "SELECT * FROM T_CO_TECHNICS_ROUTE_GROUP T WHERE T.ID = ?";
+//		List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql9, new Object[] {groupId});
+//		LOGGER.info("[自动过站groupList:："+groupList);
+//		String groupCode = "";
+//		String groupName = "";
+//		if (groupList != null && groupList.size() > 0) {
+//			groupCode = groupList.get(0).get("group_code").toString();
+//			groupName = groupList.get(0).get("group_name").toString();
+//		}
+//
+//
+//		if (groupStatisticList != null && groupStatisticList.size() > 0) {
+//			// 当天00:00:00
+//			Calendar startCal = Calendar.getInstance();
+//			startCal.setTime(new Date());
+//			startCal.set(Calendar.HOUR_OF_DAY, 0);
+//			startCal.set(Calendar.MINUTE, 0);
+//			startCal.set(Calendar.SECOND, 0);
+//			startCal.set(Calendar.MILLISECOND, 0);
+//			Date dayStart = startCal.getTime();
+//
+//			// 当天23:59:59
+//			Calendar endCal = Calendar.getInstance();
+//			endCal.setTime(new Date());
+//			endCal.set(Calendar.HOUR_OF_DAY, 23);
+//			endCal.set(Calendar.MINUTE, 59);
+//			endCal.set(Calendar.SECOND, 59);
+//			endCal.set(Calendar.MILLISECOND, 0);
+//			Date dayEnd = endCal.getTime();
+//
+//			UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+//			String projectNo = groupStatisticList.get(0).get("project_no").toString();
+//			String areaSn = groupStatisticList.get(0).get("area_sn").toString();
+//
+//			MidGroupStatistic midGroupStatistic = new MidGroupStatistic();
+//			midGroupStatistic.setId(SyncBase.GetUUid());
+//			midGroupStatistic.setDeptId(userPrincipal.getDeptId());
+//			midGroupStatistic.setCreateUser(userPrincipal.getUserId());
+//			midGroupStatistic.setCreateTime(new Date());
+//			midGroupStatistic.setDataAuth(userPrincipal.getDataAuth());
+//			midGroupStatistic.setDataVersion(new Long("0"));
+//			midGroupStatistic.setMoNumber(moNumber);
+//			midGroupStatistic.setProjectNo(projectNo);
+//			midGroupStatistic.setAreaSn(areaSn);
+//			midGroupStatistic.setGroupCode(groupCode);
+//			midGroupStatistic.setGroupName(groupName);
+//			midGroupStatistic.setGroupId(groupId);
+//			midGroupStatistic.setWorkDate(dayStart);
+//			midGroupStatistic.setNgQty(new BigDecimal(1));
+//			midGroupStatistic.setOkQty(new BigDecimal(0));
+//			midGroupStatistic.setWorkClass("时段1");
+//			midGroupStatistic.setWorkTime("1");
+//			midGroupStatistic.setBeginTime(dayStart);
+//			midGroupStatistic.setEndTime(dayEnd);
+//			daoSupport.insert(midGroupStatistic);
+//		}
+//
+//		return 1111;
+
+
+
 		//222223
-		LOGGER.info("[博之旺质保请求]-qmFaiDocInfoList1111:：");
-		Map<String, Object> resMap = new HashMap<String, Object>();
-		String dataId = map.get("content").toString();//doc_id 11
-		String flag = "1";
-
-		//如果是自动机请求，返回结果回自动机
-		//首检信息表
-		String sql = "SELECT t.*,t2.pro_sn FROM T_QM_FAI_DOC_INFO t LEFT JOIN T_QM_FAI_SN_INFO t2 ON t2.doc_id = t.id WHERE t.id = ?";
-		List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
-		LOGGER.info("[博之旺质保请求]-qmFaiDocInfoList:："+qmFaiDocInfoList);
-		if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
-			String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
-			String proSn = qmFaiDocInfoList.get(0).get("pro_sn").toString();
-			String sql1 = "SELECT t3.device_sn FROM t_pm_mo_base t " +
-					"LEFT JOIN t_pm_project_base t1 on t1.id = t.project_id " +
-					"LEFT JOIN t_co_device t3 on t3.id = t1.prod_device WHERE t.mo_number = ? ";
-			List<Map<String, Object>> moBaseList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber});
-			if (moBaseList != null && moBaseList.size() > 0 ) {
-				Object deviceCodeObj = moBaseList.get(0).get("device_sn");
-				if (deviceCodeObj != null) {
-					String device_sn = moBaseList.get(0).get("device_sn").toString();
-					CloseableHttpClient httpClient = HttpClientBuilder.create().build();
-					Map<String, Object> params = new HashMap<String, Object>();
-//                    String flag = "1";
-					int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
-					params.put("Status", flagNum);
-					params.put("Msg", "检验完成");
-					params.put("MoNumber", moNumber);
-					params.put("LotNo", proSn);
-					params.put("Type", 1);
-
-					String url = "http://"+device_sn+":3333/Common/ReceiverCheck";
-					LOGGER.info("[博之旺质保请求]-url:："+url);
-					//		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
-					HttpPost httpPost = new HttpPost(url);
-					CloseableHttpResponse response = null;
-
-					try{
-						LOGGER.info("[博之旺质保请求]-899："+httpPost);
-						httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
-						httpPost.addHeader("Accept", "application/json");
-						// 参数转 JSON 格式
-						String json = JsonKit.toJson(params);
-						LOGGER.info("[博之旺质保请求]-json：："+json);
-						// 设置超时配置
-						RequestConfig requestConfig = RequestConfig.custom()
-								.setConnectTimeout(5000)    // 连接超时5秒
-								.setSocketTimeout(5000)    // 响应超时5秒
-								.build();
-						httpPost.setConfig(requestConfig);
-
-						StringEntity stringEntity = new StringEntity(json, "UTF-8");
-						stringEntity.setContentEncoding("UTF-8");
-						httpPost.setEntity(stringEntity);
-						response = httpClient.execute(httpPost);
-						LOGGER.info("[博之旺质保请求]-response："+response);
-
-						//响应结果
-						HttpEntity entity = response.getEntity();
-						LOGGER.info("[博之旺质保请求]-1055555"+entity);
-						String resp = EntityUtils.toString(entity, "UTF-8");
-						LOGGER.info("[博之旺质保请求]-json："+json);
-						LOGGER.info("[博之旺质保请求]-resp："+resp);
-//					return resp;
-					} catch (Exception e) {
-						// 关键：捕获HTTP请求所有异常，仅记录日志，不抛出
-						LOGGER.info("[博之旺质保请求]第三方URL请求失败" + e.getMessage(), e);
-					} finally {
-						// 安全关闭资源，避免泄漏
-						if (response != null) {
-							try { response.close(); } catch (Exception e) { LOGGER.info("关闭响应失败", e); }
-						}
-						if (httpClient != null) {
-							try { httpClient.close(); } catch (Exception e) { LOGGER.info("关闭HttpClient失败", e); }
-						}
-						LOGGER.info("[博之旺质保请求]第三方请求流程结束");
-
-					}
-				}
-			}
-		}
-
-		return 11111111;
+//		LOGGER.info("[博之旺质保请求]-qmFaiDocInfoList1111:：");
+//		Map<String, Object> resMap = new HashMap<String, Object>();
+//		String dataId = map.get("content").toString();//doc_id 11
+//		String flag = "1";
+//
+//		//如果是自动机请求，返回结果回自动机
+//		//首检信息表
+//		String sql = "SELECT t.*,t2.pro_sn FROM T_QM_FAI_DOC_INFO t LEFT JOIN T_QM_FAI_SN_INFO t2 ON t2.doc_id = t.id WHERE t.id = ?";
+//		List<Map<String, Object>> qmFaiDocInfoList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {dataId});
+//		LOGGER.info("[博之旺质保请求]-qmFaiDocInfoList:："+qmFaiDocInfoList);
+//		if (qmFaiDocInfoList != null && qmFaiDocInfoList.size() > 0) {
+//			String moNumber = qmFaiDocInfoList.get(0).get("mo_number").toString();
+//			String proSn = qmFaiDocInfoList.get(0).get("pro_sn").toString();
+//			String sql1 = "SELECT t3.device_sn FROM t_pm_mo_base t " +
+//					"LEFT JOIN t_pm_project_base t1 on t1.id = t.project_id " +
+//					"LEFT JOIN t_co_device t3 on t3.id = t1.prod_device WHERE t.mo_number = ? ";
+//			List<Map<String, Object>> moBaseList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {moNumber});
+//			if (moBaseList != null && moBaseList.size() > 0 ) {
+//				Object deviceCodeObj = moBaseList.get(0).get("device_sn");
+//				if (deviceCodeObj != null) {
+//					String device_sn = moBaseList.get(0).get("device_sn").toString();
+//					CloseableHttpClient httpClient = HttpClientBuilder.create().build();
+//					Map<String, Object> params = new HashMap<String, Object>();
+////                    String flag = "1";
+//					int flagNum = (!"1".equals(flag) || !"2".equals(flag)) ? 2 : Integer.parseInt(flag);
+//					params.put("Status", flagNum);
+//					params.put("Msg", "检验完成");
+//					params.put("MoNumber", moNumber);
+//					params.put("LotNo", proSn);
+//					params.put("Type", 1);
+//
+//					String url = "http://"+device_sn+":3333/Common/ReceiverCheck";
+//					LOGGER.info("[博之旺质保请求]-url:："+url);
+//					//		HttpPost httpPost = new HttpPost("http://192.168.20.250:3333/Common/ReceiverCheck");
+//					HttpPost httpPost = new HttpPost(url);
+//					CloseableHttpResponse response = null;
+//
+//					try{
+//						LOGGER.info("[博之旺质保请求]-899："+httpPost);
+//						httpPost.addHeader("Content-Type", "application/json; charset=utf-8");
+//						httpPost.addHeader("Accept", "application/json");
+//						// 参数转 JSON 格式
+//						String json = JsonKit.toJson(params);
+//						LOGGER.info("[博之旺质保请求]-json：："+json);
+//						// 设置超时配置
+//						RequestConfig requestConfig = RequestConfig.custom()
+//								.setConnectTimeout(5000)    // 连接超时5秒
+//								.setSocketTimeout(5000)    // 响应超时5秒
+//								.build();
+//						httpPost.setConfig(requestConfig);
+//
+//						StringEntity stringEntity = new StringEntity(json, "UTF-8");
+//						stringEntity.setContentEncoding("UTF-8");
+//						httpPost.setEntity(stringEntity);
+//						response = httpClient.execute(httpPost);
+//						LOGGER.info("[博之旺质保请求]-response："+response);
+//
+//						//响应结果
+//						HttpEntity entity = response.getEntity();
+//						LOGGER.info("[博之旺质保请求]-1055555"+entity);
+//						String resp = EntityUtils.toString(entity, "UTF-8");
+//						LOGGER.info("[博之旺质保请求]-json："+json);
+//						LOGGER.info("[博之旺质保请求]-resp："+resp);
+////					return resp;
+//					} catch (Exception e) {
+//						// 关键：捕获HTTP请求所有异常，仅记录日志，不抛出
+//						LOGGER.info("[博之旺质保请求]第三方URL请求失败" + e.getMessage(), e);
+//					} finally {
+//						// 安全关闭资源，避免泄漏
+//						if (response != null) {
+//							try { response.close(); } catch (Exception e) { LOGGER.info("关闭响应失败", e); }
+//						}
+//						if (httpClient != null) {
+//							try { httpClient.close(); } catch (Exception e) { LOGGER.info("关闭HttpClient失败", e); }
+//						}
+//						LOGGER.info("[博之旺质保请求]第三方请求流程结束");
+//
+//					}
+//				}
+//			}
+//		}
+//
+//		return 11111111;
 		
 		
 		
