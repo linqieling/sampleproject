@@ -60,7 +60,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
             //检测类型
             String testType = String.valueOf(jsonObject.getString("testType"));
             switch (testType){
-                //中襄电测 
+                //中襄电测
                 case "1":
                     resultMap = saveElectricalMeasurementInfo(jsonObject);
                     break;
@@ -464,11 +464,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
 //                String emSn = "FK0-00XP-0F30B-001 20250829-HR0974"; 
                 LOGGER.info("[保存中襄电测信息接口] 旧数据信息 -----------------》emSn：" + emSn);
                 String testResult = content.getString("testResult");//OK或者NG 
-                if ("PASS".equals(testResult)) {
-                    testResult = "OK";
-                } else {
-                    testResult = "NG";
-                }
+                testResult = "PASS".equals(testResult)?"OK":"NG";
                 //判断是否为制令单条码
                 String sql = "SELECT t1.id,t3.mo_number,t3.model_code_id,t3.area_id as parent_id,t3.id as mo_id,t4.group_code,t4.pro_qty,t4.repair_status,t4.next_group_code,t5.tech_id,t5.group_real_seq,t5.tech_id,t6.id as last_area_id,t5.id as last_group_id " +
                         "FROM T_SC_EM_PRINT t1 " +
@@ -491,7 +487,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                     String last_group_id = (String) scEmList.get(0).get("last_group_id");
                     String last_area_id = (String) scEmList.get(0).get("last_area_id");
                     String parentId = (String) scEmList.get(0).get("parent_id");
-                    String sql1 = "SELECT t1.id as group_id,t1.group_code,t2.id as area_id,t2.area_sn " +
+                    String sql1 = "SELECT t1.id as group_id,t1.group_code,t1.group_name,t2.id as area_id,t2.area_sn " +
                             "FROM t_co_technics_route_group t1 " +
                             "LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
                             "where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
@@ -506,21 +502,24 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                         String group_code = (String) groupList.get(0).get("group_code");
                         String group_name = (String) groupList.get(0).get("group_name");
 
-//                        LOGGER.info("[保存中襄电测信息接口] emSn: ------------------》" + emSn);
-//                        LOGGER.info("[保存中襄电测信息接口] testResult: ------------------》" + testResult);
-//                        LOGGER.info("[保存中襄电测信息接口] scEmList: ------------------》" + scEmList);
-//                        LOGGER.info("[保存中襄电测信息接口] group_id ------------------》" + group_id);
-//                        LOGGER.info("[保存中襄电测信息接口] area_id: ------------------》" + area_id);
-//                        LOGGER.info("[保存中襄电测信息接口] area_sn: ------------------》" + area_sn);
-//                        LOGGER.info("[保存中襄电测信息接口] last_group_id: ------------------》" + last_group_id);
-//                        LOGGER.info("[保存中襄电测信息接口] last_area_id: ------------------》" + last_area_id);
+                        LOGGER.info("[保存中襄电测信息接口] emSn: ------------------》" + emSn);
+                        LOGGER.info("[保存中襄电测信息接口] testResult: ------------------》" + testResult);
+                        LOGGER.info("[保存中襄电测信息接口] scEmList: ------------------》" + scEmList);
+                        LOGGER.info("[保存中襄电测信息接口] group_id ------------------》" + group_id);
+                        LOGGER.info("[保存中襄电测信息接口] area_id: ------------------》" + area_id);
+                        LOGGER.info("[保存中襄电测信息接口] area_sn: ------------------》" + area_sn);
+                        LOGGER.info("[保存中襄电测信息接口] last_group_id: ------------------》" + last_group_id);
+                        LOGGER.info("[保存中襄电测信息接口] last_area_id: ------------------》" + last_area_id);
 
                         //检测当前工序是电测或者电测重测
-                        String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_id = ? AND ng_qty = 1";
+                        String sql2 = "SELECT * FROM t_wip_tracking t " +
+                                "LEFT JOIN t_co_technics_route_group t2 ON t2.id = t.group_id " +
+                                "WHERE t.pro_sn = ? AND t.group_id = ? AND t.ng_qty = 1 AND t2.group_name LIKE '%电测%'";
                         List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, last_group_id});
 
                         if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0)) {
                             SaveElectricalTestDataImpl saveElectricalTestData = new SaveElectricalTestDataImpl();
+
                             saveElectricalTestData.singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
                         }
 

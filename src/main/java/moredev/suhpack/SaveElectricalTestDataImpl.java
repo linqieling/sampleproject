@@ -143,9 +143,20 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				String area_id = (String) groupList.get(0).get("area_id");
 				String area_sn = (String) groupList.get(0).get("area_sn");
 
+				LOGGER.info("[保存汇博电测信息接口] emSn: ------------------》" + emSn);
+				LOGGER.info("[保存汇博电测信息接口] testResult: ------------------》" + testResult);
+				LOGGER.info("[保存汇博电测信息接口] scEmList: ------------------》" + scEmList);
+				LOGGER.info("[保存汇博电测信息接口] group_id ------------------》" + group_id);
+				LOGGER.info("[保存汇博电测信息接口] area_id: ------------------》" + area_id);
+				LOGGER.info("[保存汇博电测信息接口] area_sn: ------------------》" + area_sn);
+				LOGGER.info("[保存汇博电测信息接口] last_group_id: ------------------》" + last_group_id);
+				LOGGER.info("[保存汇博电测信息接口] last_area_id: ------------------》" + last_area_id);
 
 				//检测当前工序是电测或者电测重测并且是OK
-				String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_id = ? AND ng_qty = 1";
+//				String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_id = ? AND ng_qty = 1";
+				String sql2 = "SELECT * FROM t_wip_tracking t " +
+						"LEFT JOIN t_co_technics_route_group t2 ON t2.id = t.group_id " +
+						"WHERE t.pro_sn = ? AND t.group_id = ? AND t.ng_qty = 1 AND t2.group_name LIKE '%电测%'";
 				List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2, new Object[] {emSn, last_group_id});
 
 				if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
@@ -168,6 +179,15 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @return
 	 */
 	public Map<String, Object> singlePassProce(String sn,String testResult, List<Map<String,Object>> list, String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
+		LOGGER.info("[单条电测过站接口] sn: ------------------》" + sn);
+		LOGGER.info("[单条电测过站接口] testResult: ------------------》" + testResult);
+		LOGGER.info("[单条电测过站接口] list: ------------------》" + list);
+		LOGGER.info("[单条电测过站接口] group_id ------------------》" + group_id);
+		LOGGER.info("[单条电测过站接口] area_id: ------------------》" + area_id);
+		LOGGER.info("[单条电测过站接口] area_sn: ------------------》" + area_sn);
+		LOGGER.info("[单条电测过站接口] last_group_id: ------------------》" + last_group_id);
+		LOGGER.info("[单条电测过站接口] last_area_id: ------------------》" + last_area_id);
+
 		//sn是否重新测
 		String sql = "";
 		sql = "SELECT count(1) FROM t_wip_tracking WHERE pro_sn = ? AND repair_status = '1' AND ng_qty > 0 ";
