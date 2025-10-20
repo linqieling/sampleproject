@@ -216,7 +216,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		lot.setProSn(sn);
 		lot.setReportUser("92cb9e0ea164219de0530c05a0bec331");
 		lot.setWorkTimes(new BigDecimal("0"));
-		lot.setRemark("产品");
+		lot.setRemark("电测");
 
 		if (testResult.equals("NG")){
 			lot.setErrorCode("dc");
@@ -395,6 +395,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		Map<String,Object> resultMap = new HashMap<>();
 		ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
 		SaveElectricalMeasurementImpl saveElectricalMeasurementImpl = new SaveElectricalMeasurementImpl();
+		String remark = trackingLot.getRemark();
 
 		String dataAuth = "FA174AFF136D496A87B65443D22357E3";
 		Map<String, Object> resMap = new HashMap<String, Object>();
@@ -428,12 +429,19 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 					: new BigDecimal(sMap.get("TOTAL_QTY").toString());
 		}
 
-		BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
+		if (remark != "对标标签") {
+			String sql = "SELECT plan_qty FROM T_PM_MO_BASE WHERE ID = ?";
+			List<Map<String, Object>> list11 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{trackingLot.getMoId()});
+			BigDecimal planQty = (BigDecimal) list11.get(0).get("plan_qty");
 
-		if (tempNum.compareTo(new BigDecimal(0)) == -1) {
-			resultMap.put("code","-1");
-			resultMap.put("msg","当前工序过站数之和大于上一工序良品数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
-			return resultMap;
+			BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
+			BigDecimal orderNum = planQty.subtract(scQtyTotal);
+
+			if ((tempNum.compareTo(new BigDecimal(0)) == -1) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
+				resultMap.put("code","-1");
+				resultMap.put("msg","当前工序过站数之和大于上一工序良品数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
+				return resultMap;
+			}
 		}
 
 		// 保存过站信息
@@ -448,9 +456,8 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			workStationSn = null == sMap.get("AREA_SN") ? "" : sMap.get("AREA_SN").toString();
 		}
 
-		//判断需要上道工序产品还是批次
-		String remark = trackingLot.getRemark();
-		if (remark != "" && remark == "批次") {
+		//判断需要上道工序产品（电测）还是批次（拆标签）
+		if (remark == "对标标签" || remark == "批次") {
 			Map<String, Object> resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, trackingLot.getProSn(),
 					trackingLot.getWorkStationId(), workStationSn, "admin",
 					"zh_CN", moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),

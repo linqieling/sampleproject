@@ -11,7 +11,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：电测打印条码信息模型
  * @author lql
- * 2025-09-29
+ * 2025-10-20
  */
 @Table("T_SC_EM_PRINT")
 @DataVersion
@@ -107,6 +107,12 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 	@Column(name = "TEMPLATE_ID")
 	@JsonProperty("templateId")
 	private String templateId;
+	/**
+	* 电测批次码
+	*/
+	@Column(name = "DC_BATCH_NO")
+	@JsonProperty("dcBatchNo")
+	private String dcBatchNo;
 
 	@Override
 	public String getId() {
@@ -240,6 +246,14 @@ public class ScElectricalMeasurementPrint implements BaseDomain {
 
 	public void setTemplateId(String templateId) {
 		this.templateId = templateId;
+	}
+
+	public String getDcBatchNo() {
+		return this.dcBatchNo;
+	}
+
+	public void setDcBatchNo(String dcBatchNo) {
+		this.dcBatchNo = dcBatchNo;
 	}
 
 

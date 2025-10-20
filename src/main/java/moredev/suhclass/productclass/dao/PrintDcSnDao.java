@@ -34,11 +34,14 @@ public class PrintDcSnDao {
      */
     public Map<String,Object> createDcSn(JSONObject data, UserPrincipal userPrincipal){
         Map<String,Object> map = new HashMap<String,Object>();
+
         String deviceNo = data.getString("deviceNo"); //设备编号
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
         String version = data.getString("version");   //FK和ETH电测打印版本
         String templateId = data.getString("templateId");   //打印模板ID
+        String dcBatchNo = data.getString("dcBatchNo");   //电测批次
+        int printNum = data.getInt("printNum");  //打印张数
         String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
@@ -48,15 +51,16 @@ public class PrintDcSnDao {
             return map;
         }
 
-        int okQty = Integer.parseInt(String.valueOf(list.get(0).get("ok_qty")));
-        sql = "SELECT COUNT(1) count FROM t_sc_em_print WHERE batch_no = ? ";
-        int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ batchNo });
-        if (okQty == count){
-            map.put("code","2");
-            map.put("msg","失败，批次号已获取上限！");
-            map.put("batchNo",null);
-            return map;
-        }
+//        int okQty = Integer.parseInt(String.valueOf(list.get(0).get("ok_qty")));
+//        sql = "SELECT COUNT(1) count FROM t_sc_em_print WHERE batch_no = ? ";
+//        int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ batchNo });
+//        if (okQty == count){
+//            map.put("code","2");
+//            map.put("msg","失败，批次号已获取上限！");
+//            map.put("batchNo",null);
+//            return map;
+//        }
+        int okQty = printNum;
 
         //查询条码是否在电测，未在电测不允许打码,查询当前工序的下道工序 ljl
         sql= "SELECT t2.id as mo_id,t2.area_id as parent_id,t3.group_real_seq,t3.tech_id,t1.group_code FROM t_wip_tracking t1 " +
@@ -182,6 +186,7 @@ public class PrintDcSnDao {
             emPrint.setTemplateId(templateId);
             emPrint.setSerialNumber(serialNumber);
             emPrint.setDeviceNo(deviceNo);
+            emPrint.setDcBatchNo(dcBatchNo);
             //保存
             ServiceFacade.getDaoSupport().insert(emPrint);
 
@@ -202,7 +207,7 @@ public class PrintDcSnDao {
             lot.setReportUser(userPrincipal.getUserId());
             lot.setWorkTimes(new BigDecimal("0"));
             lot.setOkQty(new BigDecimal("1"));
-            lot.setRemark("批次");
+            lot.setRemark("对标标签");
             log.info("[电测获取条码接口-----lot:"+lot);
 
             SaveElectricalTestDataImpl saveImpl = new SaveElectricalTestDataImpl();
