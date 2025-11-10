@@ -5,10 +5,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 public class wrqbase {
-
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(wrqbase.class);
+ 
     /**
      * 根据传输字段map动态获取字符串字段
      * author：wrq
@@ -99,4 +100,17 @@ public class wrqbase {
         }
     }
 
-}
+    /**
+     * 校验员工号
+     * @return
+     */
+    public Map<String,Object> checkEmp(Map<String, Object> params){
+
+            Map<String, Object> result = ServiceFacade.getDaoSupport().executeProcedure("p_c_check_emp", params);
+            // 获取结果
+//            String res = String.valueOf(result.get("RES"));
+            return result;
+        }
+    }
+
+

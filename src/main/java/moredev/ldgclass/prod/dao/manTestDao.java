@@ -1,10 +1,13 @@
 package moredev.ldgclass.prod.dao;
 
+import com.more.buss.db.stockmateria.WmsStockInfo;
 import com.more.fw.api.security.UserPrincipal;
 import com.more.fw.sdk.ServiceFacade;
 
+import moredev.ldgclass.equipment.model.entity.ScZdjFeedRecord;
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
+import moredev.suhclass.productclass.model.entity.ScFeedingRecordInfo;
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,12 +15,11 @@ import com.more.fw.api.orm.tx.JdbcTransactionManager;
 import com.more.fw.api.orm.tx.JdbcTransactionStatus;
 
 import moredev.suhpack.SaveElectricalMeasurementImpl;
+import sync.SyncBase;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 
 
 /**
@@ -29,16 +31,408 @@ import java.util.Date;
 public class manTestDao {
     private static final Logger LOGGER = LoggerFactory.getLogger(manTestDao.class);
 
-    public Map<String, Object> myTest(UserPrincipal userPrincipal, Map<String, Object> map) throws Exception {
+    public Map<String, Object> myTest(UserPrincipal userPrincipal, Map<String, Object> map) {
+        Map<String, Object> resMap = new HashMap<>();
         String man = map.get("qwe").toString();
-        return saveYjStation(man);
+        Map<String, Object> dataMap = new HashMap<>();
+        if ("qaq".equals(man)){
+            dataMap.put("lotNo","PC-20250923112031");
+            dataMap.put("moNo","TEST_ZDJ_09101-03001");
+            dataMap.put("groupCode","FK-QD-006");
+
+            resMap = saveZdjChangeFeeding(dataMap);
+
+        }else if ("ldg".equals(man)){
+            resMap = saveYjStation("ok");
+        }
+        return resMap;
     }
+
+    /**
+     * 自动机换型上料
+     * 2025-10-16
+     * ldg
+     */
+    private  Map<String, Object> saveZdjChangeFeeding(Map<String, Object> dataMap){
+        Map<String, Object> resMap = new HashMap<>();
+        String moNo = dataMap.get("moNo").toString();
+        String groupCode = dataMap.get("groupCode").toString();
+
+        // 查询设备名称
+        String sql = "SELECT dv.device_name\n" +
+                "FROM t_pm_mo_base mb\n" +
+                "LEFT JOIN t_pm_project_base pb ON pb.id = mb.project_id\n" +
+                "LEFT JOIN t_co_device dv ON dv.id = pb.prod_device\n" +
+                "WHERE mb.mo_number = ?";
+        Map<String, Object> sqlMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {moNo});
+        if (sqlMap == null || sqlMap.isEmpty()) {
+            resMap.put("code","2");
+            resMap.put("msg","未查询到自动机设备名称！");
+            return resMap;
+        }
+        String deviceName = sqlMap.get("device_name").toString();
+
+        // 查询最新投料记录的制令单号和工序编码
+        sql = "SELECT mo_number, group_code FROM t_sc_zdj_feed_record \n" +
+                "WHERE device_name = ? AND status = '1' \n" +
+                "AND data_auth = 'FA174AFF136D496A87B65443D22357E3'\n" +
+                "ORDER BY create_time DESC  LIMIT 1 ";
+        List<Map<String, Object>> Maplist = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{deviceName});
+        if (Maplist == null || Maplist.isEmpty()) {
+            resMap.put("code","2");
+            resMap.put("msg","未查询到自动机的上一个制令单号！");
+            return resMap;
+        }
+        String lastMoNo = Maplist.get(0).get("mo_number") != null ? Maplist.get(0).get("mo_number").toString() : "";
+        String lastGroupCode = Maplist.get(0).get("group_code") != null ? Maplist.get(0).get("group_code").toString() : "";
+
+        // 判断制令单号和工序编码是否相同,相同不进行换型上料
+        if (lastMoNo.equals(moNo) && lastGroupCode.equals(groupCode)){
+            resMap.put("code","2");
+            resMap.put("msg","当前制令单与上一个制令单相同，无需换型上料！");
+            return resMap;
+        }
+
+        // 查询关键物料信息
+        List<Map<String, Object>> techItemList = getTechItemInfo(moNo, groupCode);
+
+        // 查询与上一个批次的相同物料
+        List<Map<String, Object>> sameItemList = getSameItemInfo(deviceName,techItemList);
+
+        // 下线自动机设备的所有物料
+        sql = "UPDATE t_sc_zdj_feed_record SET status = '0' " +
+                "WHERE device_name = ? AND status = '1' AND item_type = '0'" +
+                "AND data_auth = 'FA174AFF136D496A87B65443D22357E3'";
+        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{deviceName});
+
+        // 上线相同物料
+        String itemSn;
+        for (Map<String, Object> map : sameItemList) {
+            itemSn = map.get("item_sn").toString();
+            saveZdjFeedingInfo(itemSn,deviceName,moNo,groupCode);
+        }
+
+        resMap.put("code","1");
+        resMap.put("msg","换型上料成功！");
+        return resMap;
+    }
+
+    /**
+     * 上线物料
+     * 2025-10-16
+     * ldg
+     */
+    public Map<String, Object> saveZdjFeedingInfo(String itemSn, String deviceName,String moNo,String groupCode){
+        Map<String, Object> resMap = new HashMap<>();
+
+        // 查询制令单数量
+        String sql = "SELECT plan_qty FROM t_pm_mo_base WHERE mo_number = ? LIMIT 1;";
+        Map<String, Object> sqlMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {moNo});
+        if (sqlMap == null || sqlMap.isEmpty()) {
+            resMap.put("code","2");
+            resMap.put("msg","未查询到制令单信息！");
+            return resMap;
+        }
+        Float lotQty = Float.parseFloat(sqlMap.get("plan_qty").toString());
+
+        // 查询工序信息
+        sql = "SELECT cg.id group_id, ca.id workstation_id\n" +
+                "FROM t_co_group cg \n" +
+                "LEFT JOIN t_co_area ca ON ca.group_code = cg.group_code\n" +
+                "WHERE cg.group_code = ?\n" +
+                "AND ca.parent_sn ='FK-QD-ZDJ01' LIMIT 1;";
+        sqlMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {groupCode});
+        if (sqlMap == null || sqlMap.isEmpty()) {
+            resMap.put("code","2");
+            resMap.put("msg","未查询到工序信息！");
+            return resMap;
+        }
+        String groupId = sqlMap.get("group_id").toString();
+        String workStationId = sqlMap.get("workstation_id").toString();
+
+        // 制令单详情
+        String moBaseSql = "SELECT t.mo_number,t.area_id,t2.id as model_id,t3.item_code " +
+                "FROM T_PM_MO_BASE t \n" +
+                "LEFT JOIN T_CO_BOM t2 ON t2.id = t.model_code_id \n" +
+                "LEFT JOIN T_CO_ITEM t3 ON t3.id = t2.item_code_id \n" +
+                "WHERE t.mo_number = ? AND status = '2' LIMIT 1";
+        List<Map<String, Object>> moBaseList = ServiceFacade.getDaoSupport().queryForMapList(moBaseSql, new Object[]{moNo});
+        if (moBaseList == null || moBaseList.isEmpty()) {
+            resMap.put("code", "2");
+            resMap.put("msg", "制令单编号不存在或已关结!");
+            return resMap;
+        }
+
+        // 制令单信息
+        String modelId = moBaseList.get(0).get("model_id").toString();
+        String areaId = moBaseList.get(0).get("area_id").toString();
+
+        // 判读该sn是否在车间仓 itemSn
+        String stockInfoSql = "SELECT item_code_id,item_lot,supplier_id,wh_id,district_id,storage_id,product_date,id,item_qty " +
+                "FROM T_WMS_STOCK_INFO " +
+                "WHERE item_sn = ? " +
+                "AND  status = '2' " +
+                "AND wh_id = 'c78a631625fe4906993cceb9c298c6a5' " +
+                "AND district_id IS NOT NULL";
+        List<Map<String, Object>> stockInfo = ServiceFacade.getDaoSupport().queryForMapList(stockInfoSql, new Object[]{ itemSn });
+        if (stockInfo == null || stockInfo.isEmpty()) {
+            resMap.put("code", "2");
+            resMap.put("msg", "该物料SN不在车间仓!");
+            return resMap;
+        }
+
+        // 上料料号
+        Map<String, Object> stockMap = stockInfo.get(0);
+        String feedingItemCodeId = stockMap.get("item_code_id") != null ? stockMap.get("item_code_id").toString() : "";
+        String itemLot = stockMap.get("item_lot") != null ? stockMap.get("item_lot").toString() : "";
+        String supplierId = stockMap.get("supplier_id") != null ? stockMap.get("supplier_id").toString() : "";
+        String whId = stockMap.get("wh_id") != null ? stockMap.get("wh_id").toString() : "";
+        String districtId = stockMap.get("district_id") != null ? stockMap.get("district_id").toString() : "";
+        String storageId = stockMap.get("storage_id") != null ? stockMap.get("storage_id").toString() : "";
+        Date productDate = stockMap.get("product_date") instanceof Date ? (Date) stockMap.get("product_date") : null;
+        String stockId = stockMap.get("id") != null ? stockMap.get("id").toString() : "";
+
+        // 假设当前是替代料，获取主料ID
+        String itemReplaceSql = "SELECT main_item_id FROM T_CO_ITEM_REPLACE  " +
+                "WHERE replace_item_id = ?";
+        List<Map<String, Object>> itemReplace = ServiceFacade.getDaoSupport().queryForMapList(itemReplaceSql, new Object[]{ feedingItemCodeId });
+        String replaceItemId = "";
+        if (itemReplace != null && !itemReplace.isEmpty()) {
+            replaceItemId = itemReplace.get(0).get("main_item_id").toString();
+        }
+
+        // 判断该sn是否是当前工序管控物料或者替代料
+        String coTechItemSql = "SELECT t2.item_code_id FROM T_CO_TECH_ITEM t " +
+                "LEFT JOIN T_CO_TECH_ITEM_SUB t2 ON t2.ti_id = t.id " +
+                "WHERE t.group_id = ? AND t.model_code_id = ? " +
+                "AND (t2.item_code_id = ? OR t2.item_code_id = ?)";
+        List<Map<String, Object>> coTechItem = ServiceFacade.getDaoSupport().queryForMapList(coTechItemSql, new Object[]{ groupId, modelId, feedingItemCodeId,  replaceItemId});
+
+        if (coTechItem == null || coTechItem.isEmpty()) {
+            resMap.put("code", "2");
+            resMap.put("msg", "该物料非管控物料！");
+            return resMap;
+        }
+
+        // 判断主料还是替代料
+        String techItemCodeId =  coTechItem.get(0).get("item_code_id").toString();
+        String itemType = "0";
+        if (techItemCodeId.equals(replaceItemId)) {
+            itemType = "1";
+        }
+
+        // 判断投料数量是否大于库存数量
+        BigDecimal itemQty = getFeedingItemQty(itemSn,lotQty,moNo, feedingItemCodeId);
+        BigDecimal stockItemQty =  new BigDecimal(stockInfo.get(0).get("item_qty").toString());
+//        if (itemQty.compareTo(BigDecimal.ZERO) == 0) {
+//            resMap.put("code", "2");
+//            resMap.put("msg", "重新投料！");
+//            return resMap;
+//        }
+
+        //保存上料信息
+        ScFeedingRecordInfo feedingRecordInfo = new ScFeedingRecordInfo();
+        feedingRecordInfo.setId(SyncBase.GetUUid());
+        feedingRecordInfo.setCreateTime(new Date());
+        feedingRecordInfo.setCreateUser("92cb9e0ea164219de0530c05a0bec331");
+        feedingRecordInfo.setDataAuth("FA174AFF136D496A87B65443D22357E3");
+        feedingRecordInfo.setDeptId("5f374e50f4b14de2b43227335901bbf2");
+        feedingRecordInfo.setMoNumber(moNo);
+        feedingRecordInfo.setItemSn(itemSn);
+        feedingRecordInfo.setWorkstionId(workStationId);
+        feedingRecordInfo.setAreaId(areaId);
+        feedingRecordInfo.setFeedQty(itemQty);
+        feedingRecordInfo.setItemCodeId(feedingItemCodeId);
+        feedingRecordInfo.setItemLot(itemLot);
+        feedingRecordInfo.setSupplierId(supplierId);
+        feedingRecordInfo.setWhId(whId);
+        feedingRecordInfo.setStorageId(storageId);
+        feedingRecordInfo.setDistrictId(districtId);
+        feedingRecordInfo.setProductDate(productDate);
+        feedingRecordInfo.setItemType(itemType);
+        ServiceFacade.getDaoSupport().insert(feedingRecordInfo);
+
+        //更新库存，等于0就删除库存条码T_WMS_STOCK_INFO
+        WmsStockInfo wmsStockInfo = new WmsStockInfo();
+        if (itemQty.compareTo(stockItemQty) == 0) {
+            wmsStockInfo.setId(stockId);
+            ServiceFacade.getDaoSupport().delete(wmsStockInfo);
+        } else {
+            BigDecimal difference = stockItemQty.subtract(itemQty);
+            wmsStockInfo.setId(stockId);
+            wmsStockInfo.setItemQty(difference);
+            ServiceFacade.getDaoSupport().update(wmsStockInfo);
+        }
+
+        // 保存自动机上料记录
+        saveZdjFeedingRecord(itemSn,deviceName,moNo,groupCode,stockItemQty,itemQty,"0");
+
+        resMap.put("code", "1");
+        resMap.put("msg", "上料成功！");
+        return resMap;
+    }
+
+    /**
+     * 计算投料数量
+     * 2025-10-22
+     * ldg
+     */
+    public BigDecimal getFeedingItemQty(String itemSn,Float lotQty,String moNo,String itemCodeId) {
+        // 查询库存数量
+        String sql = "SELECT item_qty\n" +
+                "FROM T_WMS_STOCK_INFO\n" +
+                "WHERE item_sn = ?;";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{itemSn});
+        String itemQtyStr = list.get(0).get("item_qty").toString();
+        if (itemQtyStr == null){
+            itemQtyStr = "0";
+        }
+        Float itemQty = Float.parseFloat(itemQtyStr);
+
+        // 获取物料编码，为itemSn以#分割的第一段
+        String itemNo = itemSn.split("#")[0];
+
+        sql = "SELECT TIS.CONTROL_QTY\n" +
+                "FROM T_PM_MO_BASE mb\n" +
+                "LEFT JOIN T_CO_TECH_ITEM ti ON mb.model_code_id = ti.model_code_id\n" +
+                "LEFT JOIN T_CO_TECH_ITEM_SUB tis ON ti.id = tis.ti_id\n" +
+                "LEFT JOIN T_CO_ITEM CI ON TIS.ITEM_CODE_ID = CI.ID\n" +
+                "WHERE mb.mo_number = ? AND ci.item_code = ?";
+        list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{moNo,itemNo});
+        Float controlQty = Float.parseFloat(list.get(0).get("control_qty").toString());
+
+//		// 已测试数量
+//		sql = "SELECT COUNT(*) FROM t_sc_zdj_em WHERE lot_no = ? AND check_result = 'OK'";
+//		int checkQty = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{lotNo});
+
+        // 已投料数量
+        sql = "SELECT sum(feed_qty) feed_qty\n" +
+                "FROM t_sc_feeding_record_info\n" +
+                "WHERE mo_number = ?\n" +
+                "AND item_code_id = ?";
+        int feedQty = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{moNo,itemCodeId});
+
+        if (itemQty > (lotQty-feedQty)*controlQty){
+            itemQty = (lotQty-feedQty)*controlQty;
+        }
+
+        return new BigDecimal(itemQty);
+    }
+
+    /**
+     * 查询相同物料信息
+     * 2025-10-16
+     * ldg
+     */
+    public List<Map<String, Object>> getSameItemInfo(String deviceName, List<Map<String, Object>> techItemList){
+        // 获取物料编码
+        List<String> itemCodeList = new ArrayList<>();
+        for (Map<String, Object> map : techItemList) {
+            itemCodeList.add("'" + (String) map.get("item_code") + "'");
+        }
+        // 转换为字符串
+        String itemCodeStr = String.join(",", itemCodeList);
+        String sql = "SELECT item_sn FROM t_sc_zdj_feed_record " +
+                "WHERE device_name = ? AND item_code IN (" + itemCodeStr + ") AND status = '1'";
+
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{deviceName});
+        return list;
+    }
+
+    /**
+     * 查询关键物料信息
+     * 2025-10-16
+     * ldg
+     */
+    public List<Map<String, Object>> getTechItemInfo(String moNo, String groupCode){
+        List<Map<String, Object>> list;
+        String sql = "SELECT \n" +
+                "    CI.ITEM_CODE,\n" +
+                "    CI.ITEM_NAME,\n" +
+                "    mb.plan_qty * TIS.CONTROL_QTY AS item_qty\n" +
+                "FROM T_PM_MO_BASE mb\n" +
+                "LEFT JOIN T_CO_TECH_ITEM ti ON mb.model_code_id = ti.model_code_id\n" +
+                "LEFT JOIN T_CO_TECH_ITEM_SUB tis ON ti.id = tis.ti_id\n" +
+                "LEFT JOIN T_CO_ITEM CI ON TIS.ITEM_CODE_ID = CI.ID\n" +
+                "LEFT JOIN T_CO_GROUP CG ON cg.id = ti.group_id\n" +
+                "WHERE mb.mo_number = ? AND cg.group_code = ?\n" +
+                "AND ci.data_auth =  'FA174AFF136D496A87B65443D22357E3'" +
+                "GROUP BY CI.ITEM_CODE, CI.ITEM_NAME, mb.plan_qty, TIS.CONTROL_QTY;\t";
+        list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{moNo,groupCode});
+        return list;
+    }
+
+
+    /**
+     * 获取模具
+     *
+     * @param itemCode
+     * @return list
+     */
+    public List<Map<String, Object>> getMoldList(String itemCode){
+        String sql = "SELECT pms.mold_item_code item_code, ci.item_name, 0 item_qty\n" +
+                "FROM t_co_product_mold pm\n" +
+                "LEFT JOIN t_co_product_mold_sub pms ON pms.pm_id = pm.id\n" +
+                "LEFT JOIN t_co_item ci ON ci.item_code = pms.mold_item_code\n" +
+                "LEFT JOIN t_mj_info mi ON mi.item_ids = ci.id\n" +
+                "WHERE pm.item_code = ?\n" +
+                "AND mi.last_life_num > 0";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{itemCode});
+        return list;
+    }
+
+
+    /**
+     * 自动机投料记录保存
+     * 2025-10-16
+     */
+    private void saveZdjFeedingRecord(String itemSn,String deviceName,String moNo,String groupCode,BigDecimal stockItemQty,BigDecimal itemQty, String itemType){
+        ScZdjFeedRecord scZdjFeedRecord = new ScZdjFeedRecord();
+
+        scZdjFeedRecord.setId(SyncBase.GetUUid());
+        scZdjFeedRecord.setCreateTime(new Date());
+        scZdjFeedRecord.setCreateUser("92cb9e0ea164219de0530c05a0bec331");
+        scZdjFeedRecord.setDataAuth("FA174AFF136D496A87B65443D22357E3");
+        scZdjFeedRecord.setDeptId("5f374e50f4b14de2b43227335901bbf2");
+        scZdjFeedRecord.setDataVersion(new Long("0"));
+
+        scZdjFeedRecord.setItemSn(itemSn);
+        scZdjFeedRecord.setDeviceName(deviceName);
+        scZdjFeedRecord.setMoNumber(moNo);
+        scZdjFeedRecord.setGroupCode(groupCode);
+        scZdjFeedRecord.setFeedingQty(itemQty);
+        scZdjFeedRecord.setItemRemainQty(stockItemQty);
+        scZdjFeedRecord.setItemType(itemType);
+
+        // 判断itemType是否等于‘0’
+        String itemCode;
+        if (itemType.equals("0")){
+            itemCode = itemSn.split("#")[0];
+        }else {
+            itemCode = itemSn;
+        }
+        scZdjFeedRecord.setItemCode(itemCode);
+
+        if (stockItemQty.compareTo(itemQty) == 0 && itemType.equals("0")){
+            scZdjFeedRecord.setStatus("2");
+        }else{
+            scZdjFeedRecord.setStatus("1");
+        }
+        // 下线自动机的相同物料
+        String sql = "UPDATE t_sc_zdj_feed_record SET status = '0' " +
+                "WHERE device_name = ? AND status = '1' AND item_code = ?" +
+                "AND data_auth = 'FA174AFF136D496A87B65443D22357E3'";
+        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{deviceName, itemCode});
+
+        ServiceFacade.getDaoSupport().insert(scZdjFeedRecord);
+    }
+
 
     /**
      * 永捷电测过站
      * 2025-09-23
      */
-    private  Map<String, Object> saveYjStation(String man) {
+    private Map<String, Object> saveYjStation(String man) {
         Map<String, Object> res = new HashMap<>();
         String testBatchNo = "PC-20250910112321";
         String testResult = man;

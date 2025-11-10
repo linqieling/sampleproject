@@ -25,13 +25,35 @@ public class ProdInfoController {
 	@Autowired
 	private ProdInfoDao prodInfoDao;
 	/**
-	* 测试请求
+	* 获取制令单号
 	* @return
 	*/
 	@PostMapping("/getmo")
 	public Response getMoNumber(@RequestBody Map<String, Object> map) throws Exception {
 		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
 		Map<String, Object> resMap = prodInfoDao.getMoByLotNo(userPrincipal, map);
+		return Result.success(resMap);
+	}
+
+	/**
+	* 获取设备名称
+	* @return
+	*/
+	@PostMapping("/getDevice")
+	public Response getDeviceName(@RequestBody Map<String, Object> map) throws Exception {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		Map<String, Object> resMap = prodInfoDao.getDeviceByMo(userPrincipal, map);
+		return Result.success(resMap);
+	}
+
+	/**
+	* 更新工单设备
+	* @return
+	*/
+	@PostMapping("/changeDevice")
+	public Response updateProjectDevice(@RequestBody Map<String, Object> map) throws Exception {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		Map<String, Object> resMap = prodInfoDao.updateProjectDevice(userPrincipal, map);
 		return Result.success(resMap);
 	}
 }

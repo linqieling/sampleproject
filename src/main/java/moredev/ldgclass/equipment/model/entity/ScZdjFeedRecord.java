@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：自动机投料记录表模型
  * @author diguang.li
- * 2025-09-04
+ * 2025-10-23
  */
 @Table("T_SC_ZDJ_FEED_RECORD")
 @DataVersion
@@ -108,6 +108,24 @@ public class ScZdjFeedRecord implements BaseDomain {
 	@Column(name = "ITEM_CODE")
 	@JsonProperty("itemCode")
 	private String itemCode;
+	/**
+	* 物料类型(0:物料,1:模具)
+	*/
+	@Column(name = "ITEM_TYPE")
+	@JsonProperty("itemType")
+	private String itemType;
+	/**
+	* 制令单号
+	*/
+	@Column(name = "MO_NUMBER")
+	@JsonProperty("moNumber")
+	private String moNumber;
+	/**
+	* 工序编码
+	*/
+	@Column(name = "GROUP_CODE")
+	@JsonProperty("groupCode")
+	private String groupCode;
 
 	@Override
 	public String getId() {
@@ -241,6 +259,30 @@ public class ScZdjFeedRecord implements BaseDomain {
 
 	public void setItemCode(String itemCode) {
 		this.itemCode = itemCode;
+	}
+
+	public String getItemType() {
+		return this.itemType;
+	}
+
+	public void setItemType(String itemType) {
+		this.itemType = itemType;
+	}
+
+	public String getMoNumber() {
+		return this.moNumber;
+	}
+
+	public void setMoNumber(String moNumber) {
+		this.moNumber = moNumber;
+	}
+
+	public String getGroupCode() {
+		return this.groupCode;
+	}
+
+	public void setGroupCode(String groupCode) {
+		this.groupCode = groupCode;
 	}
 
 

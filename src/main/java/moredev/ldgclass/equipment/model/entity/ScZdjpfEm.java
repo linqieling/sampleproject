@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：自动机配方管理信息模型
  * @author diguang.li
- * 2025-09-11
+ * 2025-11-05
  */
 @Table("T_SC_ZDJPF_EM")
 @DataVersion

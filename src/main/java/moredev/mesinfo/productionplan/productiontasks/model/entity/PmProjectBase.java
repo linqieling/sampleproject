@@ -13,7 +13,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：PM_工单信息基础表模型
  * @author diguang.li
- * 2025-08-15
+ * 2025-09-06
  */
 @Table("T_PM_PROJECT_BASE")
 @DataVersion
@@ -295,6 +295,12 @@ public class PmProjectBase implements BaseDomain {
 	@Column(name = "ERP_MORPT_NO")
 	@JsonProperty("erpMorptNo")
 	private String erpMorptNo;
+	/**
+	* 生产设备
+	*/
+	@Column(name = "PROD_DEVICE")
+	@JsonProperty("prodDevice")
+	private String prodDevice;
 
 	@Override
 	public String getId() {
@@ -676,6 +682,14 @@ public class PmProjectBase implements BaseDomain {
 
 	public void setErpMorptNo(String erpMorptNo) {
 		this.erpMorptNo = erpMorptNo;
+	}
+
+	public String getProdDevice() {
+		return this.prodDevice;
+	}
+
+	public void setProdDevice(String prodDevice) {
+		this.prodDevice = prodDevice;
 	}
 
 

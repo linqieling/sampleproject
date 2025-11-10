@@ -146,7 +146,7 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
     }
 
     /**
-     * 获取收料通知单明细 
+     * 获取收料通知单明细
      * @param type
      * @param docId
      * @param docNo
@@ -162,7 +162,7 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
             sbf.append("{ ");
             sbf.append("\"FormId\":\"PUR_ReceiveBill\",");
             sbf.append("\"FieldKeys\":\"FMaterialId.FNumber,FMaterialName,FMateriaModel,FUnitId.FName,FSUPDELQTY,FActReceiveQty,FReturnQty,FStockID.FNumber,FENTRYSTATUS,FSrcBillNo\",");
-            sbf.append("\"FilterString\": \"FBillNo = '"+docNo+"' AND FENTRYSTATUS = 'A'\",");
+             sbf.append("\"FilterString\": \"FBillNo = '"+docNo+"' AND FENTRYSTATUS = 'A'\",");
             sbf.append("\"OrderString\":\"FCREATEDATE\",");
             sbf.append("\"TopRowCount\":0,");
             sbf.append("\"StartRow\":0,");

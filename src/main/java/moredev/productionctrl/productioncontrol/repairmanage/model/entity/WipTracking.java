@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：产品在制表模型
  * @author diguang.li
- * 2025-08-08
+ * 2025-08-29
  */
 @Table("T_WIP_TRACKING")
 @DataVersion
@@ -85,12 +85,6 @@ public class WipTracking implements BaseDomain {
 	@JsonProperty("isRemove")
 	private String isRemove;
 	/**
-	* 下个工序
-	*/
-	@Column(name = "NEXT_GROUP_CODE")
-	@JsonProperty("nextGroupCode")
-	private String nextGroupCode;
-	/**
 	* 下个工序顺序
 	*/
 	@Column(name = "NEXT_GROUP_SEQ")
@@ -102,6 +96,12 @@ public class WipTracking implements BaseDomain {
 	@Column(name = "IS_SEC_INPUT")
 	@JsonProperty("isSecInput")
 	private String isSecInput;
+	/**
+	* 下个工序
+	*/
+	@Column(name = "NEXT_GROUP_CODE")
+	@JsonProperty("nextGroupCode")
+	private String nextGroupCode;
 	/**
 	* 工作中心SN
 	*/
@@ -336,6 +336,12 @@ public class WipTracking implements BaseDomain {
 	@Column(name = "MOLD_ID")
 	@JsonProperty("moldId")
 	private String moldId;
+	/**
+	* 设备编码
+	*/
+	@Column(name = "DEVICE_CODE")
+	@JsonProperty("deviceCode")
+	private String deviceCode;
 
 	@Override
 	public String getId() {
@@ -439,14 +445,6 @@ public class WipTracking implements BaseDomain {
 		this.isRemove = isRemove;
 	}
 
-	public String getNextGroupCode() {
-		return this.nextGroupCode;
-	}
-
-	public void setNextGroupCode(String nextGroupCode) {
-		this.nextGroupCode = nextGroupCode;
-	}
-
 	public BigDecimal getNextGroupSeq() {
 		return this.nextGroupSeq;
 	}
@@ -461,6 +459,14 @@ public class WipTracking implements BaseDomain {
 
 	public void setIsSecInput(String isSecInput) {
 		this.isSecInput = isSecInput;
+	}
+
+	public String getNextGroupCode() {
+		return this.nextGroupCode;
+	}
+
+	public void setNextGroupCode(String nextGroupCode) {
+		this.nextGroupCode = nextGroupCode;
 	}
 
 	public String getWorkStationsn() {
@@ -773,6 +779,14 @@ public class WipTracking implements BaseDomain {
 
 	public void setMoldId(String moldId) {
 		this.moldId = moldId;
+	}
+
+	public String getDeviceCode() {
+		return this.deviceCode;
+	}
+
+	public void setDeviceCode(String deviceCode) {
+		this.deviceCode = deviceCode;
 	}
 
 

@@ -111,6 +111,9 @@ public class SyncWorkOrder extends SyncBase implements Job {
         for (List<Object> item : listInfo) {
             projectBase = new PmProjectBase();
             String projectNo = String.valueOf(item.get(1));
+            // 工单号以TZ结尾，跳过
+            if (projectNo.endsWith("TZ")) continue;
+
             String oldId = getOldId(tableName,"project_no",projectNo);
             int forType = type;
             if (forType == 1 && StringUtils.isNotBlank(oldId)) continue;

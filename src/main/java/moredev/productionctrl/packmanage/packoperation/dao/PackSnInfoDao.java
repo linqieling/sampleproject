@@ -705,7 +705,7 @@ public class PackSnInfoDao {
 	 * @param checkFlowCount 连续多少个SN需要提示
 	 * @param isFalg         是否容器包装
 	 * @param checkLevels    层级
-	 * @param mIsInput       是否首次投入 Y是 N否 
+	 * @param mIsInput       是否首次投入 Y是 N否
 	 * @return
 	 */
 	public String[] getAvailableBoxBySn(String dataAuth, String moNumber, String packSn, String mWorkStationSn,
@@ -1600,6 +1600,7 @@ public class PackSnInfoDao {
 		//存储过程名称
 		String dataSource = "P_PACKING_CHECK_SN";
 		List<Object> relist = new ArrayList<Object>();
+
 		
 		//参数		
 	   	Map<String, Object> inArgIndexValueMap = new HashMap<>();

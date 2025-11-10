@@ -400,7 +400,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
     public Map<String, Object> saveElectricalMeasurementInfo(JSONObject jsonObject) throws Exception {
         Map<String, Object> resultMap = new HashMap<String, Object>();
         if (jsonObject.containsKey("snList")){
-//            LOGGER.info("[保存中襄电测信息接口] 开始保存 ------------------》");
+            LOGGER.info("[保存中襄电测信息接口] 开始保存 ------------------》");
             List<SuhElectricalMeasurement> list = new ArrayList<SuhElectricalMeasurement>();
             JSONArray snList = JSONArray.parseArray(jsonObject.getString("snList"));
             for (int i = 0; i < snList.size(); i++) {
@@ -477,8 +477,8 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                 List<Map<String, Object>> scEmList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {emSn});
 
                 if (scEmList != null && scEmList.size() > 0 && scEmList.get(0).get("mo_id") != null) {
-//                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》emSn:" + emSn);
-//                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》" + scEmList);
+                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》emSn:" + emSn);
+                    LOGGER.info("[保存中襄电测信息接口] 旧数据信息 ------------------》" + scEmList);
                     //获取当前工序信息 group_id,area_id,area_sn
                     BigDecimal groupRealSeqBigDecimal = (BigDecimal) scEmList.get(0).get("group_real_seq");
                     //贴对标打印产品标签
@@ -492,7 +492,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                             "LEFT JOIN t_co_area t2 on t1.group_code = t2.group_code " +
                             "where t1.group_real_seq = ? AND t1.tech_id = ? AND t2.PARENT_ID = ?";
                     List<Map<String, Object>> groupList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {group_real_seq, tech_id, parentId});
-//                    LOGGER.info("[保存中襄电测信息接口] 新数据信息 ------------------》" + groupList);
+                    LOGGER.info("[保存中襄电测信息接口] 新数据信息 ------------------》" + groupList);
 
 
                     if (groupList != null && groupList.size() > 0) {
