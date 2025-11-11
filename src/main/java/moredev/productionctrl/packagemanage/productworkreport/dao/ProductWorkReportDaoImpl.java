@@ -13,7 +13,7 @@ import com.more.fw.common.tools.NumberKit;
 import com.more.fw.common.tools.StrKit;
 import com.more.fw.sdk.ServiceFacade;
 import com.more.fw.sdk.mvc.dao.impl.BaseDaoImpl;
-import com.more.fw.sdk.orm.sql.WrapperBuilder;
+import com.more.fw.sdk.orm.sql.WrapperBuilder; 
 import com.more.mes.base.customer.func.CustomerInsertHandler;
 import com.more.mes.util.log.BussLogger;
 import moredev.baseinfo.configurationcenter.materiel.materialinfo.model.entity.CoItem;
@@ -193,7 +193,7 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 	public Map<String, Object> getProductlastOkQtyTotal(String moId, String groupId, String dataAuth) {
 		Map<String, Object> map = new HashMap<String, Object>();
 
-		String sql = "SELECT SUM(COALESCE(T7.OK_QTY, 0)) TOTAL_QTY\n" +
+		String sql = "SELECT SUM(COALESCE(T7.OK_QTY, 0)) TOTAL_QTY, T3.group_code\n" +
 				"FROM T_CO_TECHNICS_ROUTE_CONTROL T\n" +
 				"LEFT JOIN  T_CO_TECHNICS_ROUTE_GROUP T2 ON T.TECH_ID = T2.TECH_ID  AND T.SOURCE_ID = T2.ID\n" +
 				"LEFT JOIN  T_CO_GROUP T3 ON T2.GROUP_ID = T3.ID\n" +
@@ -201,7 +201,8 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 				"LEFT JOIN  T_CO_TECHNICS T5 ON T.TECH_ID = T5.ID\n" +
 				"LEFT JOIN   T_PM_MO_BASE T6 ON T5.ID = T6.TECH_ID\n" +
 				"LEFT JOIN   T_MID_GROUP_STATISTIC T7 ON T6.MO_NUMBER = T7.MO_NUMBER  AND T3.group_code = T7.group_code \n" +
-				"WHERE  T6.ID = ? AND T4.ID = ? AND T.DATA_AUTH = ?"; 
+				"WHERE  T6.ID = ? AND T4.ID = ? AND T.DATA_AUTH = ? " +
+				"GROUP BY T3.group_code;";
  
 		Map<String, Object> mMap  = daoSupport.queryForMap(sql, new Object[] { moId, groupId, dataAuth });
 		mMap = daoSupport.convertMapKey(mMap, MapKeyCaseType.UPPER);

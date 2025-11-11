@@ -35,13 +35,13 @@ public class PrintDcSnDao {
     public Map<String,Object> createDcSn(JSONObject data, UserPrincipal userPrincipal){
         Map<String,Object> map = new HashMap<String,Object>();
 
-        String deviceNo = data.getString("deviceNo"); //设备编号
+        String deviceNo = data.getString("deviceNo"); //设备编号 
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
         String version = data.getString("version");   //FK和ETH电测打印版本
         String templateId = data.getString("templateId");   //打印模板ID
         String dcBatchNo = data.getString("dcBatchNo");   //电测批次
-        int printNum = data.getInt("printNum");  //打印张数
+        int printNum = data.getInt("printNum");  //打印张数 
         String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
         List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
         if (list==null || list.isEmpty()){
@@ -214,9 +214,9 @@ public class PrintDcSnDao {
             saveImpl.saveTracking(lot);
 
         }
-        //结束批次码流程 
-//        sql = "UPDATE t_wip_tracking SET route_end = 'Y' WHERE pro_sn = ? ";
-//        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ batchNo });
+        //结束批次码流程
+        sql = "UPDATE t_wip_tracking SET route_end = 'Y' WHERE pro_sn = ? ";
+        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ batchNo });
 
         map.put("code","1");
         map.put("msg","生成成功");

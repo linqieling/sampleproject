@@ -92,7 +92,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			resultMap.put("msg", "保存成功");
 
 		} catch (Exception e) {
-			resultMap.put("code", "-1");
+			resultMap.put("code", "-1"); 
 			resultMap.put("msg", "保存出现异常，请联系MES人员！");
 //			LOGGER.error("[保存电测信息接口] 保存出现异常 ------------------》" + SyncBase.printError(e));
 		}
@@ -412,10 +412,19 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				.add(null == trackingLot.getNgQty() ? new BigDecimal(0) : trackingLot.getNgQty()));
 		sMap = productWorkReportDaoImpl.getProductlastOkQtyTotal(trackingLot.getMoId(), trackingLot.getGroupId(),
 				dataAuth);
+		String lastGroupCode = "";
 		if (sMap != null && !sMap.isEmpty()) {
 			lastOkQtyTotal = null == sMap.get("TOTAL_QTY") ? new BigDecimal(0)
 					: new BigDecimal(sMap.get("TOTAL_QTY").toString());
+			lastGroupCode = sMap.get("group_code").toString();
 		}
+
+		Map<String, Object> sMap2 = null;
+		sMap2 = productWorkReportDaoImpl.getMoInfo(trackingLot.getMoId(), dataAuth);
+		String moNumber = "";
+		if (sMap2 != null && !sMap2.isEmpty()) {
+			moNumber = null == sMap2.get("MO_NUMBER") ? "" : sMap2.get("MO_NUMBER").toString();
+		} 
 
 		if (remark != "对标标签") {
 			String sql = "SELECT plan_qty FROM T_PM_MO_BASE WHERE ID = ?";
@@ -426,20 +435,17 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
 			BigDecimal orderNum = planQty.subtract(scQtyTotal);
 
-//			if ((tempNum.compareTo(new BigDecimal(0)) == -1) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
+			if ((tempNum.compareTo(new BigDecimal(0)) == -1) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
+
+
 //				LOGGER.info("[当前工序过站数之和大于上一工序良品数之和]");
 //				resultMap.put("code","-1");
 //				resultMap.put("msg","当前工序过站数之和大于上一工序良品数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
 //				return resultMap;
-//			}
+			}
 		}
 
 		// 保存过站信息
-		sMap = productWorkReportDaoImpl.getMoInfo(trackingLot.getMoId(), dataAuth);
-		String moNumber = "";
-		if (sMap != null && !sMap.isEmpty()) {
-			moNumber = null == sMap.get("MO_NUMBER") ? "" : sMap.get("MO_NUMBER").toString();
-		}
 		sMap = productWorkReportDaoImpl.getAreaInfo(trackingLot.getWorkStationId(), dataAuth);
 		String workStationSn = "";
 		if (sMap != null && !sMap.isEmpty()) {

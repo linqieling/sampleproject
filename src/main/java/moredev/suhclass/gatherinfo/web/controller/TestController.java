@@ -16,7 +16,9 @@ import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStati
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
 import moredev.productionctrl.packmanage.packoperation.model.entity.PackContainerInfo;
+import moredev.suhclass.productclass.model.entity.ScElectricalMeasurementPrint;
 import moredev.suhclass.productclass.model.entity.ScEmBadLog;
+import moredev.suhpack.SaveElectricalTestDataImpl;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -26,6 +28,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import org.apache.kafka.common.protocol.types.Field;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.*;
@@ -33,6 +36,8 @@ import com.more.fw.api.result.Result;
 import sync.SyncBase;
 import java.math.BigDecimal;
 import java.sql.Types;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -53,8 +58,206 @@ public class TestController {
 	*/
 	@PostMapping("/testSave")
 	@ResponseBody
-	public Object testSave(@RequestBody Map<String, Object> map) {
-//		LOGGER.info("进入林茄玲测试控制器");
+	public Object testSave() {
+		LOGGER.info("进入林茄玲测试控制器");
+
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+
+		Map<String,Object> map = new HashMap<String,Object>();
+		String deviceNo = data.getString("deviceNo"); //设备编号
+		deviceNo = "192.168.10.29";
+		String batchNo = data.getString("batchNo");   //批次号
+		String version = data.getString("version");   //FK和ETH电测打印版本
+		String templateId = data.getString("templateId");   //打印模板ID
+		int printNum = data.getInt("printNum");  //打印张数
+		String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
+		List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
+		if (list==null || list.isEmpty()){
+			map.put("code","2");
+			map.put("msg","失败，不存在该批次信息，请检查批次条码是否存在！");
+			map.put("batchNo",null);
+			return map;
+		}
+
+//		int okQty = Integer.parseInt(String.valueOf(list.get(0).get("ok_qty")));
+		int okQty = printNum;
+//		sql = "SELECT COUNT(1) count FROM t_sc_em_print WHERE batch_no = ? ";
+//		int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{ batchNo });
+//		if (okQty == count){
+//			map.put("code","2");
+//			map.put("msg","失败，批次号已获取上限！");
+//			map.put("batchNo",null);
+//			return map;
+//		}
+
+		sql = "SELECT plan_qty FROM T_PM_MO_BASE WHERE ID = ?";
+		List<Map<String, Object>> list11 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{"f23d3ac911ba42cf9640202727e888ff"});
+		BigDecimal planQty = (BigDecimal) list11.get(0).get("plan_qty");
+
+		LOGGER.info("制令单数量------------------------：{}", planQty);
+
+		//查询条码是否系统出来,查询当前工序的下道工序 ljl
+		sql= "SELECT t2.id as mo_id,t2.area_id as parent_id,t3.group_real_seq,t3.tech_id,t1.group_code FROM t_wip_tracking t1 " +
+				"LEFT JOIN t_pm_mo_base t2 ON t2.mo_number = t1.mo_number " +
+				"LEFT JOIN t_co_technics_route_group t3 on t1.group_code = t3.group_code AND t2.tech_id = t3.tech_id " +
+				"WHERE t1.pro_sn = ? ";
+		List<Map<String, Object>> list1 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
+
+		if (list1==null || list1.isEmpty()){
+			map.put("code","2");
+			map.put("msg","失败，该条码的工序不存在！");
+			map.put("batchNo",null);
+			return map;
+		}
+
+		BigDecimal groupRealSeqBigDecimal = (BigDecimal) list1.get(0).get("group_real_seq");
+		int group_real_seq = groupRealSeqBigDecimal.intValue() + 1;
+		String techId = (String) list1.get(0).get("tech_id");
+		String parentId = (String) list1.get(0).get("parent_id");
+
+		sql = "SELECT t1.id as group_id,t3.id as area_id1, t2.* FROM t_co_technics_route_group t1 " +
+				"LEFT JOIN t_co_group t2 on t1.group_code = t2.group_code " +
+				"LEFT JOIN t_co_area t3 on t3.group_code = t2.group_code " +
+				"WHERE t1.tech_id = ? AND t1.group_real_seq = ? AND t3.PARENT_ID = ?";
+		List<Map<String, Object>> list2 = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ techId, group_real_seq, parentId});
+
+		String groupId_2 = "";
+		String coAreaId = "";
+		String groupName_2 = "";
+		if (list2==null || list2.isEmpty() || ("N".equals((String)list2.get(0).get("is_dismantle")))){
+			map.put("code","2");
+			map.put("msg","失败，该条码的工序不属于拆分工序！");
+			map.put("batchNo",null);
+			return map;
+		}
+
+		//获取批次条码基础信息
+		sql = "SELECT \n" +
+				"  t.dept_id,\n" +
+				"\tt.data_auth,\n" +
+				"\tt4.NAME,\n" +
+				"\tt.report_time,\n" +
+				"\tt.pro_sn,\n" +
+				"\tt.ok_qty,\n" +
+				"\tt.report_user,\n" +
+				"\tt5.repair_status,\n" +
+				"\tt5.pro_lot,\n" +
+				"\tt1.mo_number,\n" +
+				"\tt3.id item_id,\n" +
+				"\tt3.item_code,\n" +
+				"\tt3.item_name \n" +
+				"FROM\n" +
+				"\tt_wip_tracking_lot t \n" +
+				"\tLEFT JOIN T_PM_MO_BASE t1 ON T.mo_id = t1.ID \n" +
+				"\tLEFT JOIN T_co_bom t2 ON t1.model_code_id = t2.ID \n" +
+				"\tLEFT JOIN t_co_item t3 ON t2.item_code_id = t3.ID \n" +
+				"\tLEFT JOIN n2admin.sy_user t4 ON t.report_user = t4.ID \n" +
+				"\tLEFT JOIN t_wip_tracking t5 on t.pro_sn = t5.pro_sn\n" +
+				"WHERE\n" +
+				"\tt.pro_sn = ? ";
+		list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
+		if (list==null || list.isEmpty()){
+			map.put("code","2");
+			map.put("msg","失败，获取批次信息为空！");
+			map.put("batchNo",null);
+			return map;
+		}
+		for (int i = 0; i < okQty; i++) {
+			String sn;
+			String itemId = list.get(0).get("item_id").toString();
+			String itemCode = list.get(0).get("item_code").toString();
+			String ruleParam = "M_PARAM:'" + itemId;
+//            String ruleId = "a257401cc3334c05ada1febae4529baa";
+//            //根据规则ID生成SN
+//            Map<String, Object> rulelist = new GetSnService().getSnByConfigureId(ruleId, ruleParam, "1", userPrincipal.getUserId(),
+//                    userPrincipal.getDataAuth());
+//            String errMsg = String.valueOf(rulelist.get("errmsg"));
+//            if (StrKit.isNotBlank(errMsg)) {
+//                log.error("[电测获取条码接口-----条码生成异常：]---------------》errMsg:"+errMsg);
+//                map.put("code","2");
+//                map.put("msg","失败，生成条码异常。异常原因："+errMsg);
+//                map.put("batchNo",null);
+//                return map;
+//            } else {
+//                List<String> rules = (List<String>) rulelist.get("list");
+//                sn = rules.get(0);
+//            }
+
+			//修改流水号，每天重新计算
+			//查询今天产品电测数量
+			String sql3 = "select * from t_sc_em_print where " +
+					"DATE(create_time) = ? and item_code = ? order by create_time DESC limit 1;";
+			List <Map<String, Object>>  printList = ServiceFacade.getDaoSupport().queryForMapList(sql3, new Object[] {LocalDate.now(), itemCode});
+			String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+			//截取后四位数
+			if (printList.size() != 0) {
+				String old_pro_sn = printList.get(0).get("em_sn").toString();
+				int lastFour = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
+				String packNum_1 = String.format("%04d", lastFour + 1 % 10000);
+				sn = itemCode + ' ' + today + "-HR" + packNum_1;
+			} else {
+				String newLastFive = "0001";
+				sn = itemCode + ' ' + today + "-HR" + newLastFive;
+			}
+
+
+			int itemCodeLen = itemCode.length()+1;
+			String serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
+
+			//组装基础信息
+			ScElectricalMeasurementPrint emPrint = new ScElectricalMeasurementPrint();
+			emPrint.setId(SyncBase.GetUUid());
+			emPrint.setDeptId(userPrincipal.getDeptId());
+			emPrint.setCreateUser(userPrincipal.getUserId());
+			emPrint.setCreateTime(new Date());
+			emPrint.setDataAuth(userPrincipal.getDataAuth());
+			emPrint.setDataVersion(0L);
+			emPrint.setBatchNo(batchNo);
+			emPrint.setItemCode(itemCode);
+			emPrint.setEmSn(sn);
+			emPrint.setVersion(version);
+			emPrint.setSerialNumber(serialNumber);
+			emPrint.setTemplateId(templateId);
+			emPrint.setSerialNumber(serialNumber);
+			emPrint.setDeviceNo(deviceNo);
+			//保存
+			ServiceFacade.getDaoSupport().insert(emPrint);
+
+			//拆标签产品自动过站
+			groupId_2 = (String) list2.get(0).get("group_id");
+			coAreaId = (String) list2.get(0).get("area_id1");
+			groupName_2 = (String) list2.get(0).get("group_name");
+			LOGGER.info("[电测获取条码接口-----group_id:"+groupId_2);
+			LOGGER.info("[电测获取条码接口-----area_id1:"+coAreaId);
+			LOGGER.info("[电测获取条码接口-----groupName_2:"+groupName_2);
+
+			WipTrackingLot lot = new WipTrackingLot();
+			lot.setMoId(String.valueOf(list1.get(0).get("mo_id")));
+			lot.setGroupId(groupId_2);
+			lot.setGroupName(String.valueOf(groupName_2));
+			lot.setWorkStationId(coAreaId);
+			lot.setProSn(sn);
+			lot.setReportUser(userPrincipal.getUserId());
+			lot.setWorkTimes(new BigDecimal("0"));
+			lot.setOkQty(new BigDecimal("1"));
+			lot.setRemark("对标标签");
+			LOGGER.info("[电测获取条码接口-----lot:"+lot);
+
+			SaveElectricalTestDataImpl saveImpl = new SaveElectricalTestDataImpl();
+			saveImpl.saveTracking(lot);
+
+		}
+		//结束批次码流程
+//        sql = "UPDATE t_wip_tracking SET route_end = 'Y' WHERE pro_sn = ? ";
+//        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{ batchNo });
+
+		map.put("code","1");
+		map.put("msg","生成成功");
+		map.put("batchNo",batchNo);
+		map.put("data",list);
+		return map;
 //		String moNumber = "FK20250903059-03001";
 //		String tacticsId = "5a46fe2df70a492ca1dce416013502ea";
 //
@@ -70,7 +273,7 @@ public class TestController {
 //			return "NG:未关联包装策略";
 //		}
 
-return 1111;
+//return 1111;
 
 
 
