@@ -61,7 +61,7 @@ public class SaveElectricalJlmDataImpl implements IHttpService<Object> {
 				String testResult = content.getString("test_result");
 				testResult = "PASS".equals(testResult)?"OK":"NG";
 				SaveElectricalTestDataImpl saveElectricalTestData = new SaveElectricalTestDataImpl();
-				saveElectricalTestData.isVoltage(emSn, testResult);
+				saveElectricalTestData.isVoltage(emSn, testResult, "b31133835e4c428da4e889506626bcec");
 			}
 
 			ServiceFacade.getDaoSupport().insertBatch(list);

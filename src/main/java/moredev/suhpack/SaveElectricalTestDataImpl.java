@@ -86,7 +86,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				// 检验是否需要电测过站
 				String emSn = content.getString("COUNTER");
 				String testResult = content.getString("TestResult");
-				isVoltage(emSn, testResult);
+				isVoltage(emSn, testResult, "9bcd35c44e074006a8d1e15e509f518c");
 			}
 
 			ServiceFacade.getDaoSupport().insertBatch(list);
@@ -107,7 +107,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @param emSn 2025-09-26
 	 * @return
 	 */
-	public boolean isVoltage(String emSn, String testResult) {
+	public boolean isVoltage(String emSn, String testResult, String userId) {
 		LOGGER.info("[进入验证是否需要电测接口] emSn:------------------》" + emSn);
 
 		// testResult：OK或者NG
@@ -161,7 +161,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				if (group_name.contains("电测")
 						|| (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
 					singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id,
-							last_area_id);
+							last_area_id, userId);
 				}
 			}
 		}
@@ -179,7 +179,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	 * @return
 	 */
 	public Map<String, Object> singlePassProce(String sn, String testResult, List<Map<String, Object>> list,
-			String group_id, String area_id, String area_sn, String last_group_id, String last_area_id) {
+			String group_id, String area_id, String area_sn, String last_group_id, String last_area_id, String user_id) {
 		LOGGER.info("[单条电测过站接口] sn: ------------------》" + sn);
 		LOGGER.info("[单条电测过站接口] testResult: ------------------》" + testResult);
 		LOGGER.info("[单条电测过站接口] list: ------------------》" + list);
@@ -216,7 +216,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		lot.setGroupName(String.valueOf(list.get(0).get("group_name")));
 		lot.setWorkStationId(area_id);
 		lot.setProSn(sn);
-		lot.setReportUser("92cb9e0ea164219de0530c05a0bec331");
+		lot.setReportUser(user_id);
 		lot.setWorkTimes(new BigDecimal("0"));
 		lot.setRemark("电测");
 

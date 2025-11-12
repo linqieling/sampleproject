@@ -520,7 +520,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                         if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0)) {
                             SaveElectricalTestDataImpl saveElectricalTestData = new SaveElectricalTestDataImpl();
 
-                            saveElectricalTestData.singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id);
+                            saveElectricalTestData.singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id, last_area_id, "5a11b46df9e345338c495309bc06ab45");
                         }
 
 
