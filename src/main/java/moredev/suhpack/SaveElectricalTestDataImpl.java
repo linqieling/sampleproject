@@ -4,7 +4,9 @@ import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.more.fw.api.http.IHttpServiceContext;
 import com.more.fw.api.http.IHttpService;
+import com.more.fw.api.mvc.context.HttpRequestContextHolder;
 import com.more.fw.api.orm.DaoSupport;
+import com.more.fw.api.security.UserPrincipal;
 import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStatistic;
 import moredev.suhclass.equipment.model.entity.ScHbEm;
 import com.more.fw.api.result.Result;
@@ -385,9 +387,18 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		ProductWorkReportDaoImpl productWorkReportDaoImpl = new ProductWorkReportDaoImpl();
 		SaveElectricalMeasurementImpl saveElectricalMeasurementImpl = new SaveElectricalMeasurementImpl();
 		String remark = trackingLot.getRemark();
+		String userId = trackingLot.getReportUser();
 
 		String dataAuth = "FA174AFF136D496A87B65443D22357E3";
 		Map<String, Object> resMap = new HashMap<String, Object>();
+
+		String userSql="SELECT * FROM sy_user WHERE ID=?";
+		List<Map<String, Object>> userList=ServiceFacade.getDaoSupport().queryForMapList(userSql,new Object[] {userId});
+
+		String loginName = "admin";
+		if (userList!=null && userList.size()>0) {
+			loginName = userList.get(0).get("login_name").toString();
+		}
 
 		// 校验总数量不能超过前道工序报工良品总数量
 		Map<String, Object> groupMap = productWorkReportDaoImpl.getGroupInfo(trackingLot.getMoId(),
@@ -424,7 +435,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		String moNumber = "";
 		if (sMap2 != null && !sMap2.isEmpty()) {
 			moNumber = null == sMap2.get("MO_NUMBER") ? "" : sMap2.get("MO_NUMBER").toString();
-		} 
+		}
 
 		if (remark != "对标标签") {
 			String sql = "SELECT plan_qty FROM T_PM_MO_BASE WHERE ID = ?";
@@ -435,14 +446,20 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			BigDecimal tempNum = lastOkQtyTotal.subtract(scQtyTotal);
 			BigDecimal orderNum = planQty.subtract(scQtyTotal);
 
-			if ((tempNum.compareTo(new BigDecimal(0)) == -1) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
-
-
-//				LOGGER.info("[当前工序过站数之和大于上一工序良品数之和]");
-//				resultMap.put("code","-1");
-//				resultMap.put("msg","当前工序过站数之和大于上一工序良品数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
-//				return resultMap;
+			if ((orderNum.compareTo(new BigDecimal(1)) == 0) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
+				//多余贴对标标签结束流程
+				if (!"".equals(lastGroupCode)) {
+					String sql1 = "UPDATE t_wip_tracking SET route_end = 'Y' WHERE group_code = ? AND mo_number = ? ";
+					ServiceFacade.getDaoSupport().executeSQL(sql1, new Object[]{lastGroupCode, moNumber});
+				}
 			}
+
+//			if ((tempNum.compareTo(new BigDecimal(0)) == -1) || (orderNum.compareTo(new BigDecimal(0)) == -1)) {
+//				LOGGER.info("[当前工序过站数之和大于计划数之和]");
+//				resultMap.put("code","-1");
+//				resultMap.put("msg","当前工序过站数之和大于计划数之和"+ lastOkQtyTotal + "//" + scQtyTotal);
+//				return resultMap;
+//			}
 		}
 
 		// 保存过站信息
@@ -455,7 +472,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 		// 判断需要上道工序产品（电测）还是批次（拆标签）
 		if (remark == "对标标签" || remark == "批次") {
 			Map<String, Object> resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, trackingLot.getProSn(),
-					trackingLot.getWorkStationId(), workStationSn, "admin", "zh_CN", moNumber,
+					trackingLot.getWorkStationId(), workStationSn, loginName, "zh_CN", moNumber,
 					trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(), trackingLot.getErrorCode(), "",
 					trackingLot.getNgQty() + "", "", "", "");
 			String res = StrKit.toString(resArr.get("RES"));
@@ -468,7 +485,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 
 		} else {
 			String res = saveElectricalMeasurementImpl.passSaveSnAct(dataAuth, trackingLot.getProSn(),
-					trackingLot.getWorkStationId(), workStationSn, "admin", "zh_CN", moNumber, "N",
+					trackingLot.getWorkStationId(), workStationSn, loginName, "zh_CN", moNumber, "N",
 					trackingLot.getGroupId(), trackingLot.getErrorCode());
 
 			// 原系统逻辑没有单根维修，维修记录wip_detail重复记录，需要删掉
