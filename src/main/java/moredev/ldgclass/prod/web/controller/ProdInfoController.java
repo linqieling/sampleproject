@@ -56,4 +56,36 @@ public class ProdInfoController {
 		Map<String, Object> resMap = prodInfoDao.updateProjectDevice(userPrincipal, map);
 		return Result.success(resMap);
 	}
+
+	/**
+	* 模具上线
+	* @return
+	*/
+	@PostMapping("/saveFeed")
+	public Response saveFeedingAndMold(@RequestBody Map<String, Object> map) throws Exception {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		Map<String, Object> resMap = prodInfoDao.saveFeedingAndMold(userPrincipal, map);
+		return Result.success(resMap);
+	}
+
+	/**
+	* 模具下线
+	* @return
+	*/
+	@PostMapping("/offlineMold")
+	public Response offlineMold(@RequestBody Map<String, Object> map) throws Exception {
+		Map<String, Object> resMap = prodInfoDao.offlineMold(map);
+		return Result.success(resMap);
+	}
+
+	/**
+	* 自动机换型上料
+	* @return
+	*/
+	@PostMapping("/changeFeeding")
+	public Response changeFeeding(@RequestBody Map<String, Object> map) throws Exception {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		Map<String, Object> resMap = prodInfoDao.saveZdjChangeFeeding(userPrincipal, map);
+		return Result.success(resMap);
+	}
 }

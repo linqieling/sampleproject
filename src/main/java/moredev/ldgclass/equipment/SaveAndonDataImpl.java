@@ -228,13 +228,19 @@ public class SaveAndonDataImpl implements IHttpService<Object> {
 
 			AndonInfo andonInfo = new AndonInfo();
 			andonInfo.setId(id);
-			andonInfo.setEndTime(nowData);
-			andonInfo.setEditUser("92cb9e0ea164219de0530c05a0bec331");
-			andonInfo.setEditTime(nowData);
-			andonInfo.setTotalTime(minutesDecimal);
-			andonInfo.setAndonType(andonTypeStr);
 
-			ServiceFacade.getDaoSupport().update(andonInfo);
+			// 分钟数小于2分钟，则删除该条数据
+			if (minutesDecimal.compareTo(new BigDecimal("1.0")) < 0) {
+				ServiceFacade.getDaoSupport().delete(andonInfo);
+			} else {
+				// 否则更新该条数据
+				andonInfo.setEndTime(nowData);
+				andonInfo.setEditUser("92cb9e0ea164219de0530c05a0bec331");
+				andonInfo.setEditTime(nowData);
+				andonInfo.setTotalTime(minutesDecimal);
+				andonInfo.setAndonType(andonTypeStr);
+				ServiceFacade.getDaoSupport().update(andonInfo);
+			}
 
 			// 提交事务
 			transactionManager.commit(transactionStatus);

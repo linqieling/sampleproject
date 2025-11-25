@@ -112,7 +112,7 @@ public class SyncWorkOrder extends SyncBase implements Job {
             projectBase = new PmProjectBase();
             String projectNo = String.valueOf(item.get(1));
             // 工单号以TZ结尾，跳过
-            if (projectNo.endsWith("TZ")) continue;
+            // if (projectNo.endsWith("TZ")) continue;
 
             String oldId = getOldId(tableName,"project_no",projectNo);
             int forType = type;
@@ -130,10 +130,12 @@ public class SyncWorkOrder extends SyncBase implements Job {
              }
             String itemId = getOldId("t_co_item","item_code",String.valueOf(item.get(2)));
 //            String factoryFloorId = getOldId("t_co_item","item_code",);
+            //LOGGER.info("【工单同步定时任务】：projectNo---------------------》："+projectNo);
+            //LOGGER.info("【工单同步定时任务】：area_name---------------------》："+String.valueOf(item.get(9)));
             String sql = "SELECT id FROM t_co_area WHERE area_type = '0' and area_name = ? ";
             List<Map<String,Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{String.valueOf(item.get(9))});
+            //LOGGER.info("【工单同步定时任务】：list---------------------》："+list);
             String factoryFloorId = list.get(0).get("id").toString();
-
             projectBase.setId(id);
             projectBase.setDeptId(deptId);
             projectBase.setCreateUser(createUser);

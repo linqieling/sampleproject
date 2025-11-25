@@ -41,6 +41,8 @@ public class AndonInfoDao {
         andonInfo.setCreateTime(new Date());
         andonInfo.setDataAuth(userPrincipal.getDataAuth());
         andonInfo.setDataVersion(Long.valueOf("0"));
+        andonInfo.setSource("1");
+        andonInfo.setGroupId(map.get("groupId") != null ? String.valueOf(map.get("groupId")) : null);
 
         daoSupport.insert(andonInfo);
 

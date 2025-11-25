@@ -11,7 +11,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：产品过站详情虚拟表模型
  * @author lql
- * 2025-11-06
+ * 2025-11-12
  */
 @BussVirtualTable
 @DataVersion
@@ -276,11 +276,41 @@ public class T0mbxpd52d2z {
 	@JsonProperty("createUserName")
 	private String createUserName;
 	/**
-	* CB_ITEM_CODE
+	* 物料代码
 	*/
 	@BussVirtualColumn(alias = "CB_ITEM_CODE")
 	@JsonProperty("cbItemCode")
 	private String cbItemCode;
+	/**
+	* 计划数量
+	*/
+	@BussVirtualColumn(alias = "PLAN_QTY")
+	@JsonProperty("planQty")
+	private BigDecimal planQty;
+	/**
+	* 工单状态
+	*/
+	@BussVirtualColumn(alias = "STATUS")
+	@JsonProperty("status")
+	private String status;
+	/**
+	* 产出数量
+	*/
+	@BussVirtualColumn(alias = "OUTPUT_QTY")
+	@JsonProperty("outputQty")
+	private BigDecimal outputQty;
+	/**
+	* 投入数量
+	*/
+	@BussVirtualColumn(alias = "INPUT_QTY")
+	@JsonProperty("inputQty")
+	private BigDecimal inputQty;
+	/**
+	* 车间
+	*/
+	@BussVirtualColumn(alias = "AREA_NAME")
+	@JsonProperty("areaName")
+	private String areaName;
 
 	public String getId() {
 		return this.id;
@@ -632,6 +662,46 @@ public class T0mbxpd52d2z {
 
 	public void setCbItemCode(String cbItemCode) {
 		this.cbItemCode = cbItemCode;
+	}
+
+	public BigDecimal getPlanQty() {
+		return this.planQty;
+	}
+
+	public void setPlanQty(BigDecimal planQty) {
+		this.planQty = planQty;
+	}
+
+	public String getStatus() {
+		return this.status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
+
+	public BigDecimal getOutputQty() {
+		return this.outputQty;
+	}
+
+	public void setOutputQty(BigDecimal outputQty) {
+		this.outputQty = outputQty;
+	}
+
+	public BigDecimal getInputQty() {
+		return this.inputQty;
+	}
+
+	public void setInputQty(BigDecimal inputQty) {
+		this.inputQty = inputQty;
+	}
+
+	public String getAreaName() {
+		return this.areaName;
+	}
+
+	public void setAreaName(String areaName) {
+		this.areaName = areaName;
 	}
 
 

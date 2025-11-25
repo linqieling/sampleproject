@@ -80,7 +80,8 @@ public class SyncPurchaseOrder extends SyncBase implements Job {
                 listInfo.addAll(lists);
                 pageIdx++;
             }while (lists != null && lists.size() > 0);
-            savePurchaseOrder(listInfo,type);
+
+            (listInfo,type);
         }catch (Exception e){
             LOGGER.error("【采购订单同步定时任务】：采购订单同步失败，失败报错："+ printError(e));
             throw new JobExecutionException(e.getMessage());

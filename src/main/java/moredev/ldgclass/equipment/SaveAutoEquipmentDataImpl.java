@@ -354,7 +354,7 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 	 * @param lotNo
 	 * @param moNo
 	 */
-	private void postZdjFinishWorkOrder(String lotNo, String moNo) {
+	public void postZdjFinishWorkOrder(String lotNo, String moNo) {
 		// 查询工单信息是否绑定设备
 		String sql = "SELECT dv.device_sn\n" +
 				"FROM t_pm_mo_base mb\n" +

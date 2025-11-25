@@ -1288,7 +1288,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 	 * @param map
 	 * @return
 	 */
-	private void postAutoMachineApi(Map<String, Object> map) {
+	public void postAutoMachineApi(Map<String, Object> map) {
 		String groupCode = map.get("groupCode").toString();
 
 		// 查询工序名称
