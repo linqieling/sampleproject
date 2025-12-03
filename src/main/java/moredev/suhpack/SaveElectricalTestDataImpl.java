@@ -27,7 +27,7 @@ import java.util.*;
  *
  * 保存电测信息
  * 
- * @author 李帝光 2025-07-29
+ * @author 李帝光 2025-07-29 
  */
 @RestController
 public class SaveElectricalTestDataImpl implements IHttpService<Object> {
@@ -38,7 +38,7 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	public Object exeFunc(IHttpServiceContext context) {
 		Map<String, Object> resultMap = new HashMap<String, Object>();
 		String dataList = context.parseRequestBodyAsJson();
-		// 数据库事务
+		// 数据库事务  
 		JdbcTransactionManager transactionManager = null;
 		JdbcTransactionStatus transactionStatus = null;
 		try {
@@ -156,16 +156,19 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				LOGGER.info("[保存汇博电测信息接口] last_group_id: ------------------》" + last_group_id);
 				LOGGER.info("[保存汇博电测信息接口] last_area_id: ------------------》" + last_area_id);
 
+				if (group_name.contains("包装")) {
+					return true;
+				}
+
 				// 检测当前工序是电测或者电测重测并且是OK
 //				String sql2 = "SELECT * FROM t_wip_tracking WHERE pro_sn = ? AND group_id = ? AND ng_qty = 1";
 				String sql2 = "SELECT * FROM t_wip_tracking t "
 						+ "LEFT JOIN t_co_technics_route_group t2 ON t2.id = t.group_id "
-						+ "WHERE t.pro_sn = ? AND t.group_id = ? AND t.ng_qty = 1 AND t2.group_name LIKE '%电测%'";
+						+ "WHERE t.pro_sn = ? AND t.group_id = ? AND t.ng_qty = 1 AND t2.group_name LIKE '%电测%'  AND repair_status = '1' ";
 				List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2,
 						new Object[] { emSn, last_group_id });
 
-				if (group_name.contains("电测")
-						|| (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
+				if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
 					singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id,
 							last_area_id, userId);
 				}
@@ -359,7 +362,8 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 
 		// 删除待维修记录并将状态改回正常
 //		sql = "UPDATE t_wip_tracking SET pro_qty = 1,error_flag='0',repair_status='-1',ng_qty = 0 WHERE pro_sn = ? ";
-		sql = "UPDATE t_wip_tracking SET error_flag='0',repair_status='-1' WHERE pro_sn = ? ";
+//		sql = "UPDATE t_wip_tracking SET error_flag='0',repair_status='-1' WHERE pro_sn = ? ";
+		sql = "UPDATE t_wip_tracking SET error_flag='0',repair_status='-1' ,ng_qty = 0 WHERE pro_sn = ? ";
 		ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] { sn });
 		group_id = last_group_id;
 
