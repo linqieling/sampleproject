@@ -52,6 +52,7 @@ public class InventorySummaryQueryHandler extends AbstractQueryHandlerAdapter {
 	String lightDoc = "";
 	String itemModel = "";
 	String packFirst = "";
+    String packSecond = "";
 	String itemLot = "";
 
 	String instockTime = "";
@@ -237,10 +238,18 @@ public class InventorySummaryQueryHandler extends AbstractQueryHandlerAdapter {
 		if (itemModelValues != null) {
 			itemModel = itemModelValues.getValue().toString();
 		}
-		QueryFilterValue packFirstValues = queryBean.getFirstFilterValue("packFirst");
+    QueryFilterValue packFirstValues = queryBean.getFirstFilterValue("packFirst");
 		if (packFirstValues != null) {
 			packFirst = packFirstValues.getValue().toString();
 		}
+      
+		QueryFilterValue packSecondValues = queryBean.getFirstFilterValue("packSecond");
+		if (packSecondValues != null) {
+			packSecond = packSecondValues.getValue().toString();
+		}
+      
+   
+      
 		QueryFilterValue itemLotValues = queryBean.getFirstFilterValue("itemLot");
 		if (itemLotValues != null) {
 			itemLot = itemLotValues.getValue().toString();
@@ -527,9 +536,14 @@ public class InventorySummaryQueryHandler extends AbstractQueryHandlerAdapter {
 			if (sss.indexOf("\"viewTwsStockDetail\".ITEM_MODEL") > 0) {
 				where = where + " AND ted.ITEM_MODEL like \'%" + itemModel + "%\'";
 			}
-//			if (sss.indexOf("\"viewTwsStockDetail\".PACK_FIRST") > 0) {
-//				where = where + " AND t.PACK_FIRST like \'%" + packFirst + "%\'";
-//			}
+			if (sss.indexOf("\"viewTwsStockDetail\".PACK_FIRST") > 0) {
+				where = where + " AND t.PACK_FIRST like \'%" + packFirst + "%\'";
+			}
+        
+      if (sss.indexOf("\"viewTwsStockDetail\".PACK_SECOND") > 0) {
+				where = where + " AND t.PACK_SECOND like \'%" + packSecond + "%\'";
+			}
+        
 			if (sss.indexOf("\"viewTwsStockDetail\".ITEM_LOT") > 0) {
 				where = where + " AND t.ITEM_LOT like \'%" + itemLot + "%\'";
 			}

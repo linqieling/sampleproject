@@ -36,21 +36,18 @@ public class KskPrintDao {
         String kskNo = map.get("kskNo").toString();
         String supNo = map.get("supNo").toString();
         String packageNo = map.get("packageNo").toString();
-        int qty = Integer.parseInt(map.get("qty").toString());
+        String qty = map.get("qty").toString();
         String itemId = map.get("item").toString();
 
         // 查询packageNo是否存在
         // 查询packageNo是否存在
-        String sql = "select count(1) from t_ksk_label_print where package_no = ?";
+        String sql = "select count(1) from t_ksk_label_print where package_no_scan = ?";
         long count = daoSupport.queryForLong(sql, new Object[]{packageNo});
         if(count > 0){
             resMap.put("code","0");
-            resMap.put("msg", "随机码重复！");
+            resMap.put("msg", "KSK条码重复！");
             return resMap;
         }
-
-        // qtyStr Q+字符串qty
-        String qtyStr = "Q" + String.valueOf(qty);
 
         // 保存打印信息
         KskLabelPrint kskLabelPrint = new KskLabelPrint();
@@ -59,23 +56,208 @@ public class KskPrintDao {
         kskLabelPrint.setCreateUser(userPrincipal.getUserId());
         kskLabelPrint.setDataAuth(userPrincipal.getDataAuth());
 
-        kskLabelPrint.setDeliveryNo(deliveryNo);
-        kskLabelPrint.setKskCode(kskNo);
-        kskLabelPrint.setSupplierNo(supNo);
-        kskLabelPrint.setPackageNo(packageNo);
-        kskLabelPrint.setQty(new BigDecimal(qty));
-        kskLabelPrint.setDeliveryNoScan("N"+deliveryNo);
-        kskLabelPrint.setKskCodeScan("P"+kskNo);
-        kskLabelPrint.setSupplierNoScan("V"+supNo);
-        kskLabelPrint.setPackageNoScan("S"+packageNo);
-        kskLabelPrint.setQtyScan(qtyStr);
+//        kskLabelPrint.setDeliveryNo(deliveryNo);
+//        kskLabelPrint.setKskCode(kskNo);
+//        kskLabelPrint.setSupplierNo(supNo);
+//        kskLabelPrint.setPackageNo(packageNo);
+//        kskLabelPrint.setQty(new BigDecimal(qty));
+        kskLabelPrint.setDeliveryNoScan(deliveryNo);
+        kskLabelPrint.setKskCodeScan(kskNo);
+        kskLabelPrint.setSupplierNoScan(supNo);
+        kskLabelPrint.setPackageNoScan(packageNo);
+        kskLabelPrint.setQtyScan(qty);
         kskLabelPrint.setItem(itemId);
+        kskLabelPrint.setTotalId("1111");
 
         daoSupport.insert(kskLabelPrint);
 
         resMap.put("code","1");
         resMap.put("data", packageNo);
         resMap.put("msg", "保存成功");
+        return resMap;
+    }
+
+    // 总箱生成子箱打印信息
+    public Map<String, Object> saveKskChild(UserPrincipal userPrincipal, Map<String, Object> map) throws Exception {
+        Map<String, Object> resMap = new HashMap<String, Object>();//response
+
+        // 查询未生成子箱的ksk信息
+        String sql = "select id, delivery_no, ksk_code, qty, supplier_no_scan, item, sum_qty " +
+                "from t_ksk_label_print " +
+                "where total_id is null and is_split = '0'" +
+                "order by create_time";
+        List<Map<String, Object>> sqlMapList = daoSupport.queryForMapList(sql, new Object[]{});
+        if (sqlMapList == null || sqlMapList.isEmpty()) {
+            resMap.put("code", "1");
+            return resMap;
+        }
+
+        // 查询今天最大的流水号
+        sql = "select package_no_scan from t_ksk_label_print " +
+                "where total_id is not null and DATE(create_time) = ? and total_id != '1111' " +
+                "order by create_time desc, package_no_scan desc limit 1";
+        Map<String, Object> sqlMap = daoSupport.queryForMap(sql, new Object[]{LocalDate.now()});
+
+        String lastNum = "001";
+
+        // 格式化今天的日期"251121"
+        String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+        today = today.substring(2);
+
+        if(sqlMap != null && !sqlMap.isEmpty()){
+            // 取最后三位数字，并+1
+            String lastSn = sqlMap.get("package_no_scan").toString();
+            lastNum = lastSn.substring(lastSn.length() - 3);
+            lastNum = String.format("%03d", Integer.parseInt(lastNum) + 1 % 1000);
+        }
+        String packageNoScan = today + lastNum;
+
+        String firstSn;
+        String lastSn;
+
+
+        List<KskLabelPrint> kskList = new ArrayList<KskLabelPrint>();
+        // 遍历查询结果，生成子箱打印信息
+        for (Map<String, Object> map1 : sqlMapList) {
+            firstSn =  "S" + packageNoScan;
+
+            String totalId = map1.get("id").toString();
+            String deliveryNo = map1.get("delivery_no").toString();
+            String kskCode = map1.get("ksk_code").toString();
+            String qty = map1.get("qty").toString();
+            String supplierNo = map1.get("supplier_no_scan").toString();
+            String item = map1.get("item").toString();
+            String sumQty = map1.get("sum_qty").toString();
+
+            // 计算箱数,向上取整
+            int boxNum = (Integer.parseInt(sumQty) + Integer.parseInt(qty) - 1) / Integer.parseInt(qty);
+            // 计算尾数
+            int endNum = Integer.parseInt(sumQty) % Integer.parseInt(qty);
+
+            // 循环，除了最后一箱，都生成子箱打印信息
+            for(int i = 0; i < boxNum - 1; i++) {
+                KskLabelPrint kskLabelPrint = new KskLabelPrint();
+                kskLabelPrint.setId(SyncBase.GetUUid());
+                kskLabelPrint.setCreateTime(new Date());
+                kskLabelPrint.setCreateUser(userPrincipal.getUserId());
+                kskLabelPrint.setDataAuth(userPrincipal.getDataAuth());
+
+                kskLabelPrint.setDeliveryNoScan("N" + deliveryNo);
+                kskLabelPrint.setKskCodeScan("P" + kskCode);
+                kskLabelPrint.setSupplierNoScan(supplierNo);
+                kskLabelPrint.setPackageNoScan("S" + packageNoScan);
+                kskLabelPrint.setQtyScan("Q" + qty);
+                kskLabelPrint.setItem(item);
+                kskLabelPrint.setTotalId(totalId);
+
+                kskList.add(kskLabelPrint);
+
+                // 更新下一箱条码
+                lastNum = String.format("%03d", Integer.parseInt(lastNum) + 1 % 1000);
+                packageNoScan = today + lastNum;
+            }
+
+            // 最后一箱
+            lastSn = "S" + packageNoScan;
+            if(endNum == 0) {
+                endNum = Integer.parseInt(qty);
+            }
+            KskLabelPrint kskLabelPrint = new KskLabelPrint();
+            kskLabelPrint.setId(SyncBase.GetUUid());
+            kskLabelPrint.setCreateTime(new Date());
+            kskLabelPrint.setCreateUser(userPrincipal.getUserId());
+            kskLabelPrint.setDataAuth(userPrincipal.getDataAuth());
+
+            kskLabelPrint.setDeliveryNoScan("N" + deliveryNo);
+            kskLabelPrint.setKskCodeScan("P" + kskCode);
+            kskLabelPrint.setSupplierNoScan(supplierNo);
+            kskLabelPrint.setPackageNoScan("S" + packageNoScan);
+            kskLabelPrint.setQtyScan("Q" + endNum);
+            kskLabelPrint.setItem(item);
+            kskLabelPrint.setTotalId(totalId);
+
+            kskList.add(kskLabelPrint);
+
+            // 更新主箱打印信息
+            sql = "update t_ksk_label_print set is_split = '1', sn_range = ? where id = ?";
+            daoSupport.executeSQL(sql, new Object[]{firstSn + "-" + lastSn, totalId});
+
+            // 更新下一箱条码
+            lastNum = String.format("%03d", Integer.parseInt(lastNum) + 1 % 1000);
+            packageNoScan = today + lastNum;
+        }
+        daoSupport.insertBatch(kskList);
+
+
+
+        resMap.put("code", "1");
+        resMap.put("msg", "成功");
+        return resMap;
+    }
+
+    // ksk扫描出库,ksk绑定翼连条码
+    public Map<String, Object> saveKskToFlSn(UserPrincipal userPrincipal, Map<String, Object> map) throws Exception {
+        Map<String, Object> resMap = new HashMap<String, Object>();//response
+        String kskPackageNo = map.get("kskSn") != null ? map.get("kskSn").toString() : "";
+        String flSn = map.get("flSn") != null ? map.get("flSn").toString() : "";
+
+        if (kskPackageNo.isEmpty() || flSn.isEmpty()){
+            resMap.put("code","2");
+            resMap.put("msg", "KSK条码或翼连条码不能为空！");
+            return resMap;
+        }
+
+        // 查询kskPackageNo是否存在
+        String sql = "select id, item, fl_sn from t_ksk_label_print where package_no_scan = ?";
+        Map<String, Object> sqlMap = daoSupport.queryForMap(sql, new Object[]{kskPackageNo});
+        if(sqlMap == null || sqlMap.isEmpty()){
+            resMap.put("code","2");
+            resMap.put("msg", "KSK条码不存在！");
+            return resMap;
+        }
+        // 判断fl_sn是否为空
+        if(sqlMap.get("fl_sn") != null){
+            resMap.put("code","2");
+            resMap.put("msg", "重复扫描！");
+            return resMap;
+        }
+
+        String kskId = sqlMap.get("id").toString();
+        String item_code = sqlMap.get("item").toString();
+
+        // 判断flSn是否包含item_code
+        if(!flSn.contains(item_code)){
+            resMap.put("code","2");
+            resMap.put("msg", "翼连条码未包含料号！");
+            return resMap;
+        }
+
+        // 更新kskLabelPrint
+        KskLabelPrint kskLabelPrint = new KskLabelPrint();
+        kskLabelPrint.setId(kskId);
+        kskLabelPrint.setEditTime(new Date());
+        kskLabelPrint.setEditUser(userPrincipal.getUserId());
+        kskLabelPrint.setFlSn(flSn);
+
+        daoSupport.update(kskLabelPrint);
+
+        resMap.put("code","1");
+        resMap.put("msg", "扫描成功！");
+        return resMap;
+    }
+
+    // 删除ksk打印信息
+    public Map<String, Object> delKskPrint(UserPrincipal userPrincipal, Map<String, Object> map) throws Exception {
+        Map<String, Object> resMap = new HashMap<String, Object>();//response
+
+        String totalId = map.get("total_id").toString();
+
+        // 删除kskLabelPrint
+        String sql = "delete from t_ksk_label_print where total_id = ?";
+        daoSupport.executeSQL(sql, new Object[]{totalId});
+
+        resMap.put("code","1");
+        resMap.put("msg", "删除成功！");
         return resMap;
     }
 

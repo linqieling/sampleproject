@@ -20,6 +20,8 @@ import java.util.Map;
 
 import com.more.fw.api.enums.MapKeyCaseType;
 import com.more.fw.api.http.IHttpService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 单据作业明细单据明细信息
@@ -28,6 +30,8 @@ import com.more.fw.api.http.IHttpService;
  * @Date 2022年10月9日
  */
 public class DocDetailInfo implements IHttpService<Object> {
+
+	private static final Logger logger = LoggerFactory.getLogger(DocList.class);
 
 	@Override
 	public Object exeFunc(IHttpServiceContext context) {
@@ -108,6 +112,10 @@ public class DocDetailInfo implements IHttpService<Object> {
 
 		Map<String, String> params = new HashMap<String, String>();
 		String sql = getSql(controlValue, docType, params, headTitle, dataAuth, docNo, itemCode, wmsArea,itemId);
+
+		logger.info("DJ50详情SQL: " + sql);
+		logger.info("DJ50详情参数: " + params);
+
 		if (StrKit.isNotBlank(sql)) {
 			list = daoSupport.queryForMapList(sql.toString(), params);
 		}
@@ -359,6 +367,43 @@ public class DocDetailInfo implements IHttpService<Object> {
 			headTitle.put("AREA_NAME", "仓库");
 			headTitle.put("RECEIVE_QTY", "报废数量");
 			break;
+			case "DJ50"://销售订单 
+				sql.append("SELECT " +
+						"t.id, " +
+						"t3.item_code, " +
+						"t.item_seq AS ITEM_SEQ, " +
+						"'' AS AREA_NAME, " + // 仅保留单行注释（换行后），或直接删除
+						"t.plan_num AS PLAN_QTY, " +
+						"t.receive_num AS RECEIVE_QTY, " +
+						"t3.item_name, " +
+						"t3.item_spec " +
+						"FROM t_sales_order_detail t " +
+						"LEFT JOIN t_sales_order t2 ON t.sales_id = t2.id AND t.data_auth = t2.data_auth " +
+						"LEFT JOIN t_co_item t3 ON t3.id = t.item_code_id AND t.data_auth = t3.data_auth " +
+						"WHERE 1=1 ");
+				if (StrKit.isNotBlank(itemCode)) {
+					sql.append(" AND t3.ITEM_CODE LIKE '%' || :itemCode || '%' ");
+					params.put("itemCode", itemCode);
+				}
+				if (StrKit.isNotBlank(itemId)) {
+					sql.append(" AND t.ID = :itemId ");
+					params.put("itemId", itemId);
+				}
+				sql.append(" AND t.data_auth = :DATA_AUTH " +
+						"AND t2.doc_no = :DOC_NO " +
+						"AND t2.doc_type = 'DJ50' " +
+						"ORDER BY t.ITEM_SEQ DESC ");
+				params.put("DATA_AUTH", dataAuth);
+				params.put("DOC_NO", docNo);
+				headTitle.put("ID", "ID");
+				headTitle.put("ITEM_SEQ", "项次"); 
+				headTitle.put("ITEM_CODE", "物料料号");
+				headTitle.put("PLAN_QTY", "计划数量");
+				headTitle.put("RECEIVE_QTY", "实际数量");
+				headTitle.put("AREA_NAME", "仓库");
+				headTitle.put("ITEM_NAME", "名称");
+				headTitle.put("ITEM_SPEC", "规格");
+				break;
 		default:
 			break;
 		}

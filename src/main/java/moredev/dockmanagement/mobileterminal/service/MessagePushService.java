@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.alibaba.fastjson.JSONObject;
 import com.more.fw.api.dict.model.DictData;
 import com.more.fw.api.orm.DaoSupport;
 import com.more.fw.api.orm.annotation.Column;
 import com.more.fw.common.tools.DateKit;
 import com.more.fw.common.tools.StrKit;
-import com.more.fw.instrument.json.JSONObject;
 import com.more.fw.sdk.ServiceFacade;
 
 import moredev.dockmanagement.baseinfo.model.entity.DockMessageTemplateBase;

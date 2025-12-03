@@ -31,7 +31,7 @@ public class DocList implements IHttpService<Object> {
 	private static final Logger logger = LoggerFactory.getLogger(DocList.class);
 	
 	@Override
-	public Object exeFunc(IHttpServiceContext context) {
+	public Object exeFunc(IHttpServiceContext context) { 
 		// 用户名
 		String name = context.getRequest().getParameter("name");
 		// 语言
@@ -42,7 +42,7 @@ public class DocList implements IHttpService<Object> {
 		String dataAuth = context.getRequest().getParameter("dataAuth");
 		// 仓库
 		String wmsArea = context.getRequest().getParameter("wmsArea");
-		// 单据类型
+		// 单据类型 
 		String docType = context.getRequest().getParameter("docType");
 		// 客户名称
 		String custName = context.getRequest().getParameter("custName");
@@ -137,7 +137,7 @@ public class DocList implements IHttpService<Object> {
 					"	CUST_NAME,\n" + 
 					"	T2.TYPE_NAME,   ");
 			if ("DJ11".equals(docType)){
-				sqlStr.append(" 	tcb.cb_item_code,tci.item_name,  ");
+				sqlStr.append(" 	tcb.cb_item_code,tci.item_name,  ");  
 			}
 			if ("DJ21".equals(docType)){
 				sqlStr.append(" 	A.ITEM_CODE cb_item_code,A.ITEM_NAME,  ");
@@ -198,7 +198,7 @@ public class DocList implements IHttpService<Object> {
 			}
 			
 			//新增单据类型为DJ21(完工制令单)时,不添加仓库筛选条件
-			if (StrKit.isNotEmpty(wmsArea) && StrKit.isNotBlank(wmsArea) && !docType.equals("DJ25") && !docType.equals("DJ21")) {
+			if (StrKit.isNotEmpty(wmsArea) && StrKit.isNotBlank(wmsArea) && !docType.equals("DJ25") && !docType.equals("DJ21") && !docType.equals("DJ50")) {
 				sqlStr.append(" AND (T.WH_CODE = :WH_CODE OR T.WH_CODE2 = :WH_CODE ) ");
 				params.put("WH_CODE", wmsArea);
 			}
@@ -256,11 +256,12 @@ public class DocList implements IHttpService<Object> {
 				sqlStr.append(" AND T.DOC_TYPE = :DOC_TYPE ");
 				params.put("DOC_TYPE", docType);
 			}
-			//新增单据类型为DJ21(完工制令单)时,不添加仓库筛选条件
-			if (StrKit.isNotEmpty(wmsArea) && StrKit.isNotBlank(wmsArea) && !docType.equals("DJ25") && !docType.equals("DJ21")) {
+			//新增单据类型为DJ21(完工制令单)、销售订单时,不添加仓库筛选条件
+			if (StrKit.isNotEmpty(wmsArea) && StrKit.isNotBlank(wmsArea) && !docType.equals("DJ25") && !docType.equals("DJ21") && !docType.equals("DJ50")) {
 				sqlStr.append(" AND (T.WH_CODE = :WH_CODE OR T.WH_CODE2 = :WH_CODE ) ");
 				params.put("WH_CODE", wmsArea);
 			}
+
 			sqlStr.append(" ) A  LEFT JOIN  T_WMS_DOC_TYPE T2 ON A.DOC_TYPE=T2.TYPE_SN  AND T2.DATA_AUTH=A.DATA_AUTH  GROUP BY CREATEDATE,ITEM_CODE,ITEM_NAME,DOC_STATUS,DOC_STATUS_NAME,A.DOC_NO,A.DOC_TYPE,PLAN_DATE,SUPPLIER_NAME,CUST_NAME,T2.TYPE_NAME ");
 			sqlStr.append(" ORDER BY CREATEDATE DESC  ");
 			List<Map<String, Object>> list = null;

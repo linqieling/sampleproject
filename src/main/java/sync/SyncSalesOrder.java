@@ -26,7 +26,7 @@ public class SyncSalesOrder extends SyncBase implements Job {
     
     private static final Logger LOGGER = LoggerFactory.getLogger(SyncSalesOrder.class);
 
-  //表名
+  //表名 
   final String tableName = "T_SALES_ORDER";
   //金蝶连接对象
   K3CloudApi client = new K3CloudApi();
@@ -34,7 +34,7 @@ public class SyncSalesOrder extends SyncBase implements Job {
   /**
    * ExecutionWorkContext 任务执行上下文
    *  Map<String,Object> params 传人参数
-   *  Object result 返回内容
+   *  Object result 返回内容  
    */
   @Override
   public void execute(ExecutionWorkContext context) throws JobExecutionException {
@@ -55,14 +55,14 @@ public class SyncSalesOrder extends SyncBase implements Job {
     try {
       do{
         int startPage = (pageIdx - 1) * pageSize;
-        StringBuffer sbf = new StringBuffer();
+        StringBuffer sbf = new StringBuffer(); 
         sbf.append("{ "); 
         sbf.append("\"FormId\":\"SAL_SaleOrder\",");
-        sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FDate,FCustId.FNumber,FMODIFYDATE,FCREATEDATE,FBusinessType,FCloseStatus,FSaleDeptId.FNumber,FSalerId.FNumber,FBillTypeID.FNumber\",");
+        sbf.append("\"FieldKeys\":\"FID,FBillNo,FDocumentStatus,FDate,FCustId.FNumber,FMODIFYDATE,FCREATEDATE,FBusinessType,FCloseStatus,FSaleDeptId.FNumber,FSalerId.FNumber\",");
         if (1==type){
           String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
 //          sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FDocumentStatus = 'C'\",");
-          sbf.append("\"FilterString\": \"FCREATEDATE >= '2024-01-01 00:00:00' AND FDocumentStatus = 'C'\",");
+          sbf.append("\"FilterString\": \"FCREATEDATE >= '2025-04-01 00:00:00' AND FDocumentStatus = 'C'\",");
         }else{
           String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
           sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FDocumentStatus = 'C'\",");
@@ -98,16 +98,16 @@ public class SyncSalesOrder extends SyncBase implements Job {
     SalesOrder salesOrder;
     for (List<Object> item : listInfo) {
       salesOrder = new SalesOrder();
-      String salesDoc = String.valueOf(item.get(1));
+      String docNo = String.valueOf(item.get(1));
       String saleId;
       if (type == 1 ){
         saleId = GetUUid();
       }else {
-        saleId = getOldId(tableName,"sales_doc",salesDoc);
+        saleId = getOldId(tableName,"doc_no",docNo);
       }
 
       //新增时如果存在，则跳过
-      if (type == 1 && StringUtils.isNotBlank(getOldId(tableName,"sales_doc",salesDoc))) continue;
+      if (type == 1 && StringUtils.isNotBlank(getOldId(tableName,"doc_no",docNo))) continue;
 
       String status = String.valueOf(item.get(8));
       if (status.equals("A")){
@@ -124,17 +124,17 @@ public class SyncSalesOrder extends SyncBase implements Job {
       salesOrder.setArrivalTime(parseDate(String.valueOf(item.get(3))));
       salesOrder.setOpenMan(createUser);
       salesOrder.setOpenTime(parseDate(String.valueOf(item.get(3))));
-      salesOrder.setSalesDoc(salesDoc);
+      salesOrder.setDocNo(docNo);
       salesOrder.setStatus(status);
+      salesOrder.setDocType("DJ50");
       salesOrder.setCustomerId(getOldId("t_co_customer","cust_code",String.valueOf(item.get(4))));
       salesOrder.setDataAuth(dataAuth);
       salesOrder.setErpCreateTime(parseDate(String.valueOf(item.get(6))));
       salesOrder.setErpEditTime(parseDate(String.valueOf(item.get(5))));
       salesOrder.setErpDeptCode(String.valueOf(item.get(9)));
       salesOrder.setErpSalespersonId(String.valueOf(item.get(10)));
-      salesOrder.setDocType(String.valueOf(item.get(11)));
       salesOrders.add(salesOrder);
-      salesOrderDetails.addAll(getSalesOrderDetail(salesDoc,saleId,type));
+      salesOrderDetails.addAll(getSalesOrderDetail(docNo,saleId,type));
     }
     if(type == 1){
       //批量保存
@@ -149,14 +149,14 @@ public class SyncSalesOrder extends SyncBase implements Job {
 
   /**
    * 获取销售详情信息
-   * @param salesDoc
+   * @param docNo
    * @param saleId
    * @param type
    * @return
    * @throws JobExecutionException
    */
-  public  List<SalesOrderDetail> getSalesOrderDetail(String salesDoc, String saleId, int type) throws JobExecutionException {
-    LOGGER.info("【销售订单同步定时任务】：销售单据编码-------------》"+salesDoc);
+  public  List<SalesOrderDetail> getSalesOrderDetail(String docNo, String saleId, int type) throws JobExecutionException {
+    LOGGER.info("【销售订单同步定时任务】：销售单据编码-------------》"+docNo);
     List<SalesOrderDetail> salesOrderDetails = new ArrayList<SalesOrderDetail>();
     List<List<Object>> listInfo = new ArrayList<>();
     try {
@@ -164,7 +164,7 @@ public class SyncSalesOrder extends SyncBase implements Job {
       sbf.append("{ ");
       sbf.append("\"FormId\":\"SAL_SaleOrder\",");
       sbf.append("\"FieldKeys\":\"FBillNo,FMaterialId.FNumber,FQty,FDeliveryDate,FEntryNote,FBaseDeliQty,FBaseReturnQty,FPrice,FPriceUnitID.FNumber,FTaxPrice,FEntryTaxRate\",");
-      sbf.append("\"FilterString\": \"FBillNo = '"+salesDoc+"'\",");
+      sbf.append("\"FilterString\": \"FBillNo = '"+docNo+"'\",");
       sbf.append("\"OrderString\":\"FCREATEDATE\",");
       sbf.append("\"TopRowCount\":0,");
       sbf.append("\"StartRow\":0,");

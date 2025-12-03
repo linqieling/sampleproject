@@ -170,7 +170,13 @@ public class BussLockStock {
 								return wsiItemNum;
 							});
 					// 需求数量
-					long needNum = Long.parseLong(Optional.ofNullable(lockStockAnalysisVo.getNeedNum()).orElse("0"));
+					String needNumStr = Optional.ofNullable(lockStockAnalysisVo.getNeedNum()).orElse("0");
+					long needNum;
+					try {
+					    needNum = Math.round(Double.parseDouble(needNumStr));
+					} catch (NumberFormatException e) {
+					    needNum = 0;
+					}
 					// 判断是否满足需求数量
 					if (usableNum >= needNum) {
 						lockStockAnalysisVo.setItemStatus("1"); // 状态为齐套

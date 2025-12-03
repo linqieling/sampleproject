@@ -1337,9 +1337,9 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		String project_no = projectInfo.get("project_no").toString();
 
 		Integer methodNo = getWorkOrderInfoImpl.getItemZdjMethod(project_no);
-		if (methodNo == -1) {
-			return;
-		}
+//		if (methodNo == -1) {
+//			return;
+//		}
 		projectInfo.put("method_no",methodNo);
 
 		List<Map<String, Object>> techItemList = getWorkOrderInfoImpl.getTechItemInfo(moNumber,groupCode);

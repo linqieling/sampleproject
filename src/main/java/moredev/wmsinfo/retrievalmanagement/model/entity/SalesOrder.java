@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.Table;
 import com.more.fw.api.orm.annotation.DataVersion;
 
-import java.math.BigDecimal;
 import com.more.fw.api.buss.orm.model.BaseDomain;
 import java.util.Date;
 import com.more.fw.api.orm.annotation.Column;
@@ -12,7 +11,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：销售订单表模型
  * @author lql
- * 2025-11-25
+ * 2025-11-28
  */
 @Table("T_SALES_ORDER")
 @DataVersion
@@ -175,11 +174,11 @@ public class SalesOrder implements BaseDomain {
 	@JsonProperty("erpSalespersonId")
 	private String erpSalespersonId;
 	/**
-	* 价税合计
+	* 销售订单号
 	*/
-	@Column(name = "FBILLALLAMOUNT")
-	@JsonProperty("fbillallamount")
-	private BigDecimal fbillallamount;
+	@Column(name = "DOC_NO")
+	@JsonProperty("docNo")
+	private String docNo;
 
 	@Override
 	public String getId() {
@@ -403,12 +402,12 @@ public class SalesOrder implements BaseDomain {
 		this.erpSalespersonId = erpSalespersonId;
 	}
 
-	public BigDecimal getFbillallamount() {
-		return this.fbillallamount;
+	public String getDocNo() {
+		return this.docNo;
 	}
 
-	public void setFbillallamount(BigDecimal fbillallamount) {
-		this.fbillallamount = fbillallamount;
+	public void setDocNo(String docNo) {
+		this.docNo = docNo;
 	}
 
 

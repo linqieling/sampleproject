@@ -36,6 +36,42 @@ public class KskPrintController {
     }
 
      /**
+     *  KSK扫描出库,ksk绑定翼连条码
+     * @return
+     */
+    @PostMapping("/kskToFlSn")
+    @ResponseBody
+    public Object kskToFlSn(@RequestBody Map<String, Object> map) throws Exception  {
+        UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+        Map<String, Object> resMap = KskPrintDao.saveKskToFlSn(userPrincipal, map);
+        return Result.success(resMap);
+    }
+
+    /**
+     *  KSK子箱打印
+     * @return
+     */
+    @PostMapping("/kskChild")
+    @ResponseBody
+    public Object kskChildPrint(@RequestBody Map<String, Object> map) throws Exception  {
+        UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+        Map<String, Object> resMap = KskPrintDao.saveKskChild(userPrincipal, map);
+        return Result.success(resMap);
+    }
+
+     /**
+     *  KSK打印删除
+     * @return
+     */
+    @PostMapping("/kskDel")
+    @ResponseBody
+    public Object kskDelPrint(@RequestBody Map<String, Object> map) throws Exception  {
+        UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+        Map<String, Object> resMap = KskPrintDao.delKskPrint(userPrincipal, map);
+        return Result.success(resMap);
+    }
+
+     /**
      *  连接器打印
      * @return
      */

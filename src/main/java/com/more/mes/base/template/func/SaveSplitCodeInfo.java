@@ -370,6 +370,7 @@ public class SaveSplitCodeInfo implements FuncService {
 							leblist = list1;
 							count++;
 						} else {
+							log.info("list1===================>"+list1);
 							leblist.add(list1.get(0));
 						}
 						PrintLog printLog = new PrintLog();

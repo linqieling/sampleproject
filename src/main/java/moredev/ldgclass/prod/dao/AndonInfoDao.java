@@ -42,7 +42,14 @@ public class AndonInfoDao {
         andonInfo.setDataAuth(userPrincipal.getDataAuth());
         andonInfo.setDataVersion(Long.valueOf("0"));
         andonInfo.setSource("1");
-        andonInfo.setGroupId(map.get("groupId") != null ? String.valueOf(map.get("groupId")) : null);
+        if (map.get("groupId") != null){
+            andonInfo.setGroupId(String.valueOf(map.get("groupId")));
+
+            // 查询工序名称
+            String sql = "SELECT group_name FROM t_co_group WHERE id = ?";
+            String groupName = (String) daoSupport.queryForObject(sql, new Object[]{andonInfo.getGroupId()}, String.class);
+            andonInfo.setGroupName(groupName);
+        }
 
         daoSupport.insert(andonInfo);
 

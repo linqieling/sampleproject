@@ -60,7 +60,7 @@ public class SyncItem extends SyncBase implements Job {
                 StringBuffer sbf = new StringBuffer();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"BD_MATERIAL\",");
-                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk\",");
+                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk,F_LXVA_TEXT_APV,F_LXVA_TEXT_TZK,F_LXVA_INTEGER_CA9    \",");
                 if (1==type){
                     String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
                     sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
@@ -68,7 +68,7 @@ public class SyncItem extends SyncBase implements Job {
                     String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
                     sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FForbidStatus = 'A'\",");
                 }
-                sbf.append("\"OrderString\":\"FCREATEDATE\",");
+                sbf.append("\"OrderString\":\"FCREATEDATE\","); 
                 sbf.append("\"TopRowCount\":0,");
                 sbf.append("\"StartRow\":"+startPage+",");
                 sbf.append("\"Limit\":10000,");
@@ -150,6 +150,15 @@ public class SyncItem extends SyncBase implements Job {
             coItemExtend.setCycleRemind(new BigDecimal(String.valueOf(item.get(14))));
             coItemExtend.setUnit(String.valueOf(item.get(9)));
             coItemExtend.setItemGenre(String.valueOf(item.get(6)));
+
+            BigDecimal stockCycle = parseBigDecimal(item.get(19));
+            BigDecimal cycleRemind = parseBigDecimal(item.get(20));
+            BigDecimal holenumber = parseBigDecimal(item.get(21));
+
+            coItemExtend.setStockCycle(stockCycle);
+            coItemExtend.setCycleRemind(cycleRemind);
+            coItemExtend.setHolenumber(holenumber);
+
             coItemExtends.add(coItemExtend);
         }
         if(type == 1){
@@ -160,6 +169,14 @@ public class SyncItem extends SyncBase implements Job {
             //批量修改
             ServiceFacade.getDaoSupport().updateBatch(coItems);
             ServiceFacade.getDaoSupport().updateBatch(coItemExtends);
+        }
+    }
+
+    private static BigDecimal parseBigDecimal(Object obj) {
+        try {
+            return obj == null ? BigDecimal.ZERO : new BigDecimal(obj.toString().trim());
+        } catch (NumberFormatException e) {
+            return BigDecimal.ZERO;
         }
     }
 

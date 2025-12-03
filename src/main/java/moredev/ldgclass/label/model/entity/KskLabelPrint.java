@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：KSK标签打印记录模型
  * @author diguang.li
- * 2025-11-24
+ * 2025-11-27
  */
 @Table("T_KSK_LABEL_PRINT")
 @DataVersion
@@ -87,7 +87,7 @@ public class KskLabelPrint implements BaseDomain {
 	/**
 	* 供应商编码
 	*/
-	@Column(name = "SUPPLIER_NO")
+	@Column(name = "SUPPLIER_NO", defaultValue = "VFLYEC-CN")
 	@JsonProperty("supplierNo")
 	private String supplierNo;
 	/**
@@ -117,7 +117,7 @@ public class KskLabelPrint implements BaseDomain {
 	/**
 	* 扫描供应商编码
 	*/
-	@Column(name = "SUPPLIER_NO_SCAN")
+	@Column(name = "SUPPLIER_NO_SCAN", defaultValue = "VFLYEC-CN")
 	@JsonProperty("supplierNoScan")
 	private String supplierNoScan;
 	/**
@@ -132,6 +132,42 @@ public class KskLabelPrint implements BaseDomain {
 	@Column(name = "ITEM")
 	@JsonProperty("item")
 	private String item;
+	/**
+	* 翼连条码
+	*/
+	@Column(name = "FL_SN")
+	@JsonProperty("flSn")
+	private String flSn;
+	/**
+	* 品名描述
+	*/
+	@Column(name = "REMARK")
+	@JsonProperty("remark")
+	private String remark;
+	/**
+	* 交货数量
+	*/
+	@Column(name = "SUM_QTY")
+	@JsonProperty("sumQty")
+	private BigDecimal sumQty;
+	/**
+	* 是否分了箱(0否1是)
+	*/
+	@Column(name = "IS_SPLIT", defaultValue = "0")
+	@JsonProperty("isSplit")
+	private String isSplit;
+	/**
+	* 总箱ID
+	*/
+	@Column(name = "TOTAL_ID")
+	@JsonProperty("totalId")
+	private String totalId;
+	/**
+	* 条码范围
+	*/
+	@Column(name = "SN_RANGE")
+	@JsonProperty("snRange")
+	private String snRange;
 
 	@Override
 	public String getId() {
@@ -297,6 +333,54 @@ public class KskLabelPrint implements BaseDomain {
 
 	public void setItem(String item) {
 		this.item = item;
+	}
+
+	public String getFlSn() {
+		return this.flSn;
+	}
+
+	public void setFlSn(String flSn) {
+		this.flSn = flSn;
+	}
+
+	public String getRemark() {
+		return this.remark;
+	}
+
+	public void setRemark(String remark) {
+		this.remark = remark;
+	}
+
+	public BigDecimal getSumQty() {
+		return this.sumQty;
+	}
+
+	public void setSumQty(BigDecimal sumQty) {
+		this.sumQty = sumQty;
+	}
+
+	public String getIsSplit() {
+		return this.isSplit;
+	}
+
+	public void setIsSplit(String isSplit) {
+		this.isSplit = isSplit;
+	}
+
+	public String getTotalId() {
+		return this.totalId;
+	}
+
+	public void setTotalId(String totalId) {
+		this.totalId = totalId;
+	}
+
+	public String getSnRange() {
+		return this.snRange;
+	}
+
+	public void setSnRange(String snRange) {
+		this.snRange = snRange;
 	}
 
 

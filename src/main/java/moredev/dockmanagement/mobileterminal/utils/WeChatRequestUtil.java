@@ -18,6 +18,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 
+import com.alibaba.fastjson.JSONObject;
 import com.more.fw.api.cache.CachingService;
 import com.more.fw.api.enums.Scope;
 import com.more.fw.api.exception.ExtApiException;
@@ -27,7 +28,6 @@ import com.more.fw.api.result.Result;
 import com.more.fw.common.tools.DateKit;
 import com.more.fw.common.tools.JsonKit;
 import com.more.fw.common.tools.StrKit;
-import com.more.fw.instrument.json.JSONObject;
 import com.more.fw.sdk.ServiceFacade;
 import com.more.mes.util.log.BussLogger;
 
