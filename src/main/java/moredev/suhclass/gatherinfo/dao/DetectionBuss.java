@@ -470,6 +470,8 @@ public class DetectionBuss {
                 ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{batchNo});
                 sql = "DELETE FROM t_wip_tracking_lot WHERE pro_sn = ? ";
                 ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{batchNo});
+                sql = "DELETE FROM T_WIP_DETAIL WHERE pro_sn = ? ";
+                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{batchNo}); 
                 //良品条码过站
                 lot.setProSn(batchNo);
                 lot.setErrorCode(null);

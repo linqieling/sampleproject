@@ -2,29 +2,26 @@ package moredev.suhpack;
 
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
-import com.more.fw.api.http.IHttpServiceContext;
 import com.more.fw.api.http.IHttpService;
-import com.more.fw.api.mvc.context.HttpRequestContextHolder;
+import com.more.fw.api.http.IHttpServiceContext;
 import com.more.fw.api.orm.DaoSupport;
-import com.more.fw.api.security.UserPrincipal;
-import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStatistic;
-import moredev.suhclass.equipment.model.entity.ScHbEm;
+import com.more.fw.api.orm.tx.JdbcTransactionManager;
+import com.more.fw.api.orm.tx.JdbcTransactionStatus;
 import com.more.fw.api.result.Result;
-import com.more.fw.sdk.ServiceFacade;
-import org.springframework.web.bind.annotation.RestController;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import sync.SyncBase;
-import java.math.BigDecimal;
-import java.util.*;
 import com.more.fw.common.tools.StrKit;
+import com.more.fw.sdk.ServiceFacade;
+import moredev.mesinfo.productionplan.productiontasks.model.entity.MidGroupStatistic;
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
+import moredev.suhclass.equipment.model.entity.ScHbEm;
 import moredev.suhclass.productclass.model.entity.ScEmBadLog;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.RestController;
+import sync.SyncBase;
+
+import java.math.BigDecimal;
+import java.util.*;
 
 /**
  *
@@ -41,11 +38,17 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 	public Object exeFunc(IHttpServiceContext context) {
 		Map<String, Object> resultMap = new HashMap<String, Object>();
 		String dataList = context.parseRequestBodyAsJson();
+		// 数据库事务
+		JdbcTransactionManager transactionManager = null;
+		JdbcTransactionStatus transactionStatus = null;
 		try {
+			transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
+			transactionStatus = transactionManager.getTransaction();
+
 			JSONObject jsonObject = (JSONObject) JSONObject.parse(dataList);
 			List<ScHbEm> list = new ArrayList<ScHbEm>();
 			JSONArray jsonArray = JSONArray.parseArray(jsonObject.getString("data"));
-			ScHbEm em;
+			ScHbEm em; 
 			for (Object obj : jsonArray) {
 				em = new ScHbEm();
 				JSONObject content = (JSONObject) JSONObject.parse(obj.toString());
@@ -92,10 +95,13 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 			ServiceFacade.getDaoSupport().insertBatch(list);
 			resultMap.put("code", "1");
 			resultMap.put("msg", "保存成功");
-
+			// 事务提交
+			transactionManager.commit(transactionStatus);
 		} catch (Exception e) {
 			resultMap.put("code", "-1"); 
 			resultMap.put("msg", "保存出现异常，请联系MES人员！");
+			transactionManager.rollback(transactionStatus);
+			return Result.fail("1","保存出现异常，请联系MES人员！",null);
 //			LOGGER.error("[保存电测信息接口] 保存出现异常 ------------------》" + SyncBase.printError(e));
 		}
 		return Result.success(resultMap);
