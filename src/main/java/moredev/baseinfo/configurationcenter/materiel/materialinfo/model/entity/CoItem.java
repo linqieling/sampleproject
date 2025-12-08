@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：物料基础信息表模型
- * @author ljl
- * 2025-09-09
+ * @author lql
+ * 2025-12-03
  */
 @Table("T_CO_ITEM")
 @DataVersion
@@ -193,6 +193,12 @@ public class CoItem implements BaseDomain {
 	@Column(name = "JY_NO")
 	@JsonProperty("jyNo")
 	private String jyNo;
+	/**
+	* 打印标签版本号
+	*/
+	@Column(name = "PRINT_VERSION")
+	@JsonProperty("printVersion")
+	private String printVersion;
 
 	@Override
 	public String getId() {
@@ -438,6 +444,14 @@ public class CoItem implements BaseDomain {
 
 	public void setJyNo(String jyNo) {
 		this.jyNo = jyNo;
+	}
+
+	public String getPrintVersion() {
+		return this.printVersion;
+	}
+
+	public void setPrintVersion(String printVersion) {
+		this.printVersion = printVersion;
 	}
 
 

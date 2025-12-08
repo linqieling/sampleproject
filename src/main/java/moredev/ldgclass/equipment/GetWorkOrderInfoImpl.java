@@ -502,7 +502,7 @@ public class GetWorkOrderInfoImpl implements IHttpService<Object> {
 				"WHERE pb.project_no = ?\n" +
 				"ORDER BY zi.edit_time DESC LIMIT 1";
 		List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{project_no});
-		if (list == null || list.isEmpty()) {
+		if (list.get(0).get("method_no") == null) {
 			return -1;
 		}
 		return Integer.parseInt(list.get(0).get("method_no").toString());

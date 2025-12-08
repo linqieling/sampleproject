@@ -49,7 +49,9 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         String newItemSn = data.getString("newItemSn");
         String oldItemSn = data.getString("oldItemSn");
         Number packNum = data.getNumber("packNum");
+        Number weghit = data.getNumber("weghit");
         BigDecimal packNum1 = new BigDecimal(packNum.toString());
+        BigDecimal weghit1 = new BigDecimal(weghit.toString());
 
         List<Map<String,Object>> newItemList = wmsMergeInfoDao.getWmsMergeInfoList(newItemSn,"1");
         List<Map<String,Object>> oldItemList = wmsMergeInfoDao.getWmsMergeInfoList(oldItemSn,"1");

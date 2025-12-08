@@ -191,7 +191,7 @@ public class WriteBackProdReport implements Job {
     LOGGER.info("【更新数据库】"+projectNo);
     // 如果输出数量为空
     if (outputQty == 0) {
-      String sql = "UPDATE t_pm_project_base set is_erp = 'NG', erp_morpt_no = ?,erp_return_msg = ? WHERE project_no = ? ";
+      String sql = "UPDATE t_pm_project_base set is_erp = 'N', erp_morpt_no = ?,erp_return_msg = ? WHERE project_no = ? ";
       ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {fNumber, msg,projectNo});
     }
     else {
