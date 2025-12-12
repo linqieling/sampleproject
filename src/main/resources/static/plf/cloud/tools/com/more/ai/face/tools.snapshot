@@ -1,9 +1,0 @@
-name:com.more.ai.face
-showname:人脸检测
-jarList:ais-client-sdk-1.0.1.jar,fastjson-1.2.7.jar,gson-2.2.4.jar,java-sdk-core-2.0.1.jar,more-face.jar,okhttp-2.5.0.jar,okio-1.6.0.jar,tencentcloud-sdk-java-3.0.63.jar,thumbnailator-0.4.8.jar
-classList:more-face.jar
-demoUrl:/page/faceDetection.jsp?provider=1&basepath=
-type:1
-payInterface:
-imgUrl:/page/images/facelogo.png
-
