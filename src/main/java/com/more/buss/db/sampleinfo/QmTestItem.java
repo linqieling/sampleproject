@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_检验项目基础信息表模型
- * @author lql
- * 2025-04-17
+ * @author chi.zhang
+ * 2025-12-10
  */
 @Table("T_QM_TEST_ITEM")
 @DataVersion
@@ -150,6 +150,12 @@ public class QmTestItem implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 事业部类型：1线束，2连接器
+	*/
+	@Column(name = "BUSINESS_TYPE", defaultValue = "1")
+	@JsonProperty("businessType")
+	private String businessType;
 
 	@Override
 	public String getId() {
@@ -339,6 +345,14 @@ public class QmTestItem implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getBusinessType() {
+		return this.businessType;
+	}
+
+	public void setBusinessType(String businessType) {
+		this.businessType = businessType;
 	}
 
 

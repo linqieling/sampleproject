@@ -46,7 +46,7 @@ import java.util.Map;
  * @author hqj
  * @date 2022年12月5日 上午11:19:03 
  */
-@RestController
+@RestController 
 @RequestMapping("/webmvc/api/project/base")
 public class ProjectBaseController {
 
@@ -441,7 +441,7 @@ public class ProjectBaseController {
 
 		String deptName = deptList.get("name").toString();
 
-		int strpos = deptName.indexOf("生产");
+		int strpos = deptName.indexOf("生产部-");
 		String workshop_id = " ";
 
 		int is_production = 1;

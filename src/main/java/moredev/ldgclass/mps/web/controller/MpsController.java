@@ -31,4 +31,22 @@ public class MpsController {
         return Result.success(resMap);
     }
 
+    // 查询最新的MPS记录
+    @PostMapping("/latest")
+    @ResponseBody
+    public Object getLatestMps(@RequestBody Map<String, Object> map) throws Exception  {
+        UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+        Map<String, Object> resMap = MpsDao.getLatestMps(map, userPrincipal);
+        return Result.success(resMap);
+    }
+
+
+    // 查询MPS周数
+    @PostMapping("/week")
+    @ResponseBody
+    public Object getMpsWeek(@RequestBody Map<String, Object> map) throws Exception  {
+        Map<String, Object> resMap = MpsDao.getMpsWeek(map);
+        return Result.success(resMap);
+    }
+
 }

@@ -1,6 +1,8 @@
 package moredev.ldgclass.equipment;
 
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
+import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
+import moredev.suhpack.SaveElectricalMeasurementImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +30,7 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
 import com.more.fw.common.tools.JsonKit;
 
+import java.math.BigDecimal;
 import java.util.*;
 /**
  *
@@ -83,7 +86,35 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 			return resultMap;
 		}
 		String moNo = String.valueOf(lotInfoList.get(0).get("mo_number"));
-//		String groupCode = String.valueOf(lotInfoList.get(0).get("group_code"));
+		String groupCode = String.valueOf(lotInfoList.get(0).get("group_code"));
+		String techId = String.valueOf(lotInfoList.get(0).get("tech_id"));
+		String moId = String.valueOf(lotInfoList.get(0).get("mo_id"));
+
+		// 查询下一个工序
+		String sql = "SELECT group_code, group_name, id group_id\n" +
+				"FROM t_co_technics_route_group\n" +
+				"WHERE tech_id = ?\n" +
+				"AND group_real_seq >(\n" +
+				"\tSELECT group_real_seq \n" +
+				"\tFROM t_co_technics_route_group\n" +
+				"\tWHERE tech_id = ?\n" +
+				"\tAND group_code = ?\n" +
+				")\n" +
+				"ORDER BY group_real_seq LIMIT 1";
+
+		Map<String, Object> sqlMap = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[]{techId, techId, groupCode});
+		if (sqlMap == null || sqlMap.isEmpty()) {
+
+			resultMap.put("code", "1");
+			resultMap.put("msg", "保存成功！");
+			return resultMap;
+//			resultMap.put("code","2");
+//			resultMap.put("msg","下一个工序不存在");
+//			return resultMap;
+		}
+		String nextGroupCode = String.valueOf(sqlMap.get("group_code"));
+		String nextGroupId = String.valueOf(sqlMap.get("group_id"));
+		String nextGroupName = String.valueOf(sqlMap.get("group_name"));
 
 		// 检查设备号是否为空
 		if (deviceNo == null || deviceNo.isEmpty()) {
@@ -188,6 +219,12 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 
 			ServiceFacade.getDaoSupport().insertBatch(stationDataList);
 
+
+			// nextGroupName包含“自动机结束”, 更新自动机结束过站信息
+			if (nextGroupName.contains("自动机结束")) {
+				saveAutoEquipmentEndStationInfo(checkResult, snCode, nextGroupId, moId);
+			}
+
 			 // 最后一个则批次过站信息
 //			if (is_last) {
 //				// 获取在线模具ID
@@ -257,7 +294,7 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 	 * @return res
 	 */
 	public List<Map<String, Object>> getLotInfo(String lotNo) {
-		String sql = "SELECT wt.mo_number, wt.group_code\n" +
+		String sql = "SELECT wt.mo_number, wt.group_code, mb.tech_id, mb.id mo_id\n" +
 				"FROM t_wip_tracking wt\n" +
 				"LEFT JOIN t_pm_mo_base mb ON mb.mo_number = wt.mo_number\n" +
 				"WHERE wt.pro_sn = ?\n" +
@@ -411,6 +448,47 @@ public class SaveAutoEquipmentDataImpl implements IHttpService<Object> {
 
 	}
 
+	/**
+	 * 保存自动机结束过站信息
+	 * 2025-12-09
+	 * ldg
+	 */
+
+	private Map<String, Object> saveAutoEquipmentEndStationInfo(String testResult, String testSn, String nextGroupId, String moId) {
+		Map<String, Object> res = new HashMap<>();
+
+		String sql = "SELECT area.id area_id\n" +
+				"FROM t_co_area area\n" +
+				"JOIN t_pm_mo_base mo ON mo.area_id = area.parent_id\n" +
+				"JOIN t_co_technics_route_group gp ON gp.group_code = area.group_code\n" +
+				"WHERE mo.id = ? \n" +
+				"AND gp.id = ?";
+		Map<String, Object> areaInfo = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[]{moId,nextGroupId});
+		if (areaInfo == null || areaInfo.isEmpty()) {
+			res.put("code","2");
+			res.put("msg","未查询到线体信息");
+			return res;
+		}
+		String areaId = areaInfo.get("area_id").toString();
+
+		// 自动机结束报工
+		WipTrackingLot lot = new WipTrackingLot();
+		lot.setMoId(moId);
+		lot.setGroupId(nextGroupId);
+		lot.setWorkStationId(areaId);
+		lot.setProSn(testSn);
+		lot.setReportUser("92cb9e0ea164219de0530c05a0bec331");
+		if (testResult.equals("ng") || testResult.equals("NG")){
+			lot.setErrorCode("zdj");
+			lot.setErrorName("自动机不良");
+			lot.setNgQty(new BigDecimal("1"));
+			lot.setOkQty(new BigDecimal("0"));
+		}else {
+			lot.setOkQty(new BigDecimal("1"));
+		}
+		SaveElectricalMeasurementImpl saveElectricalMeasurementImpl = new SaveElectricalMeasurementImpl();
+		return saveElectricalMeasurementImpl.saveTrackingLot(lot);
+	}
 
 }
 

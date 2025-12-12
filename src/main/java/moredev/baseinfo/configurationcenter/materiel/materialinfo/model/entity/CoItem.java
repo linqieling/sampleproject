@@ -13,7 +13,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：物料基础信息表模型
  * @author lql
- * 2025-12-03
+ * 2025-12-12
  */
 @Table("T_CO_ITEM")
 @DataVersion
@@ -110,6 +110,12 @@ public class CoItem implements BaseDomain {
 	@JsonProperty("isCustomized")
 	private BigDecimal isCustomized;
 	/**
+	* 捷翼号
+	*/
+	@Column(name = "JY_NO")
+	@JsonProperty("jyNo")
+	private String jyNo;
+	/**
 	* 是否启用指定规格
 	*/
 	@Column(name = "IS_SPEC")
@@ -121,6 +127,12 @@ public class CoItem implements BaseDomain {
 	@Column(name = "CUSTOMIZATION_CODE")
 	@JsonProperty("customizationCode")
 	private String customizationCode;
+	/**
+	* 客户ksk（包装外箱用）
+	*/
+	@Column(name = "KSK")
+	@JsonProperty("ksk")
+	private String ksk;
 	/**
 	* 单位
 	*/
@@ -188,17 +200,17 @@ public class CoItem implements BaseDomain {
 	@JsonProperty("supCode")
 	private String supCode;
 	/**
-	* 捷翼号
-	*/
-	@Column(name = "JY_NO")
-	@JsonProperty("jyNo")
-	private String jyNo;
-	/**
 	* 打印标签版本号
 	*/
 	@Column(name = "PRINT_VERSION")
 	@JsonProperty("printVersion")
 	private String printVersion;
+	/**
+	* 远峰对标机型号
+	*/
+	@Column(name = "LABEL_MODEL")
+	@JsonProperty("labelModel")
+	private String labelModel;
 
 	@Override
 	public String getId() {
@@ -334,6 +346,14 @@ public class CoItem implements BaseDomain {
 		this.isCustomized = isCustomized;
 	}
 
+	public String getJyNo() {
+		return this.jyNo;
+	}
+
+	public void setJyNo(String jyNo) {
+		this.jyNo = jyNo;
+	}
+
 	public BigDecimal getIsSpec() {
 		return this.isSpec;
 	}
@@ -348,6 +368,14 @@ public class CoItem implements BaseDomain {
 
 	public void setCustomizationCode(String customizationCode) {
 		this.customizationCode = customizationCode;
+	}
+
+	public String getKsk() {
+		return this.ksk;
+	}
+
+	public void setKsk(String ksk) {
+		this.ksk = ksk;
 	}
 
 	public String getUnit() {
@@ -438,20 +466,20 @@ public class CoItem implements BaseDomain {
 		this.supCode = supCode;
 	}
 
-	public String getJyNo() {
-		return this.jyNo;
-	}
-
-	public void setJyNo(String jyNo) {
-		this.jyNo = jyNo;
-	}
-
 	public String getPrintVersion() {
 		return this.printVersion;
 	}
 
 	public void setPrintVersion(String printVersion) {
 		this.printVersion = printVersion;
+	}
+
+	public String getLabelModel() {
+		return this.labelModel;
+	}
+
+	public void setLabelModel(String labelModel) {
+		this.labelModel = labelModel;
 	}
 
 

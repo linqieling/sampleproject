@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：KSK标签打印记录模型
  * @author diguang.li
- * 2025-11-27
+ * 2025-12-10
  */
 @Table("T_KSK_LABEL_PRINT")
 @DataVersion
@@ -87,7 +87,7 @@ public class KskLabelPrint implements BaseDomain {
 	/**
 	* 供应商编码
 	*/
-	@Column(name = "SUPPLIER_NO", defaultValue = "VFLYEC-CN")
+	@Column(name = "SUPPLIER_NO", defaultValue = "VFLYTEC-CN")
 	@JsonProperty("supplierNo")
 	private String supplierNo;
 	/**
@@ -117,7 +117,7 @@ public class KskLabelPrint implements BaseDomain {
 	/**
 	* 扫描供应商编码
 	*/
-	@Column(name = "SUPPLIER_NO_SCAN", defaultValue = "VFLYEC-CN")
+	@Column(name = "SUPPLIER_NO_SCAN", defaultValue = "VFLYTEC-CN")
 	@JsonProperty("supplierNoScan")
 	private String supplierNoScan;
 	/**

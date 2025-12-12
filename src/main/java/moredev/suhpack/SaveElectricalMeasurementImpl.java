@@ -243,19 +243,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
             list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ sn });
             return singlePassProcess(sn,testResult,list);
         }else{
-            // 测试使用
-            if ("PC-20250910112321".equals(testBatchNo)){
-                return saveYjStation(testBatchNo,testResult);
-            }
-
-            // 跳过这些批次
-//            String[] batchNos = {"PC-20251012135109","PC-20251013124614","PC-20251012122016"};
-//            if (!Arrays.asList(batchNos).contains(testBatchNo)){
-//                return saveYjStation(testBatchNo,testResult);
-//            }
-
-//            return saveYjStation(testBatchNo,testResult);
-
+            
 //            String bcSql;
 //            if ("ng".equals(testBatchNo)){
 //                //增加不良数

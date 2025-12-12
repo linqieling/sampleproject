@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：物料合并信息表模型
- * @author ljl
- * 2025-08-14
+ * @author lql
+ * 2025-12-09
  */
 @Table("T_WMS_MERGE_INFO")
 @DataVersion
@@ -96,6 +96,12 @@ public class WmsMergeInfo implements BaseDomain {
 	@Column(name = "NEW_NUM")
 	@JsonProperty("newNum")
 	private BigDecimal newNum;
+	/**
+	* 重量
+	*/
+	@Column(name = "WEIGHT")
+	@JsonProperty("weight")
+	private String weight;
 
 	@Override
 	public String getId() {
@@ -213,6 +219,14 @@ public class WmsMergeInfo implements BaseDomain {
 
 	public void setNewNum(BigDecimal newNum) {
 		this.newNum = newNum;
+	}
+
+	public String getWeight() {
+		return this.weight;
+	}
+
+	public void setWeight(String weight) {
+		this.weight = weight;
 	}
 
 

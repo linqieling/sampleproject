@@ -143,7 +143,7 @@ public class KskPrintDao {
                 kskLabelPrint.setDataAuth(userPrincipal.getDataAuth());
 
                 kskLabelPrint.setDeliveryNoScan("N" + deliveryNo);
-                kskLabelPrint.setKskCodeScan("P" + kskCode);
+                kskLabelPrint.setKskCodeScan("P0" + kskCode);
                 kskLabelPrint.setSupplierNoScan(supplierNo);
                 kskLabelPrint.setPackageNoScan("S" + packageNoScan);
                 kskLabelPrint.setQtyScan("Q" + qty);
@@ -169,7 +169,7 @@ public class KskPrintDao {
             kskLabelPrint.setDataAuth(userPrincipal.getDataAuth());
 
             kskLabelPrint.setDeliveryNoScan("N" + deliveryNo);
-            kskLabelPrint.setKskCodeScan("P" + kskCode);
+            kskLabelPrint.setKskCodeScan("P0" + kskCode);
             kskLabelPrint.setSupplierNoScan(supplierNo);
             kskLabelPrint.setPackageNoScan("S" + packageNoScan);
             kskLabelPrint.setQtyScan("Q" + endNum);
@@ -208,7 +208,7 @@ public class KskPrintDao {
         }
 
         // 查询kskPackageNo是否存在
-        String sql = "select id, item, fl_sn from t_ksk_label_print where package_no_scan = ?";
+        String sql = "select id, item, fl_sn, ksk_code_scan from t_ksk_label_print where package_no_scan = ?";
         Map<String, Object> sqlMap = daoSupport.queryForMap(sql, new Object[]{kskPackageNo});
         if(sqlMap == null || sqlMap.isEmpty()){
             resMap.put("code","2");
@@ -224,13 +224,38 @@ public class KskPrintDao {
 
         String kskId = sqlMap.get("id").toString();
         String item_code = sqlMap.get("item").toString();
+        String kskCodeScan = sqlMap.get("ksk_code_scan").toString();
+
+        sql = "SELECT sup_item_code FROM t_co_item WHERE item_code = ?";
+        Map<String, Object> supItemMap = daoSupport.queryForMap(sql, new Object[]{item_code});
+        String supItemCode = supItemMap.get("sup_item_code") !=null ? supItemMap.get("sup_item_code").toString():"";
+
+        // supItemCode 是否等于 kskCodeScan去掉开头的P0
+        if(!supItemCode.equals(kskCodeScan.substring(2))){
+            resMap.put("code","2");
+            resMap.put("msg", "客户料号不一致！");
+            resMap.put("kskCodeScan", kskCodeScan);
+            resMap.put("supItemCode", supItemCode);
+            return resMap;
+        }
+
 
         // 判断flSn是否包含item_code
         if(!flSn.contains(item_code)){
-            resMap.put("code","2");
-            resMap.put("msg", "翼连条码未包含料号！");
-            return resMap;
+            sql = "SELECT bm.cb_item_code item_code\n" +
+                    "FROM t_wip_tracking_lot lot\n" +
+                    "LEFT JOIN t_pm_mo_base mo ON mo.id = lot.mo_id\n" +
+                    "LEFT JOIN t_co_bom bm on bm.id = mo.model_code_id\n" +
+                    "WHERE lot.pro_sn = ?\n";
+            sqlMap = daoSupport.queryForMap(sql, new Object[]{flSn});
+            String snItem = sqlMap.get("item_code") !=null ? sqlMap.get("item_code").toString():"";
+            if(!snItem.contains(item_code)) {
+                resMap.put("code", "2");
+                resMap.put("msg", "翼连条码未包含料号！");
+                return resMap;
+            }
         }
+
 
         // 更新kskLabelPrint
         KskLabelPrint kskLabelPrint = new KskLabelPrint();
@@ -253,7 +278,7 @@ public class KskPrintDao {
         String totalId = map.get("total_id").toString();
 
         // 删除kskLabelPrint
-        String sql = "delete from t_ksk_label_print where total_id = ?";
+        String sql = "delete from t_ksk_label_print where total_id = ? and fl_sn is null";
         daoSupport.executeSQL(sql, new Object[]{totalId});
 
         resMap.put("code","1");

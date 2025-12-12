@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：模具信息表模型
- * @author lql
- * 2025-11-28
+ * @author ljl
+ * 2025-12-10
  */
 @Table("T_MJ_INFO")
 @DataVersion
@@ -231,9 +231,9 @@ public class MjInfo implements BaseDomain {
 	/**
 	* 事业部类型:1线束，2连接器
 	*/
-	@Column(name = "BUSINESS_TYPE")
+	@Column(name = "BUSINESS_TYPE", defaultValue = "1")
 	@JsonProperty("businessType")
-	private BigDecimal businessType;
+	private String businessType;
 
 	@Override
 	public String getId() {
@@ -529,11 +529,11 @@ public class MjInfo implements BaseDomain {
 		this.usageFrequency = usageFrequency;
 	}
 
-	public BigDecimal getBusinessType() {
+	public String getBusinessType() {
 		return this.businessType;
 	}
 
-	public void setBusinessType(BigDecimal businessType) {
+	public void setBusinessType(String businessType) {
 		this.businessType = businessType;
 	}
 

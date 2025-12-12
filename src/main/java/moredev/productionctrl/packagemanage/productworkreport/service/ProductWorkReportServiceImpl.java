@@ -1296,8 +1296,8 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 		Map<String, Object> groupInfo = ServiceFacade.getDaoSupport().queryForMap(sql, new Object[] {groupCode});
 		String groupName = groupInfo.get("group_name").toString();
 
-		// 工序名称不包含“自动机”，则跳过
-		if (!groupName.contains("自动机")) {
+		// 工序名称不包含“自动机” 或包含“结束”，则跳过
+		if (!groupName.contains("自动机") || groupName.contains("结束")) {
 			return;
 		}
 

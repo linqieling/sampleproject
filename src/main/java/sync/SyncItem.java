@@ -60,7 +60,7 @@ public class SyncItem extends SyncBase implements Job {
                 StringBuffer sbf = new StringBuffer();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"BD_MATERIAL\",");
-                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk,F_LXVA_TEXT_APV,F_LXVA_TEXT_TZK,F_LXVA_INTEGER_CA9    \",");
+                sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk,F_LXVA_TEXT_APV,F_LXVA_TEXT_TZK,F_LXVA_INTEGER_CA9, F_LXVA_TEXT_QTR1\",");
                 if (1==type){
                     String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
                     sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
@@ -133,6 +133,7 @@ public class SyncItem extends SyncBase implements Job {
             coItem.setDeptId(deptId);
             coItem.setSupItemCode(String.valueOf(item.get(17)));
             coItem.setSupCode(String.valueOf(item.get(18)));
+            coItem.setKsk(String.valueOf(item.get(22)));
             coItems.add(coItem);
             coItemExtend.setId(itemDetailId);
             coItemExtend.setDeptId(deptId);
@@ -154,6 +155,7 @@ public class SyncItem extends SyncBase implements Job {
             BigDecimal stockCycle = parseBigDecimal(item.get(19));
             BigDecimal cycleRemind = parseBigDecimal(item.get(20));
             BigDecimal holenumber = parseBigDecimal(item.get(21));
+       
 
             coItemExtend.setStockCycle(stockCycle);
             coItemExtend.setCycleRemind(cycleRemind);

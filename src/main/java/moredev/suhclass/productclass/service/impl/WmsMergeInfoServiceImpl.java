@@ -3,6 +3,7 @@ package moredev.suhclass.productclass.service.impl;
 import com.more.fw.api.result.Response;
 import com.more.fw.api.result.Result;
 import com.more.fw.api.security.UserPrincipal;
+import com.more.fw.sdk.ServiceFacade;
 import com.more.fw.sdk.mvc.service.impl.BaseServiceImpl;
 import com.more.mes.scm.ItemScmSync;
 import moredev.suhclass.productclass.dao.WmsMergeInfoDao;
@@ -68,7 +69,7 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         BigDecimal old_item_qty = (BigDecimal) oldItemList.get(0).get("item_qty");
         BigDecimal new_item_qty = (BigDecimal) newItemList.get(0).get("item_qty");
 
-        //新sn不能大于标包数量，防止需要拆的数量大于旧sn数量
+        //新sn不能大于标包数量，防止需要拆的数量大于旧sn数量  
         if (new_item_qty.compareTo(packNum1) > 0) {
             return Result.fail("新SN数量不能大于标包数量");
         }
@@ -145,6 +146,10 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
             mergeInfo.setOldNum(old_item_qty);
             mergeInfo.setNewNum(old_item_qty.subtract(nNum));
             wmsMergeInfoDao.addWmsMergeInfo(mergeInfo);
+
+            //修改库存物料的重量，新标签数量
+            String sql = "update T_WMS_STOCK_INFO set weight = ? where item_sn = ? ";
+            ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{weghit1,newItemSn});
 
             return Result.success(print_num);
         }

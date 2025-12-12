@@ -2,6 +2,10 @@ package moredev.productionctrl.packmanage.packoperation.modelview.component;
 
 import com.more.fw.api.buss.service.FuncService;
 import com.more.fw.api.buss.view.ModelRequestContext;
+import com.more.fw.api.orm.tx.JdbcTransactionDefinition;
+import com.more.fw.api.orm.tx.JdbcTransactionManager;
+import com.more.fw.api.orm.tx.JdbcTransactionStatus;
+import com.more.fw.api.orm.tx.PropagationBehavior;
 import com.more.fw.api.result.Result;
 import com.more.fw.api.security.UserDetail;
 import com.more.fw.common.tools.StrKit;
@@ -41,10 +45,16 @@ public class PackStationCopyServiceImpl implements FuncService
 
 	@Override
 	public <T> T exeFunc(ModelRequestContext context) {
+		JdbcTransactionManager transactionManager = null;
+		JdbcTransactionStatus transactionStatus = null;
 		UserDetail userDetails = context.getUserPrincipal().getUserDetails();
 		Map<String, Object> resultMsg = new HashMap<String, Object>();
 //		log.info("[产品包装-临时]---------------》进入接口《----------------------");
 		try {
+			JdbcTransactionDefinition transactionDefinition = ServiceFacade.getTransactionSupport().getTransactionDefinition();
+			transactionDefinition.setPropagationBehavior(PropagationBehavior.REQUIRES_NEW);
+			transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
+			transactionStatus = transactionManager.getTransaction(transactionDefinition);
 			Map<String, Object> map = DataUtils.getAddData(context);
 			if(map == null) {
 				return (T)Result.fail("必传参数为空");
@@ -57,7 +67,7 @@ public class PackStationCopyServiceImpl implements FuncService
 			String testStation = DataUtils.getMapString(map, "testStation");
 
 			packSn = packSn.replace(" ",""); 
-//			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
+			log.info("[产品包装-临时]---------------》入参  productCodeId ： "+productCodeId+"《----------------------");
 
 			String packNumber;// 产品包装数 
 			String minPackNumber;// 最小包装数  
@@ -109,11 +119,6 @@ public class PackStationCopyServiceImpl implements FuncService
 			//条码生成规则ID
 			packRuleId = String.valueOf(list.get(0).get("configure_id"));
 
-//			List<Map<String,Object>> detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
-//			//是否电测
-//			if ("Y".equals(isElectricalMeasurement) && detectionList.size() < 1) throw new Exception("未查询到电测信息！");
-//			if ("Y".equals(isElectricalMeasurement) && !detectionList.get(0).get("test_result").equals("PASS")) throw new Exception("电测不合格！");
-
 			List<Map<String,Object>> detectionList = new ArrayList<>();
 			List<Map<String,Object>> detectionList1 = new ArrayList<>();
 			List<Map<String,Object>> detectionList2 = new ArrayList<>();
@@ -121,32 +126,16 @@ public class PackStationCopyServiceImpl implements FuncService
 			//判断三个表的电测数据 
 			if ("Y".equals(isElectricalMeasurement)) {
 				//是否电测检验，电测台testStation：1其他、2汇博、3永捷
-//				String packSn2 = "";
-//				String packSn3 = "";
 				if ("2".equals(testStation)) {
-//					int itemCodeLen = itemCode.length();
-//					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
-//					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
-//					String packSn1 = packSn2;
-
 					detectionList = checkElectricalMeasurement(packSn,"t_sc_hb_em","DEL_SPACE_SN");
-//					if (detectionList1.size() > 0) { detectionList = detectionList1; }
-//					if (detectionList.size() > 0) { detectionList = detectionList2; }
-					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("testresult").equals("OK")) throw new Exception("电测不合格！");
 				} else if ("3".equals(testStation)) {
-//					int itemCodeLen = itemCode.length();
-//					String suffix = packSn.substring(itemCodeLen); // 截取item_code后的部分
-//					packSn2 = itemCode + " " + suffix; // 中间加空格拼接
-//					String packSn1 = packSn2;
-//					log.info("[产品包装-临时]-------333333333333333333333333333333--------》信息  packSn ： "+packSn1+"《----------------------");
 					detectionList = checkElectricalMeasurement(packSn,"t_sc_yj_em","TEST_SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
 					if (!detectionList.get(0).get("test_result").equals("ok")) throw new Exception("电测不合格！");
 				} else {
-//					log.info("[产品包装-临时]-------4444444444444444444--------》信息  packSn ： "+packSn+"《----------------------");
 					detectionList = checkElectricalMeasurement(packSn,"t_suh_electrical_measurement","SN");
 					//是否电测
 					if (detectionList.size() < 1) throw new Exception("未查询到电测信息！");
@@ -182,6 +171,7 @@ public class PackStationCopyServiceImpl implements FuncService
 //			log.info("[产品包装-临时]---------------》信息  minPackNum ： "+minPackNum+"《----------------------");
 //			log.info("[产品包装-临时]---------------》信息  packCount ： "+packCount+"《----------------------");
 //			log.info("[产品包装-临时]---------------》信息  isMinPack ： "+isMinPack+"《----------------------");
+			transactionManager.commit(transactionStatus);
 			//取余等于0则达到最小包装数
 			if (isMinPack){
 				resultMsg.put("code","3");
@@ -192,6 +182,9 @@ public class PackStationCopyServiceImpl implements FuncService
 			resultMsg.put("msg","包装成功");
 			return (T) Result.success("包装成功", resultMsg);
 		} catch (Exception e) {
+			if (!Objects.isNull(transactionManager)) {
+				transactionManager.rollback(transactionStatus);
+			}
 			log.error("[产品包装-临时]---------------》报错"+SyncBase.printError(e));
 			resultMsg.put("code","-1");
 			resultMsg.put("msg","包装失败!");

@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：MPS预测单模型
  * @author diguang.li
- * 2025-12-04
+ * 2025-12-09
  */
 @Table("T_MPS_PREDICTED_ORDER")
 @DataVersion
@@ -282,6 +282,12 @@ public class MpsPredictedOrder implements BaseDomain {
 	@Column(name = "MES_WEEK_SEC")
 	@JsonProperty("mesWeekSec")
 	private BigDecimal mesWeekSec;
+	/**
+	* 存在BOM(1:是，0否)
+	*/
+	@Column(name = "BOM_EXSIT", defaultValue = "1")
+	@JsonProperty("bomExsit")
+	private String bomExsit;
 
 	@Override
 	public String getId() {
@@ -647,6 +653,14 @@ public class MpsPredictedOrder implements BaseDomain {
 
 	public void setMesWeekSec(BigDecimal mesWeekSec) {
 		this.mesWeekSec = mesWeekSec;
+	}
+
+	public String getBomExsit() {
+		return this.bomExsit;
+	}
+
+	public void setBomExsit(String bomExsit) {
+		this.bomExsit = bomExsit;
 	}
 
 

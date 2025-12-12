@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_库存物料信息表模型
- * @author suh
- * 2025-05-15
+ * @author lql
+ * 2025-12-09
  */
 @Table("T_WMS_STOCK_INFO")
 @DataVersion
@@ -42,6 +42,12 @@ public class WmsStockInfo implements BaseDomain {
 	@Column(name = "CREATE_TIME", setTimeWhenInsert = true)
 	@JsonProperty("createTime")
 	private Date createTime;
+	/**
+	* 物料SN状态 数据字典ITEM_SN_STATUS
+	*/
+	@Column(name = "STATUS")
+	@JsonProperty("status")
+	private String status;
 	/**
 	* 修改人
 	*/
@@ -205,12 +211,6 @@ public class WmsStockInfo implements BaseDomain {
 	@JsonProperty("sn09Code")
 	private String sn09Code;
 	/**
-	* 物料SN状态 数据字典ITEM_SN_STATUS
-	*/
-	@Column(name = "STATUS")
-	@JsonProperty("status")
-	private String status;
-	/**
 	* 组织属性
 	*/
 	@Column(name = "STOCK_AUTH")
@@ -312,6 +312,12 @@ public class WmsStockInfo implements BaseDomain {
 	@Column(name = "IS_SPLIT", defaultValue = "0")
 	@JsonProperty("isSplit")
 	private String isSplit;
+	/**
+	* 重量
+	*/
+	@Column(name = "WEIGHT")
+	@JsonProperty("weight")
+	private String weight;
 
 	@Override
 	public String getId() {
@@ -351,6 +357,14 @@ public class WmsStockInfo implements BaseDomain {
 	@Override
 	public void setCreateTime(Date createTime) {
 		this.createTime = createTime;
+	}
+
+	public String getStatus() {
+		return this.status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
 	}
 
 	@Override
@@ -575,14 +589,6 @@ public class WmsStockInfo implements BaseDomain {
 		this.sn09Code = sn09Code;
 	}
 
-	public String getStatus() {
-		return this.status;
-	}
-
-	public void setStatus(String status) {
-		this.status = status;
-	}
-
 	public String getStockAuth() {
 		return this.stockAuth;
 	}
@@ -717,6 +723,14 @@ public class WmsStockInfo implements BaseDomain {
 
 	public void setIsSplit(String isSplit) {
 		this.isSplit = isSplit;
+	}
+
+	public String getWeight() {
+		return this.weight;
+	}
+
+	public void setWeight(String weight) {
+		this.weight = weight;
 	}
 
 

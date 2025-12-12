@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：MAP物料需求模型
  * @author diguang.li
- * 2025-12-04
+ * 2025-12-05
  */
 @Table("T_MPS_ITEM_REQUIRE")
 @DataVersion
@@ -75,9 +75,9 @@ public class MpsItemRequire implements BaseDomain {
 	/**
 	* 库存数量
 	*/
-	@Column(name = "STOCK_NUM")
-	@JsonProperty("stockNum")
-	private BigDecimal stockNum;
+	@Column(name = "STOCK_QTY")
+	@JsonProperty("stockQty")
+	private BigDecimal stockQty;
 	/**
 	* mes第一周数量
 	*/
@@ -375,12 +375,12 @@ public class MpsItemRequire implements BaseDomain {
 		this.itemCode = itemCode;
 	}
 
-	public BigDecimal getStockNum() {
-		return this.stockNum;
+	public BigDecimal getStockQty() {
+		return this.stockQty;
 	}
 
-	public void setStockNum(BigDecimal stockNum) {
-		this.stockNum = stockNum;
+	public void setStockQty(BigDecimal stockQty) {
+		this.stockQty = stockQty;
 	}
 
 	public BigDecimal getMesWeekFri() {
