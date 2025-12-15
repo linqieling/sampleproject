@@ -7,7 +7,10 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
+import moredev.configinfo.mobilefactory.moudleconfig.web.controller.AppMoudleController;
 import org.apache.commons.codec.digest.DigestUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +41,7 @@ import com.more.mes.common.utils.constants.MCConstants;
 /**
  * 
  * @ClassName: TemplateController
- * @Description: 标签模板
+ * @Description: 标签模板 
  * @author wangxiang
  * @date 2023-05-17 10:53:34
  */
@@ -63,6 +66,7 @@ public class TemplateController {
         // 数据库事务
         JdbcTransactionManager transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
         JdbcTransactionStatus transactionStatus = null;
+
 
         String imgePath = null;
         try {
@@ -271,6 +275,7 @@ public class TemplateController {
     @PostMapping("/copyTemplate")
     @ResponseBody
     public Object copyTemplate(@RequestBody JSONObject jsonObject) {
+
         BussTemplateDao templateDao = new BussTemplateDao();
         JSONArray dataItemsJsonArray = jsonObject.getJSONArray("dataItems");
         LabelTemplate label = JSONObject.toJavaObject(jsonObject.getJSONObject("label"), LabelTemplate.class);
@@ -285,6 +290,7 @@ public class TemplateController {
         labelTemplate.setLabelName(label.getLabelName());
         labelTemplate.setLabelSort(label.getLabelSort());
         labelTemplate.setDocFlag(label.getDocFlag());
+        labelTemplate.setIsYuanfeng(label.getIsYuanfeng());
         // 模板名称唯一性校验
         boolean checkFalt = templateDao.checkLabelName(labelTemplate.getId(), labelTemplate.getLabelName(), dataAuth);
         if (!checkFalt) {

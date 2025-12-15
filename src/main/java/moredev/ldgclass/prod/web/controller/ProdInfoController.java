@@ -88,4 +88,14 @@ public class ProdInfoController {
 		Map<String, Object> resMap = prodInfoDao.saveZdjChangeFeeding(userPrincipal, map);
 		return Result.success(resMap);
 	}
+
+	/**
+	* 检查自动机是否存在物料配方
+	* @return
+	*/
+	@PostMapping("/checkItemMethod")
+	public Response checkItemMethod(@RequestBody Map<String, Object> map) throws Exception {
+		Map<String, Object> resMap = prodInfoDao.checkItemMethod(map);
+		return Result.success(resMap);
+	}
 }

@@ -38,4 +38,15 @@ public class PrintDcSnService {
         return Result.success(dao.singlePrint(data, userPrincipal));
     }
 
+    /**
+     * 物料带出版本号
+     * @param data
+     * @return
+     */
+    public Object printVersion(JSONObject data) {
+        PrintDcSnDao dao = new PrintDcSnDao();
+        return Result.success(dao.printVersion(data));
+    }
+
+
 }

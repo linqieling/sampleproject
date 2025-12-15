@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  *
- * @author 苏航
+ * @author 苏航 
  * 2025-05-19
  */
 @RestController
@@ -50,5 +50,18 @@ public class PrintDcSnController {
 		return Result.success(printDcSnService.singlePrint(data, userPrincipal));
 	}
 
+
+
+	/**
+	 * 根据批次号查找物料版本
+	 * @return
+	 */
+	@PostMapping("/printVersion")
+	@ResponseBody
+	public Response printVersion() {
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(printDcSnService.printVersion(data));
+	}
 
 }

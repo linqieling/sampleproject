@@ -16,10 +16,9 @@ import sync.SyncBase;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.ZoneId;
+import java.time.temporal.WeekFields;
+import java.util.*;
 
 public class PrintDcSnDao {
 
@@ -27,12 +26,12 @@ public class PrintDcSnDao {
     private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
     /**
-     * 生成电测sn
+     * 生成电测sn 
      * @param data
      * @return
      */
     public Map<String,Object> createDcSn(JSONObject data, UserPrincipal userPrincipal){
-        // 数据库事务
+        // 数据库事务 
         JdbcTransactionManager transactionManager = null;
         JdbcTransactionStatus transactionStatus = null;
 
@@ -48,6 +47,17 @@ public class PrintDcSnDao {
         try{
             transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
             transactionStatus = transactionManager.getTransaction();
+
+            String sql1 = "SELECT is_yuanfeng FROM t_co_label_template WHERE  id = ? ";
+            List<Map<String, Object>> templateList1 = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[]{ templateId });
+
+            if (templateList1==null || templateList1.isEmpty()){
+                map.put("code","2");
+                map.put("msg","失败，不存在该模板！");
+                transactionManager.rollback(transactionStatus);
+                return map;
+            }
+
 
             String sql = "SELECT ok_qty FROM t_wip_tracking_lot WHERE  pro_sn = ? ";
             list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ batchNo });
@@ -140,16 +150,31 @@ public class PrintDcSnDao {
                 List <Map<String, Object>>  printList = ServiceFacade.getDaoSupport().queryForMapList(sql3, new Object[] {LocalDate.now(), itemCode});
                 String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
                 //截取后四位数
+                String packNum_1 = "";
                 if (printList.size() != 0) {
                     String old_pro_sn = printList.get(0).get("em_sn").toString();
                     int lastFour = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
-                    String packNum_1 = String.format("%04d", lastFour + 1 % 10000);
-                    sn = itemCode + ' ' + today + "-HR" + packNum_1;
+                    packNum_1 = String.format("%04d", lastFour + 1 % 10000);
                 } else {
-                    String newLastFive = "0001";
-                    sn = itemCode + ' ' + today + "-HR" + newLastFive;
+                    packNum_1 = "0001";
+                }
+                String isYuanfeng = (String) templateList1.get(0).get("is_yuanfeng");
+                log.info("[远峰标签-----isYuanfeng:"+isYuanfeng);
+
+                if ("1".equals(isYuanfeng)) {
+                    ZoneId zone = ZoneId.of("Asia/Shanghai");
+                    LocalDate now = LocalDate.now(zone);
+                    String year = new SimpleDateFormat("yy").format(new Date());
+                    int week = now.get(WeekFields.of(Locale.CHINA).weekOfWeekBasedYear());
+                    String weekStr = String.format("%02d", week);
+                    sn = itemCode + ' ' + year+weekStr+ "0" + packNum_1;
+                } else if ("3".equals(isYuanfeng)) {
+                    sn = itemCode + ' ' + today + "0" + packNum_1;
+                } else {
+                    sn = itemCode + ' ' + today + "-HR" + packNum_1;
                 }
 
+                log.info("[远峰标签-----sn:"+sn);
 
                 int itemCodeLen = itemCode.length()+1;
                 String serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
@@ -246,6 +271,32 @@ public class PrintDcSnDao {
         map.put("code","1");
         map.put("msg","生成成功");
         map.put("templateId",templateId);
+        return map;
+    }
+
+
+    public Map<String, Object> printVersion(JSONObject data){
+        Map<String,Object> map = new HashMap<String,Object>();
+        String proSn = data.getString("batchNo");
+
+        String sql = "SELECT i.item_code, i.print_version FROM t_wip_tracking_lot w \n" +
+                "left join T_PM_MO_BASE b on b.id = w.mo_id \n" +
+                "left join T_CO_BOM c on b.model_code_id = c.id  \n" +
+                "left join T_CO_ITEM i on i.id = c.item_code_id \n" +
+                "WHERE  w.pro_sn = ?";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ proSn });
+        if (list==null || list.isEmpty()){
+            map.put("code","2");
+            map.put("msg","失败，不存在该批次信息，请检查批次条码是否存在！");
+            map.put("batchNo",null);
+            return map;
+        }
+
+        String printVersion = list.get(0).get("print_version").toString();   //获取版本号
+
+        map.put("code","1");
+        map.put("msg","获取成功");
+        map.put("printVersion",printVersion);
         return map;
     }
 

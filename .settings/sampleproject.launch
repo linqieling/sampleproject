@@ -1,15 +1,19 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <launchConfiguration type="org.eclipse.jdt.launching.localJavaApplication">
-<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
-<listEntry value="/sampleproject"/>
-</listAttribute>
-<listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
-<listEntry value="4"/>
-</listAttribute>
-<booleanAttribute key="org.eclipse.jdt.launching.ATTR_USE_START_ON_FIRST_THREAD" value="true"/>
-<stringAttribute key="org.eclipse.jdt.launching.CLASSPATH_PROVIDER" value="org.eclipse.m2e.launchconfig.classpathProvider"/>
-<stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value="com.more.SampleprojectApplication"/>
-<stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="sampleproject"/>
-<stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER" value="org.eclipse.m2e.launchconfig.sourcepathProvider"/>
-<stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value="-javaagent:D:\moer\MoreDev_v1.0.2_20230526\MoreDev_v1.0.2\mc\mcworkspace\sampleproject\lib\mc-inst-5.2.3.jar=configMode=0,configFile=./target/classes/application-pro.properties,certDir=./target/classes/security"/>
+   <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
+      <listEntry value="/sampleproject/src/main/java/com/more/SampleprojectApplication.java"/>
+   </listAttribute>
+   <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
+      <listEntry value="1"/>
+   </listAttribute>
+   <booleanAttribute key="org.eclipse.jdt.launching.ATTR_USE_START_ON_FIRST_THREAD" value="true"/>
+   <stringAttribute key="org.eclipse.jdt.launching.CLASSPATH_PROVIDER"
+                    value="org.eclipse.m2e.launchconfig.classpathProvider"/>
+   <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE"
+                    value="com.more.SampleprojectApplication"/>
+   <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="sampleproject"/>
+   <stringAttribute key="org.eclipse.jdt.launching.SOURCE_PATH_PROVIDER"
+                    value="org.eclipse.m2e.launchconfig.sourcepathProvider"/>
+   <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS"
+                    value="-javaagent:D:/moer/MoreDev_v1.0.2_20230526/MoreDev_v1.0.2/mc/mcworkspace/sampleproject/lib/mc-inst-5.2.3.jar=configMode=0,configFile=./target/classes/application-pro.properties,certDir=./target/classes/security"/>
 </launchConfiguration>

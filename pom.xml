@@ -9,116 +9,11 @@
   <url>http://maven.apache.org</url>
   <properties>
     <java.version>1.8</java.version>
-    <maven.compiler.source>${java.version}</maven.compiler.source>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
   </properties>
   <dependencies>
-    <dependency>
-      <groupId>algorithm</groupId>
-      <artifactId>algorithm</artifactId>
-      <version>1.0.4</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/algorithm-1.0.4.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>deploy</groupId>
-      <artifactId>deploy</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/deploy.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>fastjson</groupId>
-      <artifactId>fastjson</artifactId>
-      <version>1.2.7</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/fastjson-1.2.7.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>jbarcode</groupId>
-      <artifactId>jbarcode</artifactId>
-      <version>0.2.8</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/jbarcode-0.2.8.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>json-lib-2.2.3-jdk15</groupId>
-      <artifactId>json-lib-2.2.3-jdk15</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/json-lib-2.2.3-jdk15.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>jsoup</groupId>
-      <artifactId>jsoup</artifactId>
-      <version>1.11.3</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/jsoup-1.11.3.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>ezmorph</groupId>
-      <artifactId>ezmorph</artifactId>
-      <version>1.0.6</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/ezmorph-1.0.6.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>dom4j</groupId>
-      <artifactId>dom4j</artifactId>
-      <version>1.6.1</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/dom4j-1.6.1.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>LedShelf</groupId>
-      <artifactId>LedShelf</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/LedShelf.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>k3cloud-webapi-sdk8.0.6</groupId>
-      <artifactId>k3cloud-webapi-sdk8.0.6</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/k3cloud-webapi-sdk8.0.6.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>jSerialComm</groupId>
-      <artifactId>jSerialComm</artifactId>
-      <version>2.9.2</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/jSerialComm-2.9.2.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>junit</groupId>
-      <artifactId>junit</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib/junit.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>PDAPrint-1.0-SNAPSHOT-jar-with-dependencies</groupId>
-      <artifactId>PDAPrint-1.0-SNAPSHOT-jar-with-dependencies</artifactId>
-      <version>1.0-INIT</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib-boot/PDAPrint-1.0-SNAPSHOT-jar-with-dependencies.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>cssparser</groupId>
-      <artifactId>cssparser</artifactId>
-      <version>0.9.29</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib-boot/cssparser-0.9.29.jar</systemPath>
-    </dependency>
-    <dependency>
-      <groupId>org.w3c.css.sac</groupId>
-      <artifactId>org.w3c.css.sac</artifactId>
-      <version>1.3.0</version>
-      <scope>system</scope>
-      <systemPath>${project.basedir}/extlib-boot/org.w3c.css.sac-1.3.0.jar</systemPath>
-    </dependency>
     <dependency>
       <groupId>com.dameng</groupId>
       <artifactId>DmJdbcDriver18</artifactId>
@@ -428,6 +323,13 @@
       <systemPath>${project.basedir}/lib/bcprov-jdk15on-1.64.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>com.github.dhorions</groupId>
+      <artifactId>boxable</artifactId>
+      <version>1.7.0</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/boxable-1.7.0.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>org.apache-extras.beanshell</groupId>
       <artifactId>bsh</artifactId>
       <version>2.0b6</version>
@@ -533,6 +435,13 @@
       <systemPath>${project.basedir}/lib/commons-csv-1.8.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+      <version>1.9.0</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/commons-csv-1.9.0.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>commons-digester</groupId>
       <artifactId>commons-digester</artifactId>
       <version>2.1</version>
@@ -622,6 +531,13 @@
       <version>2.9.0</version>
       <scope>system</scope>
       <systemPath>${project.basedir}/lib/converter-jackson-2.9.0.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>core</artifactId>
+      <version>3.5.3</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/core-3.5.3.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.github.virtuald</groupId>
@@ -741,6 +657,13 @@
       <version>10.4.0</version>
       <scope>system</scope>
       <systemPath>${project.basedir}/lib/feign-slf4j-10.4.0.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>fontbox</artifactId>
+      <version>2.0.33</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/fontbox-2.0.33.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>org.freemarker</groupId>
@@ -974,6 +897,13 @@
       <systemPath>${project.basedir}/lib/jackson-module-parameter-names-2.9.10.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>com.github.jai-imageio</groupId>
+      <artifactId>jai-imageio-core</artifactId>
+      <version>1.4.0</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/jai-imageio-core-1.4.0.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>org.codehaus.janino</groupId>
       <artifactId>janino</artifactId>
       <version>3.1.10</version>
@@ -1058,6 +988,13 @@
       <systemPath>${project.basedir}/lib/javaparser-symbol-solver-core-3.25.10.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>com.google.zxing</groupId>
+      <artifactId>javase</artifactId>
+      <version>3.5.3</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/javase-3.5.3.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>org.javassist</groupId>
       <artifactId>javassist</artifactId>
       <version>3.30.2-GA</version>
@@ -1130,9 +1067,9 @@
     <dependency>
       <groupId>com.beust</groupId>
       <artifactId>jcommander</artifactId>
-      <version>1.72</version>
+      <version>1.82</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/lib/jcommander-1.72.jar</systemPath>
+      <systemPath>${project.basedir}/lib/jcommander-1.82.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.sun.jersey.contribs</groupId>
@@ -1214,9 +1151,9 @@
     <dependency>
       <groupId>org.jsoup</groupId>
       <artifactId>jsoup</artifactId>
-      <version>1.9.2</version>
+      <version>1.15.1</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/lib/jsoup-1.9.2.jar</systemPath>
+      <systemPath>${project.basedir}/lib/jsoup-1.15.1.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.google.code.findbugs</groupId>
@@ -1452,7 +1389,7 @@
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-admin-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -1464,57 +1401,57 @@
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-base</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-buss</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-buss-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-compile</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-consul-spring-cloud-starter</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-core</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-ext-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/lib/mc-ext-api-5.4.0.jar</systemPath>
+      <systemPath>${project.basedir}/lib/mc-ext-api-5.5.4.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-ext-sdk</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/lib/mc-ext-sdk-5.4.0.jar</systemPath>
+      <systemPath>${project.basedir}/lib/mc-ext-sdk-5.5.4.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-gateway-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -1526,55 +1463,55 @@
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-jms-spring-boot-starter</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-mq</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-mvc-spring-boot-starter</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-osb</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-osb-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-redis-spring-boot-starter</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-scheduler</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-scheduler-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-storage-spring-boot-starter</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -1587,26 +1524,26 @@
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-util</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>system</scope>
-      <systemPath>${project.basedir}/lib/mc-util-5.4.0.jar</systemPath>
+      <systemPath>${project.basedir}/lib/mc-util-5.5.4.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-webpack-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-wisdi-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
       <groupId>com.more.fw</groupId>
       <artifactId>mc-wisiot-api</artifactId>
-      <version>5.4.0</version>
+      <version>5.5.4</version>
       <scope>runtime</scope>
     </dependency>
     <dependency>
@@ -1764,6 +1701,13 @@
       <systemPath>${project.basedir}/lib/ojdbc8-19.3.0.0.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>uk.org.okapibarcode</groupId>
+      <artifactId>okapibarcode</artifactId>
+      <version>0.5.0</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/okapibarcode-0.5.0.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>com.squareup.okhttp3</groupId>
       <artifactId>okhttp</artifactId>
       <version>4.12.0</version>
@@ -1874,6 +1818,13 @@
       <version>2.1.1</version>
       <scope>system</scope>
       <systemPath>${project.basedir}/lib/p3c-pmd-2.1.1.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>2.0.33</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/pdfbox-2.0.33.jar</systemPath>
     </dependency>
     <dependency>
       <groupId>com.github.taptap</groupId>
@@ -2821,6 +2772,13 @@
       <systemPath>${project.basedir}/lib/swagger-models-1.5.22.jar</systemPath>
     </dependency>
     <dependency>
+      <groupId>net.coobird</groupId>
+      <artifactId>thumbnailator</artifactId>
+      <version>0.4.8</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/lib/thumbnailator-0.4.8.jar</systemPath>
+    </dependency>
+    <dependency>
       <groupId>org.apache.tomcat</groupId>
       <artifactId>tomcat-annotations-api</artifactId>
       <version>9.0.38</version>
@@ -2958,6 +2916,111 @@
       <version>1.5.2-2</version>
       <scope>system</scope>
       <systemPath>${project.basedir}/lib/zstd-jni-1.5.2-2.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>algorithm</groupId>
+      <artifactId>algorithm</artifactId>
+      <version>1.0.4</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/algorithm-1.0.4.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>deploy</groupId>
+      <artifactId>deploy</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/deploy.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>fastjson</groupId>
+      <artifactId>fastjson</artifactId>
+      <version>1.2.7</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/fastjson-1.2.7.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>jbarcode</groupId>
+      <artifactId>jbarcode</artifactId>
+      <version>0.2.8</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/jbarcode-0.2.8.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>json-lib-2.2.3-jdk15</groupId>
+      <artifactId>json-lib-2.2.3-jdk15</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/json-lib-2.2.3-jdk15.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>jsoup</groupId>
+      <artifactId>jsoup</artifactId>
+      <version>1.11.3</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/jsoup-1.11.3.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>ezmorph</groupId>
+      <artifactId>ezmorph</artifactId>
+      <version>1.0.6</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/ezmorph-1.0.6.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>dom4j</groupId>
+      <artifactId>dom4j</artifactId>
+      <version>1.6.1</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/dom4j-1.6.1.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>LedShelf</groupId>
+      <artifactId>LedShelf</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/LedShelf.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>k3cloud-webapi-sdk8.0.6</groupId>
+      <artifactId>k3cloud-webapi-sdk8.0.6</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/k3cloud-webapi-sdk8.0.6.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>jSerialComm</groupId>
+      <artifactId>jSerialComm</artifactId>
+      <version>2.9.2</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/jSerialComm-2.9.2.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib/junit.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>PDAPrint-1.0-SNAPSHOT-jar-with-dependencies</groupId>
+      <artifactId>PDAPrint-1.0-SNAPSHOT-jar-with-dependencies</artifactId>
+      <version>1.0-INIT</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib-boot/PDAPrint-1.0-SNAPSHOT-jar-with-dependencies.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>cssparser</groupId>
+      <artifactId>cssparser</artifactId>
+      <version>0.9.29</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib-boot/cssparser-0.9.29.jar</systemPath>
+    </dependency>
+    <dependency>
+      <groupId>org.w3c.css.sac</groupId>
+      <artifactId>org.w3c.css.sac</artifactId>
+      <version>1.3.0</version>
+      <scope>system</scope>
+      <systemPath>${project.basedir}/extlib-boot/org.w3c.css.sac-1.3.0.jar</systemPath>
     </dependency>
   </dependencies>
 </project>

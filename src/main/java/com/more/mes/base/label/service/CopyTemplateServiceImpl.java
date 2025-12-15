@@ -14,9 +14,12 @@ import com.more.fw.common.tools.IdKit;
 import com.more.fw.common.tools.JsonKit;
 import com.more.fw.common.tools.StrKit;
 import com.more.mes.common.utils.tools.DataUtils;
+import moredev.configinfo.mobilefactory.moudleconfig.web.controller.AppMoudleController;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -32,6 +35,8 @@ import java.util.*;
 public class CopyTemplateServiceImpl implements FuncService
 {
 	private final Log log = LogFactory.getLog(this.getClass());
+	private static final Logger LOGGER = LoggerFactory.getLogger(AppMoudleController.class);
+
     @Override
 	public <T> T exeFunc(ModelRequestContext context) {
 		JdbcTransactionManager transactionManager = null;
@@ -198,7 +203,7 @@ public class CopyTemplateServiceImpl implements FuncService
 					String isDocFlag = String.valueOf(tagtemplateList.get(0).get("IS_DOC_FLAG"));
 					labelTemplate.setDocFlag(isDocFlag);
 				}
-				
+
 				if(!"null".equals(String.valueOf(tagtemplateList.get(0).get("LABEL_ROW")))) {
 					Double labelRow = Double.valueOf(String.valueOf(tagtemplateList.get(0).get("LABEL_ROW")));
 					labelTemplate.setLabelRow(new BigDecimal(labelRow));
@@ -233,8 +238,12 @@ public class CopyTemplateServiceImpl implements FuncService
 				}
 				//String scmId = String.valueOf(tagtemplateList.get(0).get("SCM_ID"));//跟复制模板ID一样
 				//String labelVersion = String.valueOf(tagtemplateList.get(0).get("LABEL_VERSION"));
-				
+				//是否远峰标签 
+				String isYuanfeng = DataUtils.getMapString(dataMap, "isYuanfeng");
+				LOGGER.info("【远峰模板标签】：isYuanfeng："+isYuanfeng);
+
 				//复制模板
+				labelTemplate.setIsYuanfeng(isYuanfeng);
 				labelTemplate.setId(tempId);
 				labelTemplate.setDataAuth(dataAuth);
 				labelTemplate.setCreateUser(userId);
