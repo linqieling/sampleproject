@@ -9,8 +9,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：中末产品报工制令单虚拟表模型
- * @author ljl
- * 2025-07-31
+ * @author suh
+ * 2025-12-18
  */
 @BussVirtualTable
 @DataVersion
@@ -106,6 +106,12 @@ public class ViewReportMoInfo2 {
 	@BussVirtualColumn(alias = "PLAN_QTY")
 	@JsonProperty("planQty")
 	private BigDecimal planQty;
+	/**
+	* 箱包标数
+	*/
+	@BussVirtualColumn(alias = "PACK_QTY")
+	@JsonProperty("packQty")
+	private BigDecimal packQty;
 
 	public String getId() {
 		return this.id;
@@ -225,6 +231,14 @@ public class ViewReportMoInfo2 {
 
 	public void setPlanQty(BigDecimal planQty) {
 		this.planQty = planQty;
+	}
+
+	public BigDecimal getPackQty() {
+		return this.packQty;
+	}
+
+	public void setPackQty(BigDecimal packQty) {
+		this.packQty = packQty;
 	}
 
 

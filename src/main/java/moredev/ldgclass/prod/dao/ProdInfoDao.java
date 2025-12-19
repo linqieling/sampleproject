@@ -72,6 +72,20 @@ public class ProdInfoDao {
             return resMap;
         }
 
+//        sql = "SELECT zi.method_no \n" +
+//                "FROM t_pm_mo_base mb\n" +
+//                "LEFT JOIN t_pm_project_base pb ON mb.project_id = pb.id\n" +
+//                "LEFT JOIN t_sc_zdjmethod_item_relation zi ON zi.prod_device = ? AND zi.item_bom = pb.model_code_id\n" +
+//                "WHERE mb.id = ?\n" +
+//                "ORDER BY zi.edit_time DESC LIMIT 1";
+//        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{deviceId, moId});
+//
+//        if (list.get(0).get("method_no") == null) {
+//            resMap.put("code","2");
+//            resMap.put("msg","更新错误，该自动机未维护物料配方");
+//            return resMap;
+//        }
+
         sql = "UPDATE t_pm_project_base SET prod_device = ? WHERE id = ?";
         daoSupport.executeSQL(sql, new Object[]{deviceId, projectId});
         resMap.put("code", 1);

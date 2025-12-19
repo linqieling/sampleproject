@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：线体无效时间信息模型
- * @author csj
- * 2024-02-25
+ * @author diguang.li
+ * 2025-12-16
  */
 @Table("T_WIP_STOP_TIME_INFO")
 @DataVersion
@@ -156,6 +156,30 @@ public class WipStopTimeInfo implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 工序名称
+	*/
+	@Column(name = "GROUP_NAME")
+	@JsonProperty("groupName")
+	private String groupName;
+	/**
+	* 停机类型
+	*/
+	@Column(name = "ANDON_TYPE")
+	@JsonProperty("andonType")
+	private String andonType;
+	/**
+	* 区域
+	*/
+	@Column(name = "AREA")
+	@JsonProperty("area")
+	private String area;
+	/**
+	* 机器号
+	*/
+	@Column(name = "DEVICE_NO")
+	@JsonProperty("deviceNo")
+	private String deviceNo;
 
 	@Override
 	public String getId() {
@@ -353,6 +377,38 @@ public class WipStopTimeInfo implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getGroupName() {
+		return this.groupName;
+	}
+
+	public void setGroupName(String groupName) {
+		this.groupName = groupName;
+	}
+
+	public String getAndonType() {
+		return this.andonType;
+	}
+
+	public void setAndonType(String andonType) {
+		this.andonType = andonType;
+	}
+
+	public String getArea() {
+		return this.area;
+	}
+
+	public void setArea(String area) {
+		this.area = area;
+	}
+
+	public String getDeviceNo() {
+		return this.deviceNo;
+	}
+
+	public void setDeviceNo(String deviceNo) {
+		this.deviceNo = deviceNo;
 	}
 
 

@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -40,40 +41,39 @@ public class SyncBom extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         log.info("【BOM同步定时任务】：同步BOM开始-------------》start");
-        getBom(1);
+        //getBom(1);
         //首次同步时一定要先把修改注释掉，首次同步完之后再放开修改。
-        getBom(2);
+        getBom();
         log.info("【BOM同步定时任务】：同步BOM结束-------------》end");
     }
 
     /**
      * 从ERP拉取bom信息
-     * @param type (1:新增，2:修改)
      */
-    public void getBom(int type) throws JobExecutionException {
+    public void getBom() throws JobExecutionException {
         int pageIdx = 1;
         int pageSize = 10000;
         List<List<Object>> listInfo = new ArrayList<>();
-        List<List<Object>> lists = null;
+        List<List<Object>> lists;
         try {
             do{
                 int startPage = (pageIdx - 1) * pageSize;
-                StringBuffer sbf = new StringBuffer();
+                StringBuilder sbf = new StringBuilder();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"ENG_BOM\",");
                 sbf.append("\"FieldKeys\":\"FID,FMATERIALID.FNumber,FNumber,FForbidStatus,FMODIFYDATE,FCREATEDATE,FName,FBOMCATEGORY\",");
-                if (1==type){
+                //if (1==type){
                     String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
-                    sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"'\",");
+                    sbf.append("\"FilterString\": \"FCREATEDATE >= '").append(maxCreateTime).append("'\",");
                     //sbf.append("\"FilterString\": \"FMATERIALID.FNumber = '100.1004.182D.0011' AND FNumber = '100.1004.182D.0011_V1.0'  \",");
-                }else{
+                //}else{
                     String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
                     //sbf.append("\"FilterString\": \"FForbidStatus  = 'A'\",");
-                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"'\",");
-                }
+                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '").append(maxEditTime).append("'\",");
+                //}
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");
                 sbf.append("\"TopRowCount\":0,");
-                sbf.append("\"StartRow\":"+startPage+",");
+                sbf.append("\"StartRow\":").append(startPage).append(",");
                 sbf.append("\"Limit\":10000,");
                 sbf.append("\"SubSystemId\":\"\"");
                 sbf.append(" }");
@@ -81,46 +81,32 @@ public class SyncBom extends SyncBase implements Job {
                 lists = client.executeBillQuery(sbf.toString());
                 listInfo.addAll(lists);
                 pageIdx++;
-            }while (lists != null && lists.size() > 0);
-            saveBom(listInfo,type);
+            }while (!lists.isEmpty());
+            saveBom(listInfo);
         }catch (Exception e){
-            log.error("【Bom同步定时任务】：Bom同步失败，失败报错："+ printError(e));
+            log.error("【Bom同步定时任务】：Bom同步失败，失败报错：{}", printError(e));
             throw new JobExecutionException(e.getMessage());
         }
     }
 
     /**
      * 保存bom信息
-     * @param listInfo
-     * @param type
      */
-    public void saveBom(List<List<Object>> listInfo, int type) throws JobExecutionException {
-        List<CoBom> addCoBoms = new ArrayList<CoBom>();
-        List<CoBomDetail> addCoBomDetails = new ArrayList<CoBomDetail>();
-        List<CoBom> upCoBoms = new ArrayList<CoBom>();
-        List<CoBomDetail> upCoBomDetails = new ArrayList<CoBomDetail>();
+    public void saveBom(List<List<Object>> listInfo) throws JobExecutionException {
+        List<CoBom> addCoBoms = new ArrayList<>();
+        List<CoBom> upCoBoms = new ArrayList<>();
         CoBom coBom;
-        CoBomDetail coBomDetail = new CoBomDetail();
         for (List<Object> item : listInfo) {
             coBom = new CoBom();
             String modelCode = String.valueOf(item.get(1));
             String modelVer = String.valueOf(item.get(2));
             String itemId = getOldId("t_co_item","item_code",modelCode);
-            String bomId;
-            int forType = type;
-            //新增时如果存在，则跳过
-            if (forType == 1 && StringUtils.isNotBlank(getBomId(itemId,modelVer))) continue;
-
-            if (forType == 1){
+            String bomId = getBomId(itemId,modelVer);
+            int forType = 0;
+            if (StringUtils.isBlank(bomId)) {
+                forType = 1;
                 bomId = GetUUid();
-            }else{
-                bomId = getBomId(itemId,modelVer);
-                if (StringUtils.isBlank(bomId)){
-                    bomId = GetUUid();
-                    forType = 1;
-                }
             }
-
             //组装bom信息
             coBom.setId(bomId);
             coBom.setDeptId(deptId);
@@ -139,18 +125,16 @@ public class SyncBom extends SyncBase implements Job {
             }else {
                 upCoBoms.add(coBom);
             }
-            getBomDetail(type,bomId,modelCode,modelVer);
+            getBomDetail(bomId,modelCode,modelVer);
         }
 
         if (!addCoBoms.isEmpty()){
             //批量保存
             ServiceFacade.getDaoSupport().insertBatch(addCoBoms);
-//            ServiceFacade.getDaoSupport().insertBatch(addCoBomDetails);
         }
         if (!upCoBoms.isEmpty()){
             //批量修改
             ServiceFacade.getDaoSupport().updateBatch(upCoBoms);
-//            ServiceFacade.getDaoSupport().updateBatch(upCoBomDetails);
         }
 
 
@@ -158,43 +142,27 @@ public class SyncBom extends SyncBase implements Job {
 
     /**
      * 获取bom详情信息
-     * @param bomId
-     * @param bomCode
-     * @param bomVer
-     * @return
      */
-    public List<CoBomDetail> getBomDetail(int type,String bomId,String bomCode,String bomVer) throws JobExecutionException {
-        List<CoBomDetail> coBomDetails = new ArrayList<CoBomDetail>();
+    public void getBomDetail(String bomId,String bomCode,String bomVer) throws JobExecutionException {
         try {
-            StringBuffer sbf = new StringBuffer();
-            sbf.append("{ ");
-            sbf.append("\"FormId\":\"ENG_BOM\",");
-            sbf.append("\"FieldKeys\":\"FRowId,FReplaceGroup,FMATERIALIDCHILD.FNumber,FCHILDITEMNAME,FCHILDITEMMODEL,FSupplyType,FCHILDUNITID,FNUMERATOR,FDENOMINATOR,FBOMID.FNumber\",");
-            sbf.append("\"FilterString\": \"FMATERIALID.FNumber = '"+bomCode+"' AND FNumber = '"+bomVer+"' \",");
-            sbf.append("\"OrderString\":\"FCREATEDATE,FReplaceGroup\",");
-            sbf.append("\"TopRowCount\":0,");
-            sbf.append("\"StartRow\":0,");
-            sbf.append("\"Limit\":10000,");
-            sbf.append("\"SubSystemId\":\"\"");
-            sbf.append(" }");
+            String str = "{ " +
+                    "\"FormId\":\"ENG_BOM\"," +
+                    "\"FieldKeys\":\"FRowId,FReplaceGroup,FMATERIALIDCHILD.FNumber,FCHILDITEMNAME,FCHILDITEMMODEL,FSupplyType,FCHILDUNITID,FNUMERATOR,FDENOMINATOR,FBOMID.FNumber\"," +
+                    "\"FilterString\": \"FMATERIALID.FNumber = '" + bomCode + "' AND FNumber = '" + bomVer + "' \"," +
+                    "\"OrderString\":\"FCREATEDATE,FReplaceGroup\"," +
+                    "\"TopRowCount\":0," +
+                    "\"StartRow\":0," +
+                    "\"Limit\":10000," +
+                    "\"SubSystemId\":\"\"" +
+                    " }";
             List<String> newItemId = new ArrayList<>();
             //调用接口
-            List<List<Object>> lists = client.executeBillQuery(sbf.toString());
+            List<List<Object>> lists = client.executeBillQuery(str);
             for (List<Object> detailObj : lists) {
-                int forType = type;
                 CoBomDetail coBomDetail = new CoBomDetail();
                 String itemId = getOldId("t_co_item","item_code",String.valueOf(detailObj.get(2)));
-                String bomDetailId;
-                if (forType == 1){
-                    bomDetailId = GetUUid();
-                }else {
-                    bomDetailId = getDetailId("t_co_bom_detail","bom_id","item_code_id",bomId,itemId);
-                    if (StringUtils.isEmpty(bomDetailId)){
-                        bomDetailId = GetUUid();
-                        forType = 1;
-                    }
-                }
-                if (forType == 1 && StringUtils.isNotBlank(getDetailId("t_co_bom_detail","bom_id","item_code_id",bomId,itemId))) continue;
+                String bomDetailId = getDetailId("t_co_bom_detail","bom_id","item_code_id",bomId,itemId);
+                if (StringUtils.isBlank(bomDetailId)) bomDetailId = GetUUid();
                 BigDecimal numerator = new BigDecimal(String.valueOf(detailObj.get(7)));//分子
                 BigDecimal denominator = new BigDecimal(String.valueOf(detailObj.get(8)));//分母
                 //组装BOM详情
@@ -207,8 +175,7 @@ public class SyncBom extends SyncBase implements Job {
                 coBomDetail.setItemCodeId(itemId);
                 coBomDetail.setProductStep("3");
                 //用量=分子除分母
-                coBomDetail.setItemQty(numerator.divide(denominator, 9, BigDecimal.ROUND_HALF_UP));
-                coBomDetails.add(coBomDetail);
+                coBomDetail.setItemQty(numerator.divide(denominator, 9, RoundingMode.HALF_UP));
                 newItemId.add(itemId);
                 ServiceFacade.getDaoSupport().insertOrUpdate(coBomDetail);
             }
@@ -230,10 +197,9 @@ public class SyncBom extends SyncBase implements Job {
                     ")\t";
             ServiceFacade.getDaoSupport().executeSQL(sql,bomId,bomId);
         }catch (Exception e){
-            log.error("【Bom同步定时任务】：Bom详情同步失败，失败报错："+ printError(e));
+            log.error("【Bom同步定时任务】：Bom详情同步失败，失败报错：{}", printError(e));
             throw new JobExecutionException(e.getMessage());
         }
-        return coBomDetails;
     }
 
 }

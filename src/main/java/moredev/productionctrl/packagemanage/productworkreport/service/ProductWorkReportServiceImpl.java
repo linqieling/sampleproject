@@ -369,7 +369,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 						trackingLot.getReportUser(),
 						null == trackingLot.getWorkTimes() ? new BigDecimal(0) : trackingLot.getWorkTimes(),
 						trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
-						trackingLot.getMoId(),trackingLot.getActualWeight());
+						trackingLot.getMoId(),trackingLot.getActualWeight(),trackingLot.getConnectBatch());
 
 				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, ngSn,
 						trackingLot.getWorkStationId(), workStationSn, userPrincipal.getLoginName(),
@@ -398,7 +398,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 						trackingLot.getReportUser(),
 						null == trackingLot.getWorkTimes() ? new BigDecimal(0) : trackingLot.getWorkTimes(),
 						trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
-						trackingLot.getMoId(),trackingLot.getActualWeight());
+						trackingLot.getMoId(),trackingLot.getActualWeight(),trackingLot.getConnectBatch());
 
 				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, pro_sn,
 						trackingLot.getWorkStationId(), workStationSn, userPrincipal.getLoginName(),

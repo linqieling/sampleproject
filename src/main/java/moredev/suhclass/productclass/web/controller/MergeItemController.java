@@ -49,4 +49,27 @@ public class MergeItemController {
 		return Result.success(wmsMergeInfoService.mergeItem(data,userPrincipal));
 	}
 
+	/**
+	 * 获取包装物料信息
+	 * @return
+	 */
+	@PostMapping("/getPackItemInfo")
+	@ResponseBody
+	public Response getPackItemInfo() {
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(wmsMergeInfoService.getPackItemInfo(data));
+	}
+
+	/**
+	 * 获取容器物料信息
+	 * @return
+	 */
+	@PostMapping("/getContainerInfo")
+	@ResponseBody
+	public Response getContainerInfo() {
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(wmsMergeInfoService.getContainerInfo(data));
+	}
 }

@@ -3,7 +3,6 @@ package moredev.suhclass.productclass.dao;
 import com.more.fw.sdk.mvc.dao.BaseDao;
 import moredev.suhclass.productclass.model.entity.WmsMergeInfo;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -62,4 +61,24 @@ public interface WmsMergeInfoDao extends BaseDao<WmsMergeInfo> {
       * @param mergeInfo
      */
     void addWmsMergeInfo(WmsMergeInfo mergeInfo);
+
+
+
+    /**
+     * 获取合并物料信息
+     * @param itemSn
+     * @param mergeType
+     * @return
+     */
+    List<Map<String,Object>> getWmsPackInfoList(String itemSn,String mergeType);
+
+    /**
+     * 获取合并物料信息
+     * @param itemSn
+     * @param mergeType
+     * @return
+     */
+    List<Map<String,Object>> getContainerInfoList(String itemSn,String mergeType);
+
+
 }

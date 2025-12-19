@@ -1,22 +1,6 @@
 
 package moredev.productionctrl.packmanage.packoperation.modelview.component;
 
-import java.math.BigDecimal;
-import java.sql.Types;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-import org.apache.kafka.common.protocol.types.Field;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import com.more.fw.api.buss.service.FuncService;
 import com.more.fw.api.buss.view.ModelRequestContext;
 import com.more.fw.api.orm.tx.JdbcTransactionDefinition;
@@ -31,12 +15,20 @@ import com.more.fw.sdk.ServiceFacade;
 import com.more.mes.base.snconfigure.func.config.PackTacticsConnectDao;
 import com.more.mes.common.CommonMethod;
 import com.more.mes.common.utils.tools.DataUtils;
-
 import moredev.productionctrl.packmanage.packoperation.dao.PackSnInfoDao;
 import moredev.productionctrl.packmanage.packoperation.model.entity.PackContainerInfo;
 import moredev.productionctrl.packmanage.packoperation.model.entity.PackSnInfo;
 import moredev.productionctrl.packmanage.packtacticsset.dao.PackTacticsDao;
 import moredev.productionctrl.packmanage.packtacticsset.model.entity.PackTacticsInfo;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.math.BigDecimal;
+import java.sql.Types;
+import java.util.*;
 /**
  * @Title 包装逻辑校验并过站
  * @Description 包装逻辑校验并过站
@@ -466,7 +458,7 @@ public class PackStationServiceImpl implements FuncService
 		if (isSelected) {
 			int count = new PackSnInfoDao().getContainerSnStatus(dataAuth, packSn,"1");
 			if (count==0) {
-				return "NG:容器未关结";
+				return "NG:容器未关结11";
 			}
 			count = new PackSnInfoDao().getProSnNumByContainerSn(dataAuth, packSn);
 		}
@@ -655,7 +647,7 @@ public class PackStationServiceImpl implements FuncService
 		if (isSelected) {
 			int count = new PackSnInfoDao().getContainerSnStatus(dataAuth, packSn,"1");
 			if (count==0) {
-				return "NG:容器未关结";
+				return "NG:容器未关结22";
 			}
 			count = new PackSnInfoDao().getProSnNumByContainerSn(dataAuth, packSn);
 			return "OK:重量合格";
@@ -899,7 +891,7 @@ public class PackStationServiceImpl implements FuncService
 		if (new PackSnInfoDao().isProductPack(isSelected, isCheckMinContiane) && isSelected) {
 			int count = new PackSnInfoDao().getContainerSnStatus(dataAuth, packSn,"1");
 			if (count==0) {
-				return "NG:容器未关结";
+				return "NG:容器未关结33";
 			}
 			
 			return "OK:重量合格"; 

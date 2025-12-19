@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：产品报工批次信息表模型
- * @author ljl
- * 2025-08-26
+ * @author suh
+ * 2025-12-18
  */
 @Table("T_WIP_TRACKING_LOT")
 @DataVersion
@@ -157,6 +157,12 @@ public class WipTrackingLot implements BaseDomain {
 	@Column(name = "REMARK")
 	@JsonProperty("remark")
 	private String remark;
+	/**
+	* 关联批次
+	*/
+	@Column(name = "CONNECT_BATCH")
+	@JsonProperty("connectBatch")
+	private String connectBatch;
 
 	@Override
 	public String getId() {
@@ -354,6 +360,14 @@ public class WipTrackingLot implements BaseDomain {
 
 	public void setRemark(String remark) {
 		this.remark = remark;
+	}
+
+	public String getConnectBatch() {
+		return this.connectBatch;
+	}
+
+	public void setConnectBatch(String connectBatch) {
+		this.connectBatch = connectBatch;
 	}
 
 

@@ -133,7 +133,7 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 
 	public void saveTrackingLot(String id, String dataAuth, Date createTime, String createUser, String proSn,
 			String groupId, BigDecimal okQty, BigDecimal ngQty, Date reportTime, String reportUser,
-			BigDecimal workTimes, String errorCode, String errorName, String groupName, String moId,String actualWeight) {
+			BigDecimal workTimes, String errorCode, String errorName, String groupName, String moId,String actualWeight,String batchNo) {
 		WipTrackingLot wipTrackingLot = new WipTrackingLot();
 		wipTrackingLot.setId(id);
 		wipTrackingLot.setDataAuth(dataAuth);
@@ -151,6 +151,7 @@ public class ProductWorkReportDaoImpl extends BaseDaoImpl implements IProductWor
 		wipTrackingLot.setGroupName(groupName);
 		wipTrackingLot.setMoId(moId);
 		wipTrackingLot.setActualWeight(actualWeight);
+		wipTrackingLot.setConnectBatch(batchNo);
 		daoSupport.insert(wipTrackingLot);
 	}
 

@@ -32,7 +32,7 @@ public class WriteBackSalesDelivery extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【销售出库通知单回写定时任务】：回写销售出库通知单开始-------------》start");
-        getSalesDelivery("FHTZD2024120501");
+        getSalesDelivery("FHTZD2025121801");
         LOGGER.info("【销售出库通知单回写定时任务】：回写销售出库通知单结束-------------》end");
     }
 

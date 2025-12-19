@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_检验项目设置表_与料号等关联模型
- * @author hqj
- * 2024-02-25
+ * @author chi.zhang
+ * 2025-12-18
  */
 @Table("T_QM_SAMPLE_TYPE_SETTING")
 @DataVersion
@@ -119,6 +119,12 @@ public class QmSampleTypeSetting implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 事业部类型:1线束,2连接器
+	*/
+	@Column(name = "BUSINESS_TYPE", defaultValue = "1")
+	@JsonProperty("businessType")
+	private String businessType;
 
 	@Override
 	public String getId() {
@@ -268,6 +274,14 @@ public class QmSampleTypeSetting implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getBusinessType() {
+		return this.businessType;
+	}
+
+	public void setBusinessType(String businessType) {
+		this.businessType = businessType;
 	}
 
 

@@ -11,7 +11,7 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：标签模板信息模型
- * @author lql
+ * @author ljl
  * 2025-12-12
  */
 @Table("T_CO_LABEL_TEMPLATE")
@@ -259,7 +259,7 @@ public class LabelTemplate implements BaseDomain {
 	@JsonProperty("batchTemplateId")
 	private String batchTemplateId;
 	/**
-	* 是否远峰：1是，2否
+	* 是否远峰：1远峰年周，2否，3远峰年月日
 	*/
 	@Column(name = "IS_YUANFENG", defaultValue = "2")
 	@JsonProperty("isYuanfeng")

@@ -226,12 +226,13 @@ public class KskPrintDao {
         String item_code = sqlMap.get("item").toString();
         String kskCodeScan = sqlMap.get("ksk_code_scan").toString();
 
-        sql = "SELECT sup_item_code FROM t_co_item WHERE item_code = ?";
+        sql = "SELECT sup_item_code, ksk FROM t_co_item WHERE item_code = ?";
         Map<String, Object> supItemMap = daoSupport.queryForMap(sql, new Object[]{item_code});
         String supItemCode = supItemMap.get("sup_item_code") !=null ? supItemMap.get("sup_item_code").toString():"";
+        String ksk = supItemMap.get("ksk") !=null ? supItemMap.get("ksk").toString():"";
 
         // supItemCode 是否等于 kskCodeScan去掉开头的P0
-        if(!supItemCode.equals(kskCodeScan.substring(2))){
+        if(!supItemCode.equals(kskCodeScan.substring(2)) && !ksk.equals(kskCodeScan.substring(2))){
             resMap.put("code","2");
             resMap.put("msg", "客户料号不一致！");
             resMap.put("kskCodeScan", kskCodeScan);

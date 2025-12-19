@@ -28,4 +28,19 @@ public interface WmsMergeInfoService extends BaseService<WmsMergeInfo> {
      */
     Response mergeItem(JSONObject data,UserPrincipal userPrincipal);
 
+
+    /**
+     * 获取包装物料信息
+     * @param data
+     * @return
+     */
+    Response getPackItemInfo(JSONObject data);
+
+
+    /**
+     * 获取包装物料信息
+     * @param data
+     * @return
+     */
+    Response getContainerInfo(JSONObject data);
 }

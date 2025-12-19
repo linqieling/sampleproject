@@ -11,7 +11,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sync.SyncBase;
-import sync.WriteBackPurchaseWarehousing;
 
 import java.util.List;
 import java.util.Map;
@@ -39,7 +38,7 @@ public class WriteBackOtherWarehousing extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【其他入库单回写定时任务】：回写其他入库单开始-------------》start");
-        getOtherWarehousing("");
+        getOtherWarehousing("IO-20251218120");
         LOGGER.info("【其他入库单回写定时任务】：回写其他入库单结束-------------》end");
     }
 
@@ -186,7 +185,7 @@ public class WriteBackOtherWarehousing extends SyncBase implements Job {
                     updateStatus(docNo,"1","回写成功！");
                     LOGGER.info("【其他入库单回写】 回写erp成功：---------》"+gson.toJson(repoRet.getResult()));
                 } else {
-                    updateStatus(docNo,null,gson.toJson(repoRet.getResult().getResponseStatus()));
+                    updateStatus(docNo,null,"回写失败！");
                     LOGGER.info("【其他入库单回写】 回写erp失败：---------》"+gson.toJson(repoRet.getResult().getResponseStatus()));
                 }
             } catch (Exception e) {

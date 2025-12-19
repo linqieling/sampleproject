@@ -710,7 +710,7 @@ public class SaveElectricalMeasurementImpl implements IHttpService<Object> {
                     trackingLot.getReportUser(),
                     null == trackingLot.getWorkTimes() ? new BigDecimal(0) : trackingLot.getWorkTimes(),
                     trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
-                    trackingLot.getMoId(),"");
+                    trackingLot.getMoId(),"","");
             // 保存过站信息
             sMap = productWorkReportDaoImpl.getMoInfo(trackingLot.getMoId(), dataAuth);
             String moNumber = "";

@@ -38,39 +38,38 @@ public class SyncItem extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【物料同步定时任务】：同步物料开始-------------》start");
-        getItem(1);
+        //getItem(1);
         //首次同步时一定要先把修改注释掉，首次同步完之后再放开修改。
-        getItem(2);
+        getItem();
         LOGGER.info("【物料同步定时任务】：同步物料结束-------------》end");
     }
 
     /**
      * 从ERP拉取物料信息
-     * @param type (1:新增，2:修改)
      */
-    public void getItem(int type) throws JobExecutionException {
+    public void getItem() throws JobExecutionException {
         int pageIdx = 1;
         int pageSize = 10000;
         List<List<Object>> listInfo = new ArrayList<>();
-        List<List<Object>> lists = null;
+        List<List<Object>> lists;
         try {
             //循环读取数据
             do{
                 int startPage = (pageIdx - 1) * pageSize;
-                StringBuffer sbf = new StringBuffer();
+                StringBuilder sbf = new StringBuilder();
                 sbf.append("{ ");
                 sbf.append("\"FormId\":\"BD_MATERIAL\",");
                 sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk,F_LXVA_TEXT_APV,F_LXVA_TEXT_TZK,F_LXVA_INTEGER_CA9, F_LXVA_TEXT_QTR1\",");
-                if (1==type){
-                    String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
-                    sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
-                }else{
+                //if (1==type){
+                //    String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
+                //    sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
+                //}else{
                     String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
-                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '"+maxEditTime+"' AND FForbidStatus = 'A'\",");
-                }
+                    sbf.append("\"FilterString\": \"FMODIFYDATE >= '").append(maxEditTime).append("' AND FForbidStatus = 'A'\",");
+                //}
                 sbf.append("\"OrderString\":\"FCREATEDATE\","); 
                 sbf.append("\"TopRowCount\":0,");
-                sbf.append("\"StartRow\":"+startPage+",");
+                sbf.append("\"StartRow\":").append(startPage).append(",");
                 sbf.append("\"Limit\":10000,");
                 sbf.append("\"SubSystemId\":\"\"");
                 sbf.append(" }");
@@ -78,44 +77,43 @@ public class SyncItem extends SyncBase implements Job {
                 lists = client.executeBillQuery(sbf.toString());
                 listInfo.addAll(lists);
                 pageIdx++;
-            }while (lists != null && lists.size() > 0); 
-            LOGGER.info("【物料同步定时任务】：获取ERP数据条数 ------------------》："+listInfo.size());
+            }while (!lists.isEmpty());
+            LOGGER.info("【物料同步定时任务】：获取ERP数据条数 ------------------》：{}", listInfo.size());
             //调用保存
-            saveItem(listInfo,type);
+            saveItem(listInfo);
         }catch (Exception e){
-            LOGGER.error("【物料同步定时任务】：同步物料失败，失败报错："+ printError(e));
+            LOGGER.error("【物料同步定时任务】：同步物料失败，失败报错：{}", printError(e));
             throw new JobExecutionException(e.getMessage());
         }
     }
 
     /**
      * 保存物料信息
-     * @param type (1:新增，2:修改)
      */
-    public void saveItem(List<List<Object>> list,int type){
-        List<CoItem> coItems = new ArrayList<CoItem>();
-        List<CoItemExtend> coItemExtends = new ArrayList<CoItemExtend>();
+    public void saveItem(List<List<Object>> list){
+        List<CoItem> coItemsAdd = new ArrayList<>();
+        List<CoItemExtend> coItemExtendsAdd = new ArrayList<>();
+        List<CoItem> coItemsEdit = new ArrayList<>();
+        List<CoItemExtend> coItemExtendsEdit = new ArrayList<>();
         CoItem coItem;
         CoItemExtend coItemExtend;
         for (List<Object> item : list) {
+            int forType = 0;
             coItem = new CoItem();
             coItemExtend = new CoItemExtend();
-            String itemId;
-            String itemDetailId;
             String itemCode = String.valueOf(item.get(1));
 
-            //新增直接获取uuid 
-            if (type == 1){
+            //获取旧id
+            String itemId = getOldId(tableName,"item_code",itemCode);
+            String itemDetailId = getOldId("t_co_item_extend","item_id",itemId);
+            if (StringUtils.isEmpty(itemId)){
                 itemId = GetUUid();
                 itemDetailId = GetUUid();
-            }else {
-                //修改获取旧id
-                itemId = getOldId(tableName,"item_code",itemCode);
-                itemDetailId = getOldId("t_co_item_extend","item_id",itemId);
+                forType = 1;
             }
             
             //新增时如果存在，则跳过 
-            if (type == 1 && StringUtils.isNotBlank(getOldId(tableName,"item_code",itemCode))) continue;
+            //if (forType == 1 && StringUtils.isNotBlank(getOldId(tableName,"item_code",itemCode))) continue;
             
             coItem.setId(itemId);
             coItem.setCreateUser(createUser);
@@ -134,7 +132,7 @@ public class SyncItem extends SyncBase implements Job {
             coItem.setSupItemCode(String.valueOf(item.get(17)));
             coItem.setSupCode(String.valueOf(item.get(18)));
             coItem.setKsk(String.valueOf(item.get(22)));
-            coItems.add(coItem);
+            //coItems.add(coItem);
             coItemExtend.setId(itemDetailId);
             coItemExtend.setDeptId(deptId);
             coItemExtend.setItemId(itemId);
@@ -155,22 +153,27 @@ public class SyncItem extends SyncBase implements Job {
             BigDecimal stockCycle = parseBigDecimal(item.get(19));
             BigDecimal cycleRemind = parseBigDecimal(item.get(20));
             BigDecimal holenumber = parseBigDecimal(item.get(21));
-       
-
             coItemExtend.setStockCycle(stockCycle);
             coItemExtend.setCycleRemind(cycleRemind);
             coItemExtend.setHolenumber(holenumber);
-
-            coItemExtends.add(coItemExtend);
+            //coItemExtends.add(coItemExtend);
+            if (forType == 1){
+                coItemsAdd.add(coItem);
+                coItemExtendsAdd.add(coItemExtend);
+            }else {
+                coItemsEdit.add(coItem);
+                coItemExtendsEdit.add(coItemExtend);
+            }
         }
-        if(type == 1){
+        if(!coItemsAdd.isEmpty()){
             //批量保存
-            ServiceFacade.getDaoSupport().insertBatch(coItems);
-            ServiceFacade.getDaoSupport().insertBatch(coItemExtends);
-        }else {
+            ServiceFacade.getDaoSupport().insertBatch(coItemsAdd);
+            ServiceFacade.getDaoSupport().insertBatch(coItemExtendsAdd);
+        }
+        if(!coItemsEdit.isEmpty()){
             //批量修改
-            ServiceFacade.getDaoSupport().updateBatch(coItems);
-            ServiceFacade.getDaoSupport().updateBatch(coItemExtends);
+            ServiceFacade.getDaoSupport().updateBatch(coItemsEdit);
+            ServiceFacade.getDaoSupport().updateBatch(coItemExtendsEdit);
         }
     }
 

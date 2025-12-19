@@ -125,46 +125,61 @@ public class MpsDao {
 //                    "WHERE bom.cb_item_code = ?\n" +
 //                    "AND bom.model_ver LIKE '%_Z%'";
 
-            sql = "WITH RECURSIVE bom_explosion AS (\n" +
-                    "    -- 锚点：从指定成品开始（第一层子件）\n" +
+            sql = "WITH RECURSIVE \n" +
+                    "-- Step 1: 找出每个 cb_item_code 的最新 _Z 版本 BOM（按 model_ver 倒序取第一条）\n" +
+                    "latest_z_bom AS (\n" +
+                    "    SELECT \n" +
+                    "        id,\n" +
+                    "        cb_item_code,\n" +
+                    "        model_ver,\n" +
+                    "        ROW_NUMBER() OVER (\n" +
+                    "            PARTITION BY cb_item_code \n" +
+                    "            ORDER BY model_ver DESC   -- 字符串排序，假设 Z1.1 > Z1.0\n" +
+                    "        ) AS rn\n" +
+                    "    FROM t_co_bom\n" +
+                    "    WHERE model_ver LIKE '%_Z%'\n" +
+                    "),\n" +
+                    "-- Step 2: 筛选出每个父件对应的最新版本 BOM 记录\n" +
+                    "filtered_bom AS (\n" +
+                    "    SELECT id, cb_item_code, model_ver\n" +
+                    "    FROM latest_z_bom\n" +
+                    "    WHERE rn = 1\n" +
+                    "),\n" +
+                    "-- Step 3: BOM 展开（递归部分）—— 必须放在最后，因为它要引用 filtered_bom\n" +
+                    "bom_explosion AS (\n" +
+                    "    -- 锚点：从指定成品开始，仅使用最新_Z版本\n" +
                     "    SELECT \n" +
                     "        bom.cb_item_code AS top_item,\n" +
                     "        item.item_code,\n" +
                     "        CAST(bomd.item_qty AS DECIMAL(18,6)) AS item_qty,\n" +
                     "        1 AS level\n" +
-                    "    FROM t_co_bom bom\n" +
+                    "    FROM filtered_bom bom\n" +
                     "    JOIN t_co_bom_detail bomd ON bom.id = bomd.bom_id\n" +
                     "    JOIN t_co_item item ON item.id = bomd.item_code_id\n" +
-                    "    WHERE bom.cb_item_code = ?              -- 输入参数：成品编码\n" +
-                    "      AND bom.model_ver LIKE '%_Z%'         -- 只取 _Z 版本\n" +
+                    "    WHERE bom.cb_item_code = ?  -- 输入参数：成品编码\n" +
                     "\n" +
                     "    UNION ALL\n" +
                     "\n" +
-                    "    -- 递归：当前 item_code 是否作为其他 BOM 的 cb_item_code（即它自己也是父件）\n" +
+                    "    -- 递归：当前 item_code 是否作为其他 BOM 的父件（且只用最新_Z版本）\n" +
                     "    SELECT \n" +
                     "        be.top_item,\n" +
                     "        item2.item_code,\n" +
-                    "        CAST(be.item_qty * bomd2.item_qty AS DECIMAL(18,6)) AS item_qty,\n" +
+                    "        CAST(be.item_qty * bomd2.item_qty AS DECIMAL(18,6)),\n" +
                     "        be.level + 1\n" +
                     "    FROM bom_explosion be\n" +
-                    "    -- 关键：判断当前 item_code 是否存在于 t_co_bom 的 cb_item_code 中\n" +
-                    "    JOIN t_co_bom bom2 ON bom2.cb_item_code = be.item_code\n" +
-                    "      AND bom2.model_ver LIKE '%_Z%'\n" +
-                    "    JOIN t_co_bom_detail bomd2 ON bom2.id = bomd2.bom_id\n" +
+                    "    JOIN filtered_bom fb ON fb.cb_item_code = be.item_code\n" +
+                    "    JOIN t_co_bom_detail bomd2 ON fb.id = bomd2.bom_id\n" +
                     "    JOIN t_co_item item2 ON item2.id = bomd2.item_code_id\n" +
                     ")\n" +
-                    "-- 最终输出：只保留“不能再展开”的最底层原材料\n" +
-                    "-- 即：item_code 不再出现在任何 t_co_bom.cb_item_code 中（排除中间件/半成品）\n" +
+                    "-- 最终输出：只保留不能再展开的最底层原材料\n" +
                     "SELECT \n" +
                     "    item_code,\n" +
                     "    SUM(item_qty) AS item_qty\n" +
                     "FROM bom_explosion\n" +
                     "WHERE item_code NOT IN (\n" +
-                    "    SELECT DISTINCT cb_item_code \n" +
-                    "    FROM t_co_bom \n" +
-                    "    WHERE model_ver LIKE '%_Z%'\n" +
+                    "    SELECT DISTINCT cb_item_code FROM filtered_bom\n" +
                     ")\n" +
-                    "GROUP BY item_code";
+                    "GROUP BY item_code;\n";
 
             List<Map<String, Object>> bomMaplist = daoSupport.queryForMapList(sql, new Object[]{itemCode});
             if (bomMaplist == null || bomMaplist.isEmpty()) {
