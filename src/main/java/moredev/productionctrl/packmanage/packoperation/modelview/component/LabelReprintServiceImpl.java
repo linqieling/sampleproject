@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.more.fw.sdk.ServiceFacade;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -24,10 +25,10 @@ import moredev.productionctrl.packmanage.packtacticsset.model.entity.PackTactics
 /**
  * 
  * @ClassName: LabelReprintServiceImpl
- * @Description: 包装操作--标签补打
+ * @Description: 包装操作--标签补打 
  * @author wangxiang
  * @date 2023-03-01 14:02:24
- * @Description 8f01be8639a844fa9d6e70bbca84ced2   new cff311ac6332427fabf3251e09a2d8a3
+ * @Description 8f01be8639a844fa9d6e70bbca84ced2   new `cff311ac6332427fabf3251e09a2d8a3
  */
 public class LabelReprintServiceImpl  implements FuncService
 { 
@@ -41,6 +42,7 @@ public class LabelReprintServiceImpl  implements FuncService
 			}
 			String dataAuth = DataUtils.getString(dataMap, "dataAuth");//组织机构
 			String boxSn = DataUtils.getString(dataMap, "boxSn");//容器SN
+			String packWeight = DataUtils.getString(dataMap, "packWeight");//容器重量
 			String printerType = DataUtils.getString(dataMap, "printerType");// 打印类型：1.标签打印，2：模板打印
 			String templateType = DataUtils.getString(dataMap, "templateType");// 模板类型：1.btw打印，2：摩尔打印
 			//根据容器SN获取容器层级及modelCode
@@ -49,12 +51,28 @@ public class LabelReprintServiceImpl  implements FuncService
 			if(packContainerInfo == null || packContainerInfo.getPackLevel() == null) {
 				return (T)Result.fail("根据容器SN未查到容器信息或容器层级");
 			}
-			//先查询 产品包装信息表（T_PACK_SN_INFO） 获取物料信息
+			//修改重量
+			String updateSql = "UPDATE t_pack_container_info SET pack_weight = ? where container_sn = ? and data_auth = ?";
+			ServiceFacade.getDaoSupport().executeSQL(updateSql, packWeight,boxSn, dataAuth);
+
+			//先查询 产品包装信息表（T_PACK_SN_INFO） 获取物料信息 
 			List<PackSnInfo> modelCodeList = infoDao.getPackSnInfoList("'" + boxSn + "'",dataAuth);
 			//如果 产品包装信息表（T_PACK_SN_INFO） 未查到物料信息，则查询 产品包装操作记录表（T_PACK_SN_INFO_LOG）
 			//销售单关结或手动关结会将 产品包装信息表（T_PACK_SN_INFO） 的数据迁移到  产品包装操作记录表（T_PACK_SN_INFO_LOG）
 			if(modelCodeList == null || modelCodeList.size() == 0) {
-				modelCodeList = infoDao.getPackSnInfoLogList("'" + boxSn + "'",dataAuth);
+//				modelCodeList = infoDao.getPackSnInfoLogList("'" + boxSn + "'",dataAuth);
+
+				String sql1 = "SELECT model_code_id,total_pack as pro_qty FROM t_pack_container_info where container_sn = ? and data_auth = ?";
+				List<PackContainerInfo> list = ServiceFacade.getDaoSupport().queryForBeanList(sql1, new Object[] {boxSn, dataAuth}, PackContainerInfo.class);
+				modelCodeList = new ArrayList<>();
+				if(list != null) {
+					for(PackContainerInfo container : list) {
+						PackSnInfo info = new PackSnInfo();
+						info.setModelCodeId(container.getModelCodeId());
+						modelCodeList.add(info);
+					}
+				}
+
 			}
 			if(modelCodeList == null || modelCodeList.size() == 0) {
 				return (T)Result.fail("根据容器SN未查到物料信息");

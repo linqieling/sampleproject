@@ -19,14 +19,14 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.WeekFields;
 import java.util.*;
-
+ 
 public class PrintDcSnDao {
 
     private final Log log = LogFactory.getLog(PrintDcSnDao.class);
     private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
 
     /**
-     * 生成电测sn 
+     * 生成电测sn    
      * @param data
      * @return
      */
@@ -36,7 +36,7 @@ public class PrintDcSnDao {
         JdbcTransactionStatus transactionStatus = null;
 
         Map<String,Object> map = new HashMap<String,Object>();
-        String deviceNo = data.getString("deviceNo"); //设备编号 
+        String deviceNo = data.getString("deviceNo"); //设备编号  
         deviceNo = "192.168.10.29";
         String batchNo = data.getString("batchNo");   //批次号
         String version = data.getString("version");   //FK和ETH电测打印版本
@@ -120,7 +120,8 @@ public class PrintDcSnDao {
                     "\tt1.mo_number,\n" +
                     "\tt3.id item_id,\n" +
                     "\tt3.item_code,\n" +
-                    "\tt3.item_name \n" +
+                    "\tt3.item_name, \n" +
+                    "\tt3.sup_item_code \n" +
                     "FROM\n" +
                     "\tt_wip_tracking_lot t \n" +
                     "\tLEFT JOIN T_PM_MO_BASE t1 ON T.mo_id = t1.ID \n" +
@@ -142,6 +143,7 @@ public class PrintDcSnDao {
                 String sn;
                 String itemId = list.get(0).get("item_id").toString();
                 String itemCode = list.get(0).get("item_code").toString();
+                String supItemCode = list.get(0).get("sup_item_code").toString();
 
                 //修改流水号，每天重新计算
                 //查询今天产品电测数量
@@ -161,6 +163,7 @@ public class PrintDcSnDao {
                 String isYuanfeng = (String) templateList1.get(0).get("is_yuanfeng");
                 log.info("[远峰标签-----isYuanfeng:"+isYuanfeng);
 
+                String serialNumber = "";
                 if ("1".equals(isYuanfeng)) {
                     ZoneId zone = ZoneId.of("Asia/Shanghai");
                     LocalDate now = LocalDate.now(zone);
@@ -168,16 +171,25 @@ public class PrintDcSnDao {
                     int week = now.get(WeekFields.of(Locale.CHINA).weekOfWeekBasedYear());
                     String weekStr = String.format("%02d", week);
                     sn = itemCode + ' ' + year+weekStr+ "0" + packNum_1;
+                    int itemCodeLen = itemCode.length()+1;
+                    serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
                 } else if ("3".equals(isYuanfeng)) {
-                    sn = itemCode + ' ' + today + "0" + packNum_1;
+                    String ymd = new SimpleDateFormat("yyMMdd").format(new Date());
+                    sn = itemCode + ' ' + ymd + "0" + packNum_1;
+                    int itemCodeLen = itemCode.length()+1;
+                    serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
+                }else if ("4".equals(isYuanfeng)) {
+                    String ymd = new SimpleDateFormat("yyMMdd").format(new Date());
+                    sn = supItemCode + ' ' + ymd + "0" + packNum_1;
+                    int itemCodeLen = supItemCode.length()+1;
+                    serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
                 } else {
                     sn = itemCode + ' ' + today + "-HR" + packNum_1;
+                    int itemCodeLen = itemCode.length()+1;
+                    serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
                 }
 
                 log.info("[远峰标签-----sn:"+sn);
-
-                int itemCodeLen = itemCode.length()+1;
-                String serialNumber = sn.substring(itemCodeLen); // 截取item_code后的部分
 
                 //组装基础信息
                 ScElectricalMeasurementPrint emPrint = new ScElectricalMeasurementPrint();

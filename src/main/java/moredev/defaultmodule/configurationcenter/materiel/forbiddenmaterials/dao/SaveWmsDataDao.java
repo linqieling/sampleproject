@@ -48,7 +48,7 @@ public class SaveWmsDataDao {
         double num = Double.parseDouble(df.format(num_1));
 
 
-        //获取wms旧数据  
+        //获取wms旧数据   
         String sql = "select * from t_wms_data where old_sn = ? ";
         List<Map<String, Object>> wmsData = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{ scan  });
         String item_code = String.valueOf(wmsData.get(0).get("item_code"));
@@ -255,7 +255,8 @@ public class SaveWmsDataDao {
         Object numObj = map.get("item_qty");
         double num_1 = (numObj != null) ? Double.parseDouble(String.valueOf(numObj)) : 0;
         DecimalFormat df = new DecimalFormat("#.###");
-        double num = Double.parseDouble(df.format(num_1));
+//        double num = Double.parseDouble(df.format(num_1));
+        String num = df.format(num_1);
         String item_lot = String.valueOf(map.get("item_lot"));
         String sup_item_code = String.valueOf(map.get("supplier_code"));
         String supplier_id = String.valueOf(map.get("supplier_id"));
