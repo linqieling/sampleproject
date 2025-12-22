@@ -22,6 +22,9 @@ public interface WmsMergeInfoDao extends BaseDao<WmsMergeInfo> {
     List<Map<String,Object>> getWmsMergeInfoList(String itemSn,String mergeType);
 
 
+    List<Map<String,Object>> getWmsMergeInfoListNew(String itemSn,String mergeType,String type);
+
+
 
     /**
      * 调用合并物料存储过程

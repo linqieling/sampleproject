@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：物料合并信息表模型
- * @author suh
- * 2025-12-16
+ * @author lql
+ * 2025-12-20
  */
 @Table("T_WMS_MERGE_INFO")
 @DataVersion
@@ -108,6 +108,12 @@ public class WmsMergeInfo implements BaseDomain {
 	@Column(name = "MERGE_TYPE")
 	@JsonProperty("mergeType")
 	private String mergeType;
+	/**
+	* 物料编码
+	*/
+	@Column(name = "ITEM_CODE")
+	@JsonProperty("itemCode")
+	private String itemCode;
 
 	@Override
 	public String getId() {
@@ -241,6 +247,14 @@ public class WmsMergeInfo implements BaseDomain {
 
 	public void setMergeType(String mergeType) {
 		this.mergeType = mergeType;
+	}
+
+	public String getItemCode() {
+		return this.itemCode;
+	}
+
+	public void setItemCode(String itemCode) {
+		this.itemCode = itemCode;
 	}
 
 

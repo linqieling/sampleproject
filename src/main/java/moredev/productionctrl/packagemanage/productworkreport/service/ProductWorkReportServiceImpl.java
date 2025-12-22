@@ -182,7 +182,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
 				//查询今天批次包装数
 				String sql = "select * from t_wip_tracking t1 left join t_co_group t2 on t1.group_code = t2.group_code where " +
-						"t2.group_type = '4' AND DATE(t1.create_time) = ? AND pro_sn like '%PC-%' order by t1.create_time DESC limit 1;";
+						"t2.group_type = '4' AND DATE(t1.create_time) = ? AND pro_sn like '%PC-bz%' order by t1.create_time DESC limit 1;";
 				List <Map<String, Object>>  packList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {LocalDate.now()});
 
 				//截取后五位数
@@ -191,11 +191,11 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 					int lastFive = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
 					String packNum_1 = String.format("%04d", lastFive + 1 % 10000);
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
-					pro_sn = "PC-" + today + packNum_1;
+					pro_sn = "PC-bz" + today + packNum_1;
 				} else {
 					String newLastFive = "0001";
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
-					pro_sn = "PC-" + today + newLastFive;
+					pro_sn = "PC-bz" + today + newLastFive;
 				}
 
 			}
@@ -371,6 +371,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 						trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
 						trackingLot.getMoId(),trackingLot.getActualWeight(),trackingLot.getConnectBatch());
 
+
 				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, ngSn,
 						trackingLot.getWorkStationId(), workStationSn, userPrincipal.getLoginName(),
 						userPrincipal.getLocale(), moNumber, trackingLot.getNgQty() + "", "Y", trackingLot.getGroupId(),
@@ -400,6 +401,9 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 						trackingLot.getErrorCode(), trackingLot.getErrorName(), trackingLot.getGroupName(),
 						trackingLot.getMoId(),trackingLot.getActualWeight(),trackingLot.getConnectBatch());
 
+				LOGGER.info("qqq22222222222222222222222222222222222222222222dataAuth:"+dataAuth);
+				LOGGER.info("qqq33333333333333333333333333333333333333333333pro_sn:"+pro_sn);
+				LOGGER.info("qqq33333333333333333333333333333333333333333333getGroupId:"+trackingLot.getGroupId());
 				resArr = productWorkReportDaoImpl.scBatchSaveSnAct(dataAuth, pro_sn,
 						trackingLot.getWorkStationId(), workStationSn, userPrincipal.getLoginName(),
 						userPrincipal.getLocale(), moNumber, trackingLot.getOkQty() + "", "Y", trackingLot.getGroupId(),
