@@ -109,7 +109,7 @@ public class WmsMergeInfo implements BaseDomain {
 	@JsonProperty("mergeType")
 	private String mergeType;
 	/**
-	* 物料编码
+	* 物料料号
 	*/
 	@Column(name = "ITEM_CODE")
 	@JsonProperty("itemCode")

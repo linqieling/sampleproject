@@ -11,7 +11,7 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 /**
  * 描述：仓库明细记录虚拟表模型
  * @author diguang.li
- * 2025-12-17
+ * 2025-12-19
  */
 @BussVirtualTable
 @DataVersion
@@ -83,6 +83,12 @@ public class WmsWarehouseRecord {
 	@BussVirtualColumn(alias = "ID")
 	@JsonProperty("id")
 	private String id;
+	/**
+	* DOC_TYPE
+	*/
+	@BussVirtualColumn(alias = "DOC_TYPE")
+	@JsonProperty("docType")
+	private String docType;
 
 	public String getDocNo() {
 		return this.docNo;
@@ -170,6 +176,14 @@ public class WmsWarehouseRecord {
 
 	public void setId(String id) {
 		this.id = id;
+	}
+
+	public String getDocType() {
+		return this.docType;
+	}
+
+	public void setDocType(String docType) {
+		this.docType = docType;
 	}
 
 

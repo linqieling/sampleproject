@@ -182,7 +182,7 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
 				//查询今天批次包装数
 				String sql = "select * from t_wip_tracking t1 left join t_co_group t2 on t1.group_code = t2.group_code where " +
-						"t2.group_type = '4' AND DATE(t1.create_time) = ? AND pro_sn like '%PC-bz%' order by t1.create_time DESC limit 1;";
+						"t2.group_type = '4' AND DATE(t1.create_time) = ? AND pro_sn like '%PC-%' order by t1.create_time DESC limit 1;";
 				List <Map<String, Object>>  packList = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[] {LocalDate.now()});
 
 				//截取后五位数
@@ -191,11 +191,11 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 					int lastFive = Integer.parseInt(old_pro_sn.substring(old_pro_sn.length() - 4));
 					String packNum_1 = String.format("%04d", lastFive + 1 % 10000);
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
-					pro_sn = "PC-bz" + today + packNum_1;
+					pro_sn = "PC-" + today + packNum_1;
 				} else {
 					String newLastFive = "0001";
 					String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
-					pro_sn = "PC-bz" + today + newLastFive;
+					pro_sn = "PC-" + today + newLastFive;
 				}
 
 			}
@@ -328,7 +328,11 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 			} else {
 				// 投入站校验投入数是否大于制令单计划数
 				// 获取制令单计划数
+				BigDecimal printNum = (null == map.get("printNum").toString() ? new BigDecimal(0) : new BigDecimal(map.get("printNum").toString()));
 				BigDecimal okQty = (null == trackingLot.getOkQty() ? new BigDecimal(0) : trackingLot.getOkQty());
+				if (okQty.compareTo(BigDecimal.ZERO) > 0){
+					okQty = okQty.multiply(printNum);
+				}
 				BigDecimal ngQty = null == trackingLot.getNgQty() ? new BigDecimal(0) : trackingLot.getNgQty();
 				scQtyTotal = scQtyTotal.add(okQty).add(ngQty);
 				BigDecimal moPlanQty = new BigDecimal(0);

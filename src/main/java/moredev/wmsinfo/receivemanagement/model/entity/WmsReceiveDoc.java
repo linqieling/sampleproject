@@ -10,8 +10,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：入库单主表模型
- * @author suh
- * 2024-11-22
+ * @author ly
+ * 2025-12-22
  */
 @Table("T_WMS_RECEIVE_DOC")
 @DataVersion
@@ -42,6 +42,12 @@ public class WmsReceiveDoc implements BaseDomain {
 	@JsonProperty("createTime")
 	private Date createTime;
 	/**
+	* 入库单号
+	*/
+	@Column(name = "DOC_NO")
+	@JsonProperty("docNo")
+	private String docNo;
+	/**
 	* 修改人
 	*/
 	@Column(name = "EDIT_USER")
@@ -59,12 +65,6 @@ public class WmsReceiveDoc implements BaseDomain {
 	@Column(name = "CLOSE_RESON")
 	@JsonProperty("closeReson")
 	private String closeReson;
-	/**
-	* 入库单号
-	*/
-	@Column(name = "DOC_NO")
-	@JsonProperty("docNo")
-	private String docNo;
 	/**
 	* 单据类型
 	*/
@@ -245,6 +245,12 @@ public class WmsReceiveDoc implements BaseDomain {
 	@Column(name = "ERP_EDIT_TIME")
 	@JsonProperty("erpEditTime")
 	private Date erpEditTime;
+	/**
+	* 检验状态
+	*/
+	@Column(name = "INSPECTIONSTATUS")
+	@JsonProperty("inspectionstatus")
+	private String inspectionstatus;
 
 	@Override
 	public String getId() {
@@ -286,6 +292,14 @@ public class WmsReceiveDoc implements BaseDomain {
 		this.createTime = createTime;
 	}
 
+	public String getDocNo() {
+		return this.docNo;
+	}
+
+	public void setDocNo(String docNo) {
+		this.docNo = docNo;
+	}
+
 	@Override
 	public String getEditUser() {
 		return this.editUser;
@@ -312,14 +326,6 @@ public class WmsReceiveDoc implements BaseDomain {
 
 	public void setCloseReson(String closeReson) {
 		this.closeReson = closeReson;
-	}
-
-	public String getDocNo() {
-		return this.docNo;
-	}
-
-	public void setDocNo(String docNo) {
-		this.docNo = docNo;
 	}
 
 	public String getDocType() {
@@ -562,6 +568,14 @@ public class WmsReceiveDoc implements BaseDomain {
 
 	public void setErpEditTime(Date erpEditTime) {
 		this.erpEditTime = erpEditTime;
+	}
+
+	public String getInspectionstatus() {
+		return this.inspectionstatus;
+	}
+
+	public void setInspectionstatus(String inspectionstatus) {
+		this.inspectionstatus = inspectionstatus;
 	}
 
 

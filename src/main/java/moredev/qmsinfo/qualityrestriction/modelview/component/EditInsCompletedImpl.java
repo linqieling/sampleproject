@@ -6,6 +6,10 @@ import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.more.fw.api.condition.IWrapper;
+import com.more.fw.api.orm.DaoSupport;
+import com.more.fw.sdk.orm.sql.WrapperBuilder;
+import moredev.wmsinfo.receivemanagement.model.entity.WmsReceiveDoc;
 import org.json.JSONObject;
 
 import com.more.fw.api.buss.service.FuncService;
@@ -28,6 +32,7 @@ import moredev.qmsinfo.qualityrestriction.model.entity.QmInspectInfo;
  */
 public class EditInsCompletedImpl  implements FuncService
 {
+	private final DaoSupport daoSupport = ServiceFacade.getDaoSupport();
     @Override
 	public <T> T exeFunc(ModelRequestContext context) {
 
@@ -76,6 +81,16 @@ public class EditInsCompletedImpl  implements FuncService
 					}
 				}
 			}
+			String connectDoc = inspectInfo.getConnectDoc();//获取关联单号
+			IWrapper<WmsReceiveDoc> query = WrapperBuilder.create(WmsReceiveDoc.class);
+			query.eq(WmsReceiveDoc::getDocNo,connectDoc);
+			query.eq(WmsReceiveDoc::getDocType,"DJ02");
+			WmsReceiveDoc wmsReceiveDoc = daoSupport.find(query);//获取对应的领料单
+			if(wmsReceiveDoc!=null){
+				wmsReceiveDoc.setInspectionstatus("2");//修改检验状态为部分检验
+				daoSupport.update(wmsReceiveDoc);
+			}
+  
 //			QmInspectInfo inspectInfo =  new QmInspectInfo();
 			inspectInfo.setDocNo(inspectInfo.getDocNo());
 //			inspectInfo.setId(id);
@@ -88,6 +103,7 @@ public class EditInsCompletedImpl  implements FuncService
 			InspectionDao.editInsStatusById(inspectInfo,userId);
 			
 			InspectionDao.updateStockForSecond(userId, "", "N", dataAuth, id);
+
 			
 		} catch (Exception e) {
 			return (T) Result.fail(ServiceFacade.getMessageSource().getProText("送检失败：","default_module")+e.getMessage());

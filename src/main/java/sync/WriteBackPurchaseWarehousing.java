@@ -40,7 +40,7 @@ public class WriteBackPurchaseWarehousing extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【采购入库单回写定时任务】：回写采购入库单开始-------------》start");
-        getReceiveMateriel("");
+        getReceiveMateriel("CGSL2025121711");
         LOGGER.info("【采购入库单回写定时任务】：回写采购入库单结束-------------》end");
     }
 

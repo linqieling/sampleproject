@@ -1,4 +1,3 @@
-
 package moredev.qmsinfo.qualityrestriction.modelview.component;
 
 import java.math.BigDecimal;
@@ -11,6 +10,8 @@ import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.more.fw.api.orm.DaoSupport;
+import moredev.wmsinfo.receivemanagement.model.entity.WmsReceiveDoc;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -54,14 +55,15 @@ import moredev.qmsinfo.qualityrestriction.model.entity.QmInspectInfo;
 import moredev.qmsinfo.qualityrestriction.model.entity.QmInspectParentInfo;
 import moredev.qualitycenter.abnormalquality.model.entity.CoQeProInfo;
 /**
- * 
+ *
  * @ClassName: AjaxExamineInfo
  * @Description: 品质检验单——审核 55d71b9c85c14ddfbecb5acb85304d93
  * @author wangxiang
  * @date 2022-11-10 10:15:41
  */
 public class AjaxExamineInfoImpl implements FuncService {
-    private static Logger logging = LoggerFactory.getLogger(AjaxExamineInfoImpl.class);
+	private final DaoSupport daoSupport = ServiceFacade.getDaoSupport();
+	private static Logger logging = LoggerFactory.getLogger(AjaxExamineInfoImpl.class);
 	@Override
 	public <T> T exeFunc(ModelRequestContext context) {
 
@@ -81,6 +83,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 		String docNos = jsonObject.optString("docNo", "");// 检验单号
 		String testRess = jsonObject.optString("testRes", "");// 检验结果
 		String connectDoc = jsonObject.optString("connectDoc", "");// 关联单号
+
 		String testStep = jsonObject.optString("testStep", "");// 检验阶别
 		String checkLot = jsonObject.optString("checkLot", "");// 检验批
 		String errorDoc = jsonObject.optString("errorDoc", "");// 异常单号
@@ -96,6 +99,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 		String[] testSteps = new String[] {};
 		String[] id = new String[] {};
 		String result = "OK";
+		String docNo1="";
 		// 数据库事务
 		JdbcTransactionManager transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
 		JdbcTransactionStatus transactionStatus = null;
@@ -108,6 +112,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 				itemCode = itemCodes.split(",");
 				testRes = testRess.split(",");
 				conDoc = connectDoc.split(",");
+
 				testSteps = testStep.split(",");
 				for (int i = 0; i < id.length; i++) {
 					// 单据状态判断(只能审核检验完成的检验单)
@@ -129,7 +134,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 					}
 					// 获取判定结果和自动审核标志
 					if (testRes[i].equals("2")) {
-                        logging.info("qqqqqqqqqqqqqqqq");
+						logging.info("qqqqqqqqqqqqqqqq");
 						// OQC生成NCR单
 						if (testSteps[i].equals("3") || testSteps[i].equals("2")) {
 //							// itemCodes 
@@ -164,12 +169,12 @@ public class AjaxExamineInfoImpl implements FuncService {
 										}
 										IWrapper<CoBom> wrapper = WrapperBuilder.create(CoBom.class ).eq(CoBom::getItemCodeId, StrKit.toString(docList.get(0).get("ITEM_ID")));
 										List<CoBom> coBoms = ServiceFacade.getDaoSupport().queryForBeanList(wrapper);
-										String itemId= StrKit.toString(coBoms.get(0).getId()); 
+										String itemId= StrKit.toString(coBoms.get(0).getId());
 										modelQualityError.setProSn(itemSn);// 产品SN
 										modelQualityError
-                                				.setModelCode(StrKit.toString(docList.get(0).get("ITEM_CODE_ID")));// 产品料号
+												.setModelCode(StrKit.toString(docList.get(0).get("ITEM_CODE_ID")));// 产品料号
 										modelQualityError
-                                				.setModelName(StrKit.toString(docList.get(0).get("ITEM_NAME")));// 产品名称
+												.setModelName(StrKit.toString(docList.get(0).get("ITEM_NAME")));// 产品名称
 										modelQualityError
 												.setModelSpec(StrKit.toString(docList.get(0).get("ITEM_SPEC")));// 产品规格
 										modelQualityError.setInspectLot(StrKit.toString(docList.get(0).get("DOC_NO")));// 检验批号
@@ -183,7 +188,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 										String outDoc = "";
 										outDoc = StrKit.toString(docList.get(0).get("CONNECT_DOC"));
 										String monumerId = StrKit.toString(docList.get(0).get("MO_NUMBER_ID"));
-										List<Map<String, Object>> errorList; 
+										List<Map<String, Object>> errorList;
 										if (ServiceFacade.getDaoSupport().getDbType().getValue() == DbType.ORACLE.getValue()){
 											errorList=InspectionDao.getOracleInspectErrorInfo(docNo[i], dataAuth);
 										} else if(ServiceFacade.getDaoSupport().getDbType().getValue() == DbType.POSTGRESQL.getValue()){
@@ -252,16 +257,16 @@ public class AjaxExamineInfoImpl implements FuncService {
 										QeInfo.setDeptId(context.getUserPrincipal().getDeptId());
 										QeInfo.setDocNo(modelQualityError.getDocNo());
 										QeInfo.setMoNumber(modelQualityError.getMoNumber());
-			                            QeInfo.setModelCode( modelQualityError.getModelCode());
-			                            QeInfo.setModelCodeId(StrKit.toString(docList.get(0).get("ITEM_ID")));
+										QeInfo.setModelCode( modelQualityError.getModelCode());
+										QeInfo.setModelCodeId(StrKit.toString(docList.get(0).get("ITEM_ID")));
 										QeInfo.setProSn(modelQualityError.getProSn());
 										QeInfo.setCustId(modelQualityError.getCustId());
 										QeInfo.setInspectLot(modelQualityError.getInspectLot());
 										QeInfo.setModelName(modelQualityError.getModelName());
 										QeInfo.setModelSpec( modelQualityError.getModelSpec());
 										//品质异常单添加产品料号ID
-										QeInfo.setModelCodeId(itemId); 
-										
+										QeInfo.setModelCodeId(itemId);
+
 										if(null != modelQualityError.getSubmitQty()) {
 											QeInfo.setSubmitQty(modelQualityError.getSubmitQty());
 										}
@@ -278,9 +283,9 @@ public class AjaxExamineInfoImpl implements FuncService {
 										QeInfo.setCreateUser(context.getUserPrincipal().getUserId());
 										QeInfo.setDocStatus("1");
 										QeInfo.setDocSource("2");
-										
+
 										ServiceFacade.getDaoSupport().insert(QeInfo);
-										
+
 										for (int j = 0; j < docList.size(); j++) {
 											if(docList.get(j).get("ERROR_QTY") != "0") {
 												CoQeProInfo coQeProInfo = new CoQeProInfo();
@@ -386,11 +391,11 @@ public class AjaxExamineInfoImpl implements FuncService {
 								// 2023-4-13 当设置规则MRB评审生成方式为人工开立时 IsReview 为N;进行线下评审后 或者手工开MRB评审信息时 再设置为Y
 								inspectInfo.setIsReview("N");
 							}
-                          InspectionDao.editStockInfoByNoWithAudi(id[i], dataAuth);
+							InspectionDao.editStockInfoByNoWithAudi(id[i], dataAuth);
 						}
 
 					} else {
-                        logging.info("wwwwwwwwwwwwwww");
+						logging.info("wwwwwwwwwwwwwww");
 						BussMrbInfo.editInspectionparent(id[i], inspectInfoTemp.getDataAuth(), "1", userId);
 						result = InspectionDao.automaticAuditwhithMrb(docNo[i], inspectInfoTemp.getDataAuth(), userId,
 								request, id[i]);
@@ -402,6 +407,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 					}
 
 					QmInspectInfo map = InspectionDao.selInsInfoByDocId(id[i]);
+
 					// 获取检验等级
 					List<Map<String, Object>> gradeList = InspectionDao.selGradeByGrade(map.getInsepctGrade(),
 							map.getDataAuth(), map.getTestStep(), map.getSupplierId(), map.getItemCodeId(),
@@ -440,14 +446,14 @@ public class AjaxExamineInfoImpl implements FuncService {
 							InspectionDao.addInsGrade(insGradeInfo);
 						}
 					} /*
-						 * else { InspectionDao.updataInsGrade(insGradeInfo);
-						 * insGradeInfo.setCreateTime(DateUtil.getCurDate());
-						 * insGradeInfo.setCreateUser(CommMethod.getSessionUser().getId());
-						 * insGradeInfo.setId(StrKit.getUUID()); insGradeInfo.setLotQty(1);
-						 * InspectionDao.addInsGrade(insGradeInfo);
-						 * 
-						 * }
-						 */
+					 * else { InspectionDao.updataInsGrade(insGradeInfo);
+					 * insGradeInfo.setCreateTime(DateUtil.getCurDate());
+					 * insGradeInfo.setCreateUser(CommMethod.getSessionUser().getId());
+					 * insGradeInfo.setId(StrKit.getUUID()); insGradeInfo.setLotQty(1);
+					 * InspectionDao.addInsGrade(insGradeInfo);
+					 *
+					 * }
+					 */
 					InspectionDao.editStockInfoByNoWithAudi(docNo[i], inspectInfoTemp.getDataAuth());
 					// InspectionDao.editStockForInspect(CommMethod.getSessionUser().getId(),
 					// dataAuth, docNo[i]);
@@ -589,7 +595,7 @@ public class AjaxExamineInfoImpl implements FuncService {
 												 * errorModel.setWorkStationsn(smap.get("WORK_STATIONSN"));
 												 * errorModel.setErrorCode(repairErrorList.get(k).get("ERROR_CODES").
 												 * toString());
-												 * 
+												 *
 												 * errorModel.setRepairStatus("0");
 												 * errorModel.setGroupCode(smap.get("GROUP_CODE"));
 												 * errorModel.setErrorSource("3");
@@ -658,12 +664,74 @@ public class AjaxExamineInfoImpl implements FuncService {
 					ServiceFacade.getDaoSupport().executeSQL(upSql, new Object[] { id[i]});
 				}
 			}
+
+			// ========== 核心修改：添加connectDoc非空判断，仅当有效时执行后续逻辑 ==========
+			if (StrKit.isNotBlank(connectDoc)) {
+				Boolean status=true;
+				IWrapper<WmsReceiveDoc> query = WrapperBuilder.create(WmsReceiveDoc.class);
+				query.eq(WmsReceiveDoc::getDocNo,connectDoc);
+				query.eq(WmsReceiveDoc::getDocType,"DJ02");
+				WmsReceiveDoc wmsReceiveDoc = daoSupport.find(query);//获取对应的领料单
+				logging.info("关联单号"+connectDoc);
+				if(wmsReceiveDoc!=null){
+					IWrapper<QmInspectInfo> qw = WrapperBuilder.create(QmInspectInfo.class);//获取所有的检验单
+					qw.eq(QmInspectInfo::getConnectDoc,connectDoc);
+					List<QmInspectInfo> qmInspectInfos = daoSupport.findAll(qw);
+
+					// ========== 关键修复：手动添加本次审核的检验单到列表中 ==========
+					if (StrKit.isNotBlank(docNos)) {
+						String[] currentDocNos = docNos.split(",");
+						// 遍历本次审核的检验单号，手动构造/添加对应的检验单（状态已改为5，完结状态）
+						for (String currentDocNo : currentDocNos) {
+							// 标记是否已存在于查询结果中（避免重复添加）
+							boolean isExist = false;
+							for (QmInspectInfo qmInspectInfo : qmInspectInfos) {
+								if (currentDocNo.equals(qmInspectInfo.getDocNo())) {
+									isExist = true;
+									break;
+								}
+							}
+							// 若查询结果中不存在本次审核的检验单，手动添加（状态为5，完结状态）
+							if (!isExist) {
+								QmInspectInfo currentInspectInfo = new QmInspectInfo();
+								currentInspectInfo.setDocNo(currentDocNo);
+								currentInspectInfo.setStatus("5"); // 本次审核后状态为5（完结）
+								qmInspectInfos.add(currentInspectInfo);
+							}
+						}
+					}
+					for (QmInspectInfo qmInspectInfo : qmInspectInfos) {
+						// 原逻辑：|| 表示只要不满足其中一个状态，就判定为未完结，语义错误
+						// 修复后：&& 表示既不是5、也不是6、也不是7，才判定为未完结
+						if (!"5".equals(qmInspectInfo.getStatus()) && !"6".equals(qmInspectInfo.getStatus()) && !"7".equals(qmInspectInfo.getStatus())) {
+							status=false;
+							logging.info("当前不为完结的状态的单据为"+qmInspectInfo.getDocNo());
+						}
+					}
+
+					if (status==true){
+						wmsReceiveDoc.setInspectionstatus("3");
+					}else {
+						wmsReceiveDoc.setInspectionstatus("2");
+					}
+				}
+
+				// ========== 修复：wmsReceiveDoc 为 null 时，避免更新空对象 ==========
+				if (wmsReceiveDoc != null) {
+					daoSupport.update(wmsReceiveDoc);
+				}
+			} else {
+				// 可选：添加日志提示，明确跳过该逻辑的原因
+				logging.info("关联单号connectDoc为空或null，跳过领料单状态更新逻辑");
+			}
+
 			// 事务提交
 			transactionManager.commit(transactionStatus);
+
 		} catch (Exception e) {
 			// 事务回滚
 			transactionManager.rollback(transactionStatus);
-            logging.error("异常", e);
+			logging.error("异常", e);
 			throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(),e.getMessage());
 		}
 		return (T) Result.success(ServiceFacade.getMessageSource().getProText("审核成功","default_module"));

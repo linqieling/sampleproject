@@ -424,6 +424,8 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 		String deptId = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getDeptId();
 		List<ErrorInfoVo> infoVos = null;
 		try {
+			logger.info("保存报废/拆解信息，参数：{}", httpVo.getProSn());
+			logger.info("查询产品维修信息，参数：{}", dataAuth);
 			WipTracking tracking = repairDaoImpl.getTrackIngInfo(httpVo.getProSn(), dataAuth);
 			if (null == tracking) {
 				throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(),
@@ -482,6 +484,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 			
 		} catch (Exception e) {
 			// TODO: handle exception
+			logger.error("保存报废/拆解失败", e);
 			throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(),
 					ServiceFacade.getMessageSource().getProText("保存报废/拆解失败", "default_module"));
 		}

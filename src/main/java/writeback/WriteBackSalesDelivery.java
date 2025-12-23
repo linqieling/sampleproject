@@ -32,7 +32,7 @@ public class WriteBackSalesDelivery extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【销售出库通知单回写定时任务】：回写销售出库通知单开始-------------》start");
-        getSalesDelivery("FHTZD2025121801");
+        getSalesDelivery("");
         LOGGER.info("【销售出库通知单回写定时任务】：回写销售出库通知单结束-------------》end");
     }
 
@@ -79,6 +79,7 @@ public class WriteBackSalesDelivery extends SyncBase implements Job {
         String keys = "FID,FEntity_FEntryID,FMaterialId.FNumber,FMaterialName";
         String filter = "FBillNo = '"+docNo+"'";
         List<Map<String, Object>> erpList = getErpInfo(client,fromId,keys,filter);
+        if (erpList.isEmpty()) throw new JobExecutionException("查询ERP信息失败！请检查。");
         String fId = String.valueOf(erpList.get(0).get("FID"));
         String json = "{\n" +
                 "    \"NeedUpDateFields\": [\n" +

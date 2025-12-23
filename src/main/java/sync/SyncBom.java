@@ -63,12 +63,13 @@ public class SyncBom extends SyncBase implements Job {
                 sbf.append("\"FormId\":\"ENG_BOM\",");
                 sbf.append("\"FieldKeys\":\"FID,FMATERIALID.FNumber,FNumber,FForbidStatus,FMODIFYDATE,FCREATEDATE,FName,FBOMCATEGORY\",");
                 //if (1==type){
-                    String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
-                    sbf.append("\"FilterString\": \"FCREATEDATE >= '").append(maxCreateTime).append("'\",");
+                    //String maxCreateTime = getMaxTime(tableName,"ERP_CREATE_TIME","ERP_CREATE_TIME");
+                    //sbf.append("\"FilterString\": \"FCREATEDATE >= '").append(maxCreateTime).append("'\",");
                     //sbf.append("\"FilterString\": \"FMATERIALID.FNumber = '100.1004.182D.0011' AND FNumber = '100.1004.182D.0011_V1.0'  \",");
                 //}else{
                     String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
-                    //sbf.append("\"FilterString\": \"FForbidStatus  = 'A'\",");
+                    //String maxEditTime = "2025-08-01";
+                    sbf.append("\"FilterString\": \"FForbidStatus  = 'A'\",");
                     sbf.append("\"FilterString\": \"FMODIFYDATE >= '").append(maxEditTime).append("'\",");
                 //}
                 sbf.append("\"OrderString\":\"FCREATEDATE\",");

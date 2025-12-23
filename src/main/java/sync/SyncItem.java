@@ -65,6 +65,7 @@ public class SyncItem extends SyncBase implements Job {
                 //    sbf.append("\"FilterString\": \"FCREATEDATE >= '"+maxCreateTime+"' AND FForbidStatus = 'A'\",");
                 //}else{
                     String maxEditTime = getMaxTime(tableName,"ERP_EDIT_TIME","ERP_EDIT_TIME");
+                    //String maxEditTime = "2025-08-01";
                     sbf.append("\"FilterString\": \"FMODIFYDATE >= '").append(maxEditTime).append("' AND FForbidStatus = 'A'\",");
                 //}
                 sbf.append("\"OrderString\":\"FCREATEDATE\","); 
