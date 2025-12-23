@@ -28,6 +28,18 @@ public class PrintDcSnService {
 
 
     /**
+     * 通过批次号生成电测条码
+     * @param userPrincipal
+     * @param data
+     * @return
+     */
+    public Object createDcSnTest(JSONObject data, UserPrincipal userPrincipal) {
+        PrintDcSnDao dao = new PrintDcSnDao();
+        return Result.success(dao.createDcSnTest(data, userPrincipal));
+    }
+
+
+    /**
      * 单个打印
      * @param userPrincipal
      * @param data

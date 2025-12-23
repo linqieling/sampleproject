@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
  * 描述：物料合并信息表Service接口实现类 
  *
  * @author suh 
- * 2025-07-31
+ * 2025-07-31 
  */
 @Service
 public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> implements WmsMergeInfoService {
@@ -44,9 +44,9 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         String mergeType = data.getString("mergeType");
         String type = data.getString("type");
         List<Map<String,Object>> itemList = wmsMergeInfoDao.getWmsMergeInfoListNew(itemSn,mergeType,type);
-        return Result.success(itemList);
+        return Result.success(itemList); 
     }
-
+ 
     @Override
     public Response mergeItem(JSONObject data,UserPrincipal userPrincipal) {
         String newItemSn = data.getString("newItemSn");
@@ -59,9 +59,11 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         List<Map<String, Object>> selectedRows = new ArrayList<>();
         String type = data.getString("type");
         List<String> selectNewSn = new ArrayList<>();
-        //判断勾选是否有新旧sn
+        //判断勾选是否有新旧sn 
         String isOldSn = "";
         String isNewSn = "";
+        String newBox = "";//单袋旧标签外箱标签专用
+        String oldBox = "";//单袋旧标签外箱标签专用
         //选中物料勾选
         for (int k = 0; k < selectedRowsArr.length(); k++){
             JSONObject v = selectedRowsArr.getJSONObject(k);
@@ -114,6 +116,7 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         BigDecimal nNum =  BigDecimal.ZERO;//数量差
         BigDecimal print_num = BigDecimal.ZERO;//打印数量（标包（箱））
 
+
         BigDecimal newXianNum = BigDecimal.ZERO;
         BigDecimal oldXianNum = BigDecimal.ZERO;
         Map<String,Object> pcResult = new HashMap<>();;
@@ -123,10 +126,12 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
                 return Result.fail(pcResult.get("msg").toString());
             }
             nNum =  (BigDecimal) pcResult.get("nNum");//数量差
-            print_num = (BigDecimal) pcResult.get("print_num");//打印数量（标包（箱））
+
             LOGGER.info("尾数合并返回值newItemSn:{}",newItemSn);
             newXianNum = new_item_qty.add(nNum);
             oldXianNum = old_item_qty.subtract(nNum);
+
+            print_num = oldXianNum.compareTo(BigDecimal.ZERO) == 0 ? new BigDecimal(1) : new BigDecimal(2);//打印数量,判断一张还是两张（箱）
 
         } else  { //修改容器，一二层
             //将选中的容器修改父级容器
@@ -137,8 +142,9 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
                 //算勾选sn数量
                 sql1 = "select count(item_qty) as item_qty from t_wms_stock_info where pack_first in ("+ selectNewSnAll +")";
             } else { //一层容器合并
-                String sql = "update t_wms_stock_info set pack_first = ? where item_sn in ("+ selectNewSnAll +")";
-                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {oldItemSn});
+                String packSecond = oldItemList.get(0).get("pack_second").toString();
+                String sql = "update t_wms_stock_info set pack_first = ?, pack_second = ? where item_sn in ("+ selectNewSnAll +")";
+                ServiceFacade.getDaoSupport().executeSQL(sql, new Object[] {oldItemSn,packSecond});
                 //算勾选sn数量
                 sql1 = "select count(item_qty) as item_qty from t_wms_stock_info where item_sn in ("+ selectNewSnAll +")";
             }
@@ -146,10 +152,25 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
             List<Map<String,Object>> qtyList = ServiceFacade.getDaoSupport().queryForMapList(sql1, new Object[] {});
 
             nNum =  BigDecimal.valueOf((Long) qtyList.get(0).get("item_qty"));//数量差
-            print_num = nNum.add(old_item_qty);//打印数量（标包（箱））
+
 
             newXianNum = new_item_qty.subtract(nNum);
             oldXianNum = old_item_qty.add(nNum);
+            if (type.equals("2")) {
+                print_num = newXianNum.compareTo(BigDecimal.ZERO) == 0 ? new BigDecimal(1) : new BigDecimal(2);//打印数量,判断一张还是两张（箱）
+            } else {
+                //打印数量,判断两张还是四张（袋和箱）
+                if (newXianNum.compareTo(BigDecimal.ZERO) == 0) {
+                    print_num = new BigDecimal(2);
+                    newBox = newItemList.get(0).get("pack_second").toString();
+                    oldBox = oldItemList.get(0).get("pack_second").toString();;//单袋旧标签外箱标签专用
+                } else {
+                    print_num = new BigDecimal(4);
+                    newBox = newItemList.get(0).get("pack_second").toString();;//单袋旧标签外箱标签专用
+                    oldBox = oldItemList.get(0).get("pack_second").toString();;//单袋旧标签外箱标签专用
+                }
+
+            }
 
         }
 
@@ -165,10 +186,10 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         mergeInfo.setDataVersion(0L);
         mergeInfo.setMergeType("1");
         mergeInfo.setItemCode(newItemCode);
-        //新sn
+        //新sn 
         mergeInfo.setItemSn(newItemSn);
         mergeInfo.setMergeSn(newItemSn);
-        mergeInfo.setOldNum(new_item_qty);
+        mergeInfo.setOldNum(new_item_qty); 
         mergeInfo.setNewNum(newXianNum);
         mergeInfo.setMoNumber(oldItemList.get(0).get("in_doc").toString());
         wmsMergeInfoDao.addWmsMergeInfo(mergeInfo);
@@ -179,11 +200,14 @@ public class WmsMergeInfoServiceImpl extends BaseServiceImpl<WmsMergeInfo> imple
         mergeInfo.setNewNum(oldXianNum);
         wmsMergeInfoDao.addWmsMergeInfo(mergeInfo);
 
-        //修改库存物料的重量，新标签数量
+        //修改库存物料的重量，新标签数量  
         String sql = "update T_WMS_STOCK_INFO set weight = ? where (item_sn = ? or pack_second = ? or pack_first = ?) ";
-        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{weghit1,newItemSn,newItemSn,newItemSn});
-
-        return Result.success(print_num);
+        ServiceFacade.getDaoSupport().executeSQL(sql, new Object[]{weghit1,newItemSn,oldItemSn,oldItemSn});
+        Map<String, Object> resultMap = new HashMap<String, Object>();
+        resultMap.put("print_num", print_num);
+        resultMap.put("newBox", newBox);
+        resultMap.put("oldBox", oldBox);
+        return Result.success(resultMap);
  
     }
 

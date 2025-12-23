@@ -14,8 +14,8 @@ import java.util.Map;
 
 /**
  * 描述：物料合并信息表Dao接口实现类
- * @author suh
- * 2025-07-31 
+ * @author suh 
+ * 2025-07-31  
  */
 @Repository
 public class WmsMergeInfoDaoImpl extends BaseDaoImpl<WmsMergeInfo> implements WmsMergeInfoDao {
@@ -88,7 +88,8 @@ public class WmsMergeInfoDaoImpl extends BaseDaoImpl<WmsMergeInfo> implements Wm
                     "\tMAX(t2.id) AS id,                \n" +
                     "\tMAX(t2.item_code) AS item_code,\n" +
                     "\tMAX(t2.item_name) AS item_name,\n" +
-                    "\tMAX(t2.pack_num) AS pack_num,\n" ;
+                    "\tMAX(t2.item_name) AS item_name,\n" +
+                    "\tMAX(t1.pack_second) AS pack_second,\n" ;
 
             //1的话找下级明细，2汇总
             if (mergeType.equals("1")){
