@@ -168,6 +168,12 @@ public class SaveElectricalTestDataImpl implements IHttpService<Object> {
 				List<Map<String, Object>> wipLotList = ServiceFacade.getDaoSupport().queryForMapList(sql2,
 						new Object[] { emSn, last_group_id });
 
+				//如果当前工序是对标，上一道工序异常，这里再帮它过一下
+				if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
+					singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id,
+							last_area_id, userId);
+				}
+
 				if (group_name.contains("电测") || (wipLotList != null && wipLotList.size() > 0 && testResult.equals("OK"))) {
 					singlePassProce(emSn, testResult, scEmList, group_id, area_id, area_sn, last_group_id,
 							last_area_id, userId);
