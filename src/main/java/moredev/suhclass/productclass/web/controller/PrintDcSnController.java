@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  *
- * @author 苏航 
+ * @author 苏航  
  * 2025-05-19
  */
 @RestController
@@ -36,8 +36,41 @@ public class PrintDcSnController {
 		JSONObject data = new JSONObject(requestPostData);
 		return Result.success(printDcSnService.createDcSn(data, userPrincipal));
 	}
+	
+	
 
 	/**
+	 * 生成电测sn 新
+	 * @return
+	 */
+	@PostMapping("/createDcSnNew")
+	@ResponseBody
+	public Response createDcSnNew() {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(printDcSnService.createDcSnNew(data, userPrincipal));
+	}
+	
+	
+	
+	/**
+	 * 对标标签过站
+	 * @return
+	 */
+	@PostMapping("/dbTransit")
+	@ResponseBody
+	public Response dbTransit() {
+		UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
+		String requestPostData = HttpRequestContextHolder.getHttpRequestContext().getRequestPostData();
+		JSONObject data = new JSONObject(requestPostData);
+		return Result.success(printDcSnService.dbTransit(data, userPrincipal));
+	}
+
+
+	
+
+	/** 
 	 * 单个模板ID查询
 	 * @return
 	 */

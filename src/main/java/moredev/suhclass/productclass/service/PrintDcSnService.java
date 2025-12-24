@@ -16,7 +16,7 @@ public class PrintDcSnService {
     private final Log log = LogFactory.getLog(PrintDcSnService.class);
 
     /**
-     * 通过批次号生成电测条码
+     * 通过批次号生成电测条码   
      * @param userPrincipal
      * @param data
      * @return
@@ -28,14 +28,25 @@ public class PrintDcSnService {
 
 
     /**
-     * 通过批次号生成电测条码
+     * 通过批次号生成电测条码 
+     * @param userPrincipal
+     * @param data
+     * @return 
+     */
+    public Object createDcSnNew(JSONObject data, UserPrincipal userPrincipal) {
+        PrintDcSnDao dao = new PrintDcSnDao();
+        return Result.success(dao.createDcSnNew(data, userPrincipal));
+    }
+
+    /**
+     * 对标标签过站
      * @param userPrincipal
      * @param data
      * @return
      */
-    public Object createDcSnTest(JSONObject data, UserPrincipal userPrincipal) {
+    public Object dbTransit(JSONObject data, UserPrincipal userPrincipal) {
         PrintDcSnDao dao = new PrintDcSnDao();
-        return Result.success(dao.createDcSnTest(data, userPrincipal));
+        return Result.success(dao.dbTransit(data, userPrincipal));
     }
 
 
