@@ -42,7 +42,7 @@ public class PrintDcSnDao {
         String version = data.getString("version");   //FK和ETH电测打印版本
         String templateId = data.getString("templateId");   //打印模板ID
         String dcBatchNo = data.getString("dcBatchNo");   //电测批次
-        int printNum = data.getInt("printNum");  //打印张数
+        int printNum = data.getInt("printNum");  //打印张数 
         List<Map<String, Object>> list = null;
         try{
             transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
@@ -368,7 +368,7 @@ public class PrintDcSnDao {
                 String sn;
                 String itemId = list.get(0).get("item_id").toString();
                 String itemCode = list.get(0).get("item_code").toString();
-                String supItemCode = list.get(0).get("sup_item_code").toString();
+                String supItemCode = (list != null && !list.isEmpty())  ? ( ((Map)list.get(0)).get("sup_item_code") == null ? "" : ((Map)list.get(0)).get("sup_item_code").toString() ) : "";
 
                 //修改流水号，每天重新计算
                 //查询今天产品电测数量
