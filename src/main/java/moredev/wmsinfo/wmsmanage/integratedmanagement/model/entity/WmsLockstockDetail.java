@@ -12,8 +12,8 @@ import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
  * 描述：齐套锁定明细表模型
- * @author zxm
- * 2024-02-25
+ * @author lj
+ * 2025-05-19
  */
 @Table("T_WMS_LOCKSTOCK_DETAIL")
 @DataVersion
@@ -145,6 +145,12 @@ public class WmsLockstockDetail implements BaseDomain {
 	@BussVirtualColumn(alias = "PRIORITY")
 	@JsonProperty("priority")
 	private BigDecimal priority;
+	/**
+	* BIN
+	*/
+	@Column(name = "BIN")
+	@JsonProperty("bin")
+	private String bin;
 
 	@Override
 	public String getId() {
@@ -326,6 +332,14 @@ public class WmsLockstockDetail implements BaseDomain {
 
 	public void setPriority(BigDecimal priority) {
 		this.priority = priority;
+	}
+
+	public String getBin() {
+		return this.bin;
+	}
+
+	public void setBin(String bin) {
+		this.bin = bin;
 	}
 
 

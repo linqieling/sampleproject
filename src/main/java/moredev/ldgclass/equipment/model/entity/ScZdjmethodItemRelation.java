@@ -12,7 +12,7 @@ import com.more.fw.api.orm.annotation.Column;
 /**
  * 描述：自动机配方料号关系表模型
  * @author diguang.li
- * 2025-09-10
+ * 2025-12-26
  */
 @Table("T_SC_ZDJMETHOD_ITEM_RELATION")
 @DataVersion
@@ -67,7 +67,7 @@ public class ScZdjmethodItemRelation implements BaseDomain {
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
 	/**
-	* 物料
+	* 物料BOM
 	*/
 	@Column(name = "ITEM_BOM")
 	@JsonProperty("itemBom")
@@ -84,6 +84,12 @@ public class ScZdjmethodItemRelation implements BaseDomain {
 	@Column(name = "METHOD_NO")
 	@JsonProperty("methodNo")
 	private BigDecimal methodNo;
+	/**
+	* 物料
+	*/
+	@Column(name = "ITEM")
+	@JsonProperty("item")
+	private String item;
 
 	@Override
 	public String getId() {
@@ -185,6 +191,14 @@ public class ScZdjmethodItemRelation implements BaseDomain {
 
 	public void setMethodNo(BigDecimal methodNo) {
 		this.methodNo = methodNo;
+	}
+
+	public String getItem() {
+		return this.item;
+	}
+
+	public void setItem(String item) {
+		this.item = item;
 	}
 
 

@@ -249,10 +249,10 @@ public class KskPrintDao {
                     "LEFT JOIN t_co_bom bm on bm.id = mo.model_code_id\n" +
                     "WHERE lot.pro_sn = ?\n";
             sqlMap = daoSupport.queryForMap(sql, new Object[]{flSn});
-            String snItem = sqlMap.get("item_code") !=null ? sqlMap.get("item_code").toString():"";
+            String snItem = sqlMap!=null ? sqlMap.get("item_code").toString():"";
             if(!snItem.contains(item_code)) {
                 resMap.put("code", "2");
-                resMap.put("msg", "翼连条码未包含料号！");
+                resMap.put("msg", "翼连条码未包含对应料号！");
                 return resMap;
             }
         }

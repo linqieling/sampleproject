@@ -7,11 +7,11 @@ import com.kingdee.bos.webapi.sdk.K3CloudApi;
 import bsh.ParseException;
 
 import org.junit.Test;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
-import java.math.BigDecimal;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.sql.CallableStatement;
@@ -29,6 +29,17 @@ import java.util.List;
  *
  */
 public class K3ConnectTest {
+	
+	@Test
+	public void test123() throws java.text.ParseException {
+		String dateStr = "2025-12-24T15:54:02.48";
+        Date date = null;
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
+		// 解析字符串为Date对象
+		date = sdf.parse(dateStr);
+		System.out.println(date);
+	}
+	
 
     @Test
     public void ymlTest() {
@@ -40,9 +51,9 @@ public class K3ConnectTest {
             int startPage = (pageIdx - 1) * pageSize;
             StringBuffer sbf = new StringBuffer();
             sbf.append("{ ");
-            sbf.append("\"FormId\":\"UN_Packaging\",");
-            sbf.append("\"FieldKeys\":\"FEntity_FEntryID,FID,Fpackaging,FModifyDate,FSumQty,FSALDELIVERYNOTICENO,FCreateDate \",");
-            sbf.append("\"Filter\":\"FCreateDate  >=   '2025-01-31 00:00:00' AND FEntity_FEntryID == '0' \","); // 筛选1-31日之后的数据
+            sbf.append("\"FormId\":\"BD_MATERIAL\",");
+            sbf.append("\"FieldKeys\":\"FMATERIALID,FNumber,FName,FSpecification,FErpClsID,FCategoryID,FMaterialGroup.FNumber,FMODIFYDATE,FCREATEDATE,FBaseUnitId.FNumber,FMinStock,FMaxStock,FSafeStock,FExpPeriod,FOnlineLife,FMinPackCount,F_PJTS_Remark_tzk,F_PJTS_Text_83g,F_PJTS_Remark_tzk,F_LXVA_TEXT_APV,F_LXVA_TEXT_TZK,F_LXVA_INTEGER_CA9, F_LXVA_TEXT_QTR1\",");
+            sbf.append("\"FilterString\": \"FCREATEDATE >= '2025-12-24 15:10:38.016' AND FForbidStatus = 'A' \",");
             sbf.append("\"TopRowCount\":0,");
             sbf.append("\"StartRow\":"+startPage+",");
             sbf.append("\"Limit\":10000,");
@@ -99,6 +110,48 @@ public class K3ConnectTest {
 	        e.printStackTrace();
 	    }
 	    System.out.println("date:"+date);
+        String str = "\tSELECT\n" +
+                "    CASE WHEN COALESCE(T.FMATERIALTYPE, '1') = '1' THEN '' ELSE '替代料' END AS FMATERIALTYPE,\n" +
+                "    T.FREPLACEGROUP,\n" +
+                "    T.FMEMO1,\n" +
+                "    T8.VALUE AS ITEM_TYPE_VAL,\n" +
+                "    T7.VALUE AS F_WORKSTATION_VAL,\n" +
+                "    T.F_KD_STEP,\n" +
+                "    T.FMUSTQTY,\n" +
+                "    T.FSTDQTY,\n" +
+                "    T.FNUMERATOR,\n" +
+                "    T.FDENOMINATOR,\n" +
+                "    T.FBILLNO,\n" +
+                "    T.ID,\n" +
+                "    T5.VALUE AS UNIT_NAME,\n" +
+                "    T3.VALUE AS PRODUCT_STEP,\n" +
+                "    T.PRODUCT_STEP AS PRODUCT_STEP_VAL,\n" +
+                "    T.ITEM_UNIT,\n" +
+                "    T.ITEM_CODE,\n" +
+                "    T.ITEM_QTY,\n" +
+                "    T.POINT_LOCATION,\n" +
+                "    T2.ITEM_NAME,\n" +
+                "    T2.ITEM_SPEC,\n" +
+                "    T4.VALUE AS ITEM_GENRE,\n" +
+                "    T.UG_DETAIL_ID,\n" +
+                "    T6.VALUE AS UNIT_DESC,\n" +
+                "    COALESCE(T5.VALUE :: TEXT, '') AS T5VALUE,\n" +
+                "    T2.ID AS ITEM_ID,\n" +
+                "    T4.VALUE AS ITEM_UNIT_NAME\n" +
+                "FROM\n" +
+                "    T_PM_PROJECT_DETAIL T\n" +
+                "    LEFT JOIN T_PM_PROJECT_BASE T1 ON T.PROJECT_NO = T1.PROJECT_NO AND T.DATA_AUTH = T1.DATA_AUTH\n" +
+                "    LEFT JOIN T_CO_ITEM T2 ON T.ITEM_CODE = T2.ITEM_CODE AND T2.DATA_AUTH = T.DATA_AUTH\n" +
+                "    LEFT JOIN SY_DICT_VAL T3 ON T3.CODE = T.PRODUCT_STEP AND T3.DICT_CODE = 'PRODUCT_STEP'\n" +
+                "    LEFT JOIN SY_DICT_VAL T4 ON T4.CODE = T2.ITEM_GENRE AND T4.DICT_CODE = 'ITEM_GENRE'\n" +
+                "    LEFT JOIN SY_DICT_VAL T5 ON T5.DICT_CODE = 'CI_UNIT' AND T.ITEM_UNIT = T5.CODE \n" +
+                "    LEFT JOIN SY_DICT_VAL T7 ON T7.DICT_CODE = 'ITEM_STATION' AND T2.f_workstation = T7.CODE\n" +
+                "    LEFT JOIN SY_DICT_VAL T8 ON T8.DICT_CODE = 'ITEM_TYPE' AND T2.item_type = T8.CODE\n" +
+                "    LEFT JOIN SY_DICT_VAL T6 ON T6.DICT_CODE = 'CI_UNIT' AND T.item_unit = T6.CODE\n" +
+                "WHERE\n" +
+                "    1 = 1\n" +
+                "    AND T.PROJECT_NO = ?\n" +
+                "    AND T.DATA_AUTH = ?";
     }
 	
 

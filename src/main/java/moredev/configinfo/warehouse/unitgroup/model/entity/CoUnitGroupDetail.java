@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_计量单位详情表模型
- * @author ztf
- * 2024-02-25
+ * @author lcb
+ * 2025-06-06
  */
 @Table("T_CO_UNIT_GROUP_DETAIL")
 @DataVersion
@@ -102,6 +102,36 @@ public class CoUnitGroupDetail implements BaseDomain {
 	@Column(name = "DATA_VERSION", defaultValue = "0")
 	@JsonProperty("dataVersion")
 	private Long dataVersion;
+	/**
+	* 是否主单位
+	*/
+	@Column(name = "IS_BASE_UNIT")
+	@JsonProperty("isBaseUnit")
+	private String isBaseUnit;
+	/**
+	* 单位编码
+	*/
+	@Column(name = "UNIT_CODE")
+	@JsonProperty("unitCode")
+	private String unitCode;
+	/**
+	* 舍入模式
+	*/
+	@Column(name = "ROUND_MODE")
+	@JsonProperty("roundMode")
+	private String roundMode;
+	/**
+	* 保留小数位
+	*/
+	@Column(name = "DECIMAL_PLACES")
+	@JsonProperty("decimalPlaces")
+	private BigDecimal decimalPlaces;
+	/**
+	* 计量单位ID
+	*/
+	@Column(name = "UNIT_ID")
+	@JsonProperty("unitId")
+	private String unitId;
 
 	@Override
 	public String getId() {
@@ -227,6 +257,46 @@ public class CoUnitGroupDetail implements BaseDomain {
 
 	public void setDataVersion(Long dataVersion) {
 		this.dataVersion = dataVersion;
+	}
+
+	public String getIsBaseUnit() {
+		return this.isBaseUnit;
+	}
+
+	public void setIsBaseUnit(String isBaseUnit) {
+		this.isBaseUnit = isBaseUnit;
+	}
+
+	public String getUnitCode() {
+		return this.unitCode;
+	}
+
+	public void setUnitCode(String unitCode) {
+		this.unitCode = unitCode;
+	}
+
+	public String getRoundMode() {
+		return this.roundMode;
+	}
+
+	public void setRoundMode(String roundMode) {
+		this.roundMode = roundMode;
+	}
+
+	public BigDecimal getDecimalPlaces() {
+		return this.decimalPlaces;
+	}
+
+	public void setDecimalPlaces(BigDecimal decimalPlaces) {
+		this.decimalPlaces = decimalPlaces;
+	}
+
+	public String getUnitId() {
+		return this.unitId;
+	}
+
+	public void setUnitId(String unitId) {
+		this.unitId = unitId;
 	}
 
 

@@ -200,6 +200,41 @@ public class ProductWorkReportServiceImpl extends BaseServiceImpl implements IPr
 
 			}
 
+			// 连接器包装条码, group_type为8或9
+			if ("8".equals(group_type) || "9".equals(group_type)){
+				String okQtyLjq = map.get("okQty").toString();
+				String moId = map.get("moId").toString();
+
+				String sqlLjq = "SELECT mo.mo_number, bo.cb_item_code\n" +
+						"FROM t_pm_mo_base mo\n" +
+						"LEFT JOIN t_co_bom bo on bo.id = mo.model_code_id\n" +
+						"WHERE mo.id = ? LIMIT 1";
+				Map<String, Object> sqlMap = daoSupport.queryForMap(sqlLjq, new Object[]{moId});
+
+				String lastNumLjq = "001";
+				// String moNumberLjq = sqlMap.get("mo_number").toString();
+				String itemCodeLjq = sqlMap.get("cb_item_code") != null ? sqlMap.get("cb_item_code").toString() : "";
+				
+				if (!itemCodeLjq.isEmpty()) {
+					sqlLjq = "select pro_sn \n" +
+							"from t_wip_tracking t1 \n" +
+							"left join t_co_group t2 on t1.group_code = t2.group_code \n" +
+							"WHERE DATE(t1.create_time) = ?\n" +
+							"AND pro_sn like '%"+itemCodeLjq+"%' order by t1.create_time DESC limit 1;";
+					sqlMap = daoSupport.queryForMap(sqlLjq, new Object[]{LocalDate.now()});
+					if (sqlMap != null && !sqlMap.isEmpty()){
+						String lastProSnLjq = sqlMap.get("pro_sn").toString();
+						// 提取流水号，从“21000293 2025.11.10 252-20” 提取 “252”
+						lastNumLjq = lastProSnLjq.split(" ")[2].split("-")[0];
+						// 增加1
+						lastNumLjq = String.format("%03d", Integer.parseInt(lastNumLjq) + 1);
+					}
+					// 生产时间productDateStrLjq 取现在时间 格式化“yyyy.MM.dd”
+					String productDateStrLjq = new SimpleDateFormat("yyyy.MM.dd").format(new Date());
+					pro_sn = itemCodeLjq + " " + productDateStrLjq + " " + lastNumLjq + "-" + okQtyLjq;
+				}
+			}
+
 			transactionManager = ServiceFacade.getTransactionSupport().getTransactionManager();
 			transactionStatus = transactionManager.getTransaction();
 			trackingLot = JsonKit.fromJsonI18n(JsonKit.toJson(map), WipTrackingLot.class);

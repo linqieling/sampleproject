@@ -117,7 +117,7 @@ public class FAIservice {
      */
     public Object getFAITestItem(String proSn, String itemCodeId,
     		String moNumber, String detailFlag, String qcGroup,
-    		String dataId, String dataAuth) {
+    		String dataId, String dataAuth,String testType) {
         List<Map<String, Object>> itemList = new ArrayList<Map<String, Object>>();
         UserPrincipal userPrincipal = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal();
         //这里添加对组织机构进行校验
@@ -136,7 +136,12 @@ public class FAIservice {
 
             if (null == detailFlag) {
                 // 该产品sn是否存在其他未审核的检验单中
-                snExist = BussFAIInspection.checkTestFAIProSn(dataId, proSn, dataAuth);
+                if (null==testType){
+                    snExist = BussFAIInspection.checkTestFAIProSn(dataId, proSn, dataAuth);
+                }else {
+                    snExist = BussFAIInspection.checkTestFAIProSn1(dataId, proSn, dataAuth,testType);
+                }
+  
                 if (snExist > 0) {
                     return Result.fail(messageSource.getProText("该产品SN已存在其他未审核的检验单中", "default_module"));
                 }

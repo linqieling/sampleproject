@@ -53,7 +53,7 @@ public class GetPackagingStrategyTreeServiceImpl implements FuncService
 		sb.append(" WHERE EXISTS ( SELECT 1 FROM T_PACK_TACTICS_CONNECT_INFO T4  ");
 		sb.append(" 			 WHERE T.TACTICS_ID = T4.TACTICS_ID AND T4.SETTING_TYPE='2' AND T4.MODEL_CODE_ID = ? AND T4.DATA_AUTH = ? ");
 		sb.append(" ) ");
-
+        
 		// 2024/08/29 lj #39629 增加没有包装策略没有维护校验规则时，取包装默认的校验规则  
 		List<PackTacticsDetailVo> list = ServiceFacade.getDaoSupport().queryForBeanList(sb.toString(), new Object[] {modelCodeId,dataAuth}, PackTacticsDetailVo.class);
 		String ruleSql = "SELECT ID, RULE_NAME FROM \n" +

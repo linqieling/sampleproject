@@ -147,14 +147,28 @@ public class SyncBase {
     public static Date parseDate(String dateStr) {
         Date date = null;
         try {
+            // 格式1：带毫秒（原有格式）
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS");
-            // 解析字符串为Date对象
             date = sdf.parse(dateStr);
-        } catch (ParseException e) {
-            e.printStackTrace();
+        } catch (ParseException e1) {
+            // 格式1解析失败，尝试格式2：不带毫秒（你的入参格式）
+            try {
+                SimpleDateFormat sdf2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+                date = sdf2.parse(dateStr);
+            } catch (ParseException e2) {
+                // 可选：继续添加更多格式（如需，按同样方式嵌套即可，改动量极小）
+                // 例如：再尝试常规年月日时分秒格式
+                try {
+                    SimpleDateFormat sdf3 = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    date = sdf3.parse(dateStr);
+                } catch (ParseException e3) {
+                    // 所有格式都失败，保持date为null，打印最终异常
+                    e3.printStackTrace();
+                }
+            }
         }
         return date;
-    }
+    }  
 
     /**
      * 获取最新的bomid

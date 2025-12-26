@@ -49,7 +49,9 @@ import moredev.productionctrl.productioncontrol.repairmanage.model.vo.TrackingVo
 import moredev.productionctrl.productioncontrol.repairmanage.model.vo.WipKeypInfoVo;
 import moredev.productionctrl.technologymanagement.processflow.model.entity.CoTechnicsRouteControl;
 import moredev.productionctrl.technologymanagement.processflow.model.entity.CoTechnicsRouteGroup;
+import org.springframework.stereotype.Repository;
 
+@Repository  
 public abstract class RepairDaoImpl extends BaseDaoImpl<WipTracking> implements IRepairDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(RepairDaoImpl.class);

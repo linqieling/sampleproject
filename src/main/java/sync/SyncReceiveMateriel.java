@@ -78,8 +78,9 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
                 sbf.append("\"Limit\":10000,");
                 sbf.append("\"SubSystemId\":\"\"");
                 sbf.append(" }");
-                //调用接口
+                //调用接口  
                 lists = client.executeBillQuery(sbf.toString());
+               LOGGER.info("销售入库单信息"+lists);
                 listInfo.addAll(lists);
                 pageIdx++;
             }while (lists != null && lists.size() > 0);
@@ -126,6 +127,7 @@ public class SyncReceiveMateriel extends SyncBase implements Job {
             wmsReceiveDoc.setDocNo(docNo);
             wmsReceiveDoc.setDocType("DJ02");
             wmsReceiveDoc.setPlanReceiveDate(parseDate(String.valueOf(receiveDoc.get(4))));
+            LOGGER.info("计划时间"+parseDate(String.valueOf(receiveDoc.get(4))));
             wmsReceiveDoc.setIsUploadErp("N");
             wmsReceiveDoc.setDocSource("5");
             wmsReceiveDoc.setSupplierId(getOldId("T_CO_SUPPLIER","supplier_code",String.valueOf(receiveDoc.get(3))));

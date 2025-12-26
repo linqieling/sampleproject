@@ -203,7 +203,8 @@ public class SyncSalesDelivery extends SyncBase implements Job {
                 wmsOutstockItem.setOutstockDocId(docId);
                 wmsOutstockItem.setWhId(whId);
                 wmsOutstockItem.setItemCodeId(itemId);
-                wmsOutstockItem.setModelCodeId(getBomIdByCreateTime(itemId,""));
+                wmsOutstockItem.setModelCodeId(getBomId(itemId,""));
+                wmsOutstockItem.setItemCode(String.valueOf(objects.get(0)));
                 wmsOutstockItem.setDataVersion(new Long("0"));
                 itemSeq = itemSeq.add(BigDecimal.ONE);
                 if (forType == 1){
@@ -220,6 +221,16 @@ public class SyncSalesDelivery extends SyncBase implements Job {
             LOGGER.error("【销售发货通知单同步定时任务】：销售发货通知单同步失败，失败报错："+ printError(e));
             throw new JobExecutionException(e.getMessage());
         }
+    }
+
+
+    public String getBomId(String itemCodeId){
+        String sql = "SELECT ID FROM t_co_bom WHERE item_code_id = ? AND model_ver LIKE '%_Z%' ORDER BY erp_create_time desc LIMIT 1";
+        List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{itemCodeId});
+        if (null != list && list.size() > 0){
+            return list.get(0).get("id").toString();
+        }
+        return "";
     }
 
 }

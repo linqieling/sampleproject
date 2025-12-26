@@ -80,6 +80,13 @@ public class BussOutMateriel {
 
 	}
 
+	public static long checkOriginalDoc(String docNo, String dataAuth) {
+		DaoSupport daoSupport = ServiceFacade.getDaoSupport();
+		IWrapper<WmsOutstockItem> qWrapper = WrapperBuilder.create(WmsOutstockItem.class);
+		qWrapper.like(WmsOutstockItem::getOriginalDoc, docNo).eq(WmsOutstockItem::getDataAuth, dataAuth);
+		return daoSupport.count(qWrapper);
+
+	}
 	/**
 	 * @Description: 获取出库物料id
 	 * @param docNum   单号,
@@ -169,9 +176,10 @@ public class BussOutMateriel {
 	 * @date 2022-09-15 10:04:36
 	 */
 	public static void closeOutstockItem(String docNo, String dataAuth, String userId) {
+		// 2024/09/30 lj #39628 增加关结时间和关结人，增加修改条件STATUS != '3' 
 		DaoSupport daoSupport = ServiceFacade.getDaoSupport();
-		String updateSql = "UPDATE  T_WMS_OUTSTOCK_ITEM SET  STATUS = ?,EDIT_TIME= ? ,EDIT_USER = ?  WHERE DOC_NO=? AND DATA_AUTH=? ";
-		daoSupport.executeSQL(updateSql, new Object[] { "3", DateKit.currentTime(), userId, docNo, dataAuth });
+		String updateSql = "UPDATE  T_WMS_OUTSTOCK_ITEM SET  STATUS = ?,EDIT_TIME= ? ,EDIT_USER = ?, CLOSE_TIME= ?, CLOSE_USER = ?  WHERE DOC_NO=? AND DATA_AUTH=? AND STATUS != '3'";
+		daoSupport.executeSQL(updateSql, new Object[] { "3", DateKit.currentTime(), userId, DateKit.currentTime(), userId, docNo, dataAuth });
 	}
 
 	public static String light(String dataAuth, String docNo, String whCode, String storageSn, String sn, String mark,

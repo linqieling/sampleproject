@@ -1,18 +1,19 @@
 package moredev.mesinfo.productionplan.productiontasks.model.entity;
 
-import java.io.Serializable;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.BussVirtualTable;
+import com.more.fw.api.orm.annotation.DataVersion;
 
 import com.more.fw.api.orm.annotation.BussVirtualColumn;
 
 /**
-* 描述：数据字典生产阶别虚拟表模型
-* @author wzy
-* 2023-02-27
-*/
+ * 描述：数据字典生产阶别虚拟表模型
+ * @author lj
+ * 2024-10-08
+ */
 @BussVirtualTable
-public class ViemDictProductStep   {
+@DataVersion
+public class ViemDictProductStep {
 
 	/**
 	* MKEY

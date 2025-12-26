@@ -47,7 +47,7 @@ public class WriteBackSalesDelivery extends SyncBase implements Job {
         }else {
             sql = "\tSELECT t1.doc_no FROM t_wms_outstock_doc t1\n" +
                     "\tLEFT JOIN t_wms_outstock_item t2 on t1.id = t2.outstock_doc_id\n" +
-                    "\tWHERE t1.doc_status = '3' AND t1.doc_type = 'DJ12' AND t2.erp_return_status is null\n" +
+                    "\tWHERE t1.doc_status = '3' AND t1.doc_type = 'DJ12' AND t2.erp_return_status is null AND t1.close_time > '2025-12-24'\n" +
                     "\tGROUP BY t1.doc_no";
             List<Map<String, Object>> list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{});
             for (Map<String, Object> map : list) {

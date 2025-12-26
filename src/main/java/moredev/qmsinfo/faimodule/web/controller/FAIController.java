@@ -74,9 +74,10 @@ public class FAIController {
                                  @RequestParam(name = "detailFlag", required = false) String detailFlag,
                                  @RequestParam(name = "qcGroup", required = true) String qcGroup,
                                  @RequestParam(name = "dataId", required = true) String dataId,
-                                 @RequestParam(name = "dataAuth", required = false) String dataAuth
+                                 @RequestParam(name = "dataAuth", required = false) String dataAuth,
+                                 @RequestParam(name = "testType", required = false) String testType
                                  ) {
-        return fAIservice.getFAITestItem(proSn, itemCodeId, moNumber, detailFlag, qcGroup, dataId, dataAuth);
+        return fAIservice.getFAITestItem(proSn, itemCodeId, moNumber, detailFlag, qcGroup, dataId, dataAuth,testType);
     }
     
     

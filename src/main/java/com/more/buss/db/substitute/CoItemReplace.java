@@ -4,14 +4,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.more.fw.api.orm.annotation.Table;
 import com.more.fw.api.orm.annotation.DataVersion;
 
+import java.math.BigDecimal;
 import com.more.fw.api.buss.orm.model.BaseDomain;
 import java.util.Date;
 import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：PM_替代物料信息模型
- * @author lql
- * 2025-09-19
+ * @author diguang.li
+ * 2025-12-25
  */
 @Table("T_CO_ITEM_REPLACE")
 @DataVersion
@@ -143,6 +144,30 @@ public class CoItemReplace implements BaseDomain {
 	@Column(name = "ERP_FNUMBER")
 	@JsonProperty("erpFnumber")
 	private String erpFnumber;
+	/**
+	* 主料分子
+	*/
+	@Column(name = "MAIN_NUM")
+	@JsonProperty("mainNum")
+	private BigDecimal mainNum;
+	/**
+	* 替代料分子
+	*/
+	@Column(name = "SUB_NUM")
+	@JsonProperty("subNum")
+	private BigDecimal subNum;
+	/**
+	* 开始时间
+	*/
+	@Column(name = "START_DATE")
+	@JsonProperty("startDate")
+	private Date startDate;
+	/**
+	* 结束时间
+	*/
+	@Column(name = "END_DATE")
+	@JsonProperty("endDate")
+	private Date endDate;
 
 	@Override
 	public String getId() {
@@ -324,6 +349,38 @@ public class CoItemReplace implements BaseDomain {
 
 	public void setErpFnumber(String erpFnumber) {
 		this.erpFnumber = erpFnumber;
+	}
+
+	public BigDecimal getMainNum() {
+		return this.mainNum;
+	}
+
+	public void setMainNum(BigDecimal mainNum) {
+		this.mainNum = mainNum;
+	}
+
+	public BigDecimal getSubNum() {
+		return this.subNum;
+	}
+
+	public void setSubNum(BigDecimal subNum) {
+		this.subNum = subNum;
+	}
+
+	public Date getStartDate() {
+		return this.startDate;
+	}
+
+	public void setStartDate(Date startDate) {
+		this.startDate = startDate;
+	}
+
+	public Date getEndDate() {
+		return this.endDate;
+	}
+
+	public void setEndDate(Date endDate) {
+		this.endDate = endDate;
 	}
 
 

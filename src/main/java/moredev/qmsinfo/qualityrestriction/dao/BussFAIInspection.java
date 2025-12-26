@@ -287,6 +287,21 @@ public class BussFAIInspection {
         int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{dataId, proSn, dataAuth});
         return count;
     }
+    public static int checkTestFAIProSn1(String dataId, String proSn, String dataAuth,String testType) {
+        String sql = " SELECT count(1)\r\n" +
+                "  FROM T_QM_FAI_SN_INFO T\r\n" +
+                "  LEFT JOIN T_QM_FAI_DOC_INFO T1\r\n" +
+                "    ON T1.ID = T.DOC_ID\r\n" +
+                " WHERE 1 = 1\r\n" +
+                "   AND T.DOC_ID <> ?\r\n" +
+                "   AND T.PRO_SN = ?\r\n" +
+                "   AND T.DATA_AUTH = ?\r\n" +
+                "   AND T1.TEST_TYPE = ?\r\n" +
+                "   AND T1.DOC_STATUS <> '4' ";  
+
+        int count = ServiceFacade.getDaoSupport().queryForInt(sql, new Object[]{dataId, proSn, dataAuth,testType});
+        return count;
+    }
 
     /**
      * @Description: 产品sn信息是否已经维修

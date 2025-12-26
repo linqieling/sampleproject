@@ -14,8 +14,12 @@ import moredev.mesinfo.productionplan.productiontasks.model.entity.PmMoBase;
 import moredev.productionctrl.packagemanage.productworkreport.dao.ProductWorkReportDaoImpl;
 import moredev.productionctrl.packagemanage.productworkreport.model.entity.WipTrackingLot;
 import moredev.productionctrl.productioncontrol.productinput.model.form.ProductInputForm;
+import moredev.productionctrl.productioncontrol.repairmanage.dao.IRepairDao;
+import moredev.productionctrl.productioncontrol.repairmanage.model.entity.WipKeypScarpRecord;
 import moredev.productionctrl.productioncontrol.repairmanage.model.entity.WipTracking;
 import moredev.productionctrl.productioncontrol.repairmanage.model.vo.RepairHttpVo;
+import moredev.productionctrl.productioncontrol.repairmanage.model.vo.WipKeypInfoVo;
+import moredev.productionctrl.productioncontrol.repairmanage.service.IRepairService;
 import moredev.productionctrl.productioncontrol.repairmanage.service.RepairServiceImpl;
 import moredev.suhclass.gatherinfo.model.entity.SuhNetworkInfo;
 import moredev.suhclass.productclass.model.entity.ScElectricalMeasurementPrint;
@@ -23,6 +27,7 @@ import moredev.suhpack.SaveElectricalMeasurementImpl;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import sync.SyncBase;
 
@@ -33,10 +38,7 @@ import java.io.PrintWriter;
 import java.math.BigDecimal;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -52,6 +54,10 @@ public class DetectionBuss {
     private static DaoSupport daoSupport = ServiceFacade.getDaoSupport();
     private static final Logger LOGGER = LoggerFactory.getLogger(DetectionBuss.class);
     SaveElectricalMeasurementImpl measurement = new SaveElectricalMeasurementImpl();
+    @Autowired
+    private IRepairService repairServiceImpl;
+    @Autowired
+    IRepairDao repairDaoImpl;
 
 
     /**
@@ -396,7 +402,7 @@ public class DetectionBuss {
                 transactionManager.rollback(status);
                 return resMap;
             }
-            RepairServiceImpl repairService = new RepairServiceImpl();
+
             //报废数等于批次码数量直接报废不拆分
             if (scrapNum == proQty.intValue()){
                 RepairHttpVo httpVo = new RepairHttpVo();
@@ -408,7 +414,10 @@ public class DetectionBuss {
                 httpVo.setWorkStationSn(wipTracking.getWorkStationsn());
                 httpVo.setScarpType("1");
                 httpVo.setScarpReason("");
-                JSONObject resObj = (JSONObject) repairService.saveScrapInfo(httpVo);
+                List<WipKeypScarpRecord> list1=new ArrayList<>();
+                httpVo.setScarpRecords(list1);
+              //  JSONObject resObj = (JSONObject) repairServiceImpl.saveScrapInfo(httpVo);
+                 repairServiceImpl.saveScrapInfo(httpVo);  
             }
             //报废数量大于0，拆分报废标签报废
             else if(scrapNum > 0 && scrapNum < proQty.intValue()){

@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：标签模板信息模型
- * @author ljl
- * 2025-12-12
+ * @author diguang.li
+ * 2025-12-24
  */
 @Table("T_CO_LABEL_TEMPLATE")
 @DataVersion
@@ -264,6 +264,12 @@ public class LabelTemplate implements BaseDomain {
 	@Column(name = "IS_YUANFENG", defaultValue = "2")
 	@JsonProperty("isYuanfeng")
 	private String isYuanfeng;
+	/**
+	* 责任角色
+	*/
+	@Column(name = "ROLE")
+	@JsonProperty("role")
+	private String role;
 
 	@Override
 	public String getId() {
@@ -605,6 +611,14 @@ public class LabelTemplate implements BaseDomain {
 
 	public void setIsYuanfeng(String isYuanfeng) {
 		this.isYuanfeng = isYuanfeng;
+	}
+
+	public String getRole() {
+		return this.role;
+	}
+
+	public void setRole(String role) {
+		this.role = role;
 	}
 
 

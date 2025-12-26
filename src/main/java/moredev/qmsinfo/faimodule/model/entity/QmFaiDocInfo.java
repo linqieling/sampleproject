@@ -11,8 +11,8 @@ import com.more.fw.api.orm.annotation.Column;
 
 /**
  * 描述：首件检验单信息模型
- * @author lj
- * 2025-03-20
+ * @author ly
+ * 2025-12-24
  */
 @Table("T_QM_FAI_DOC_INFO")
 @DataVersion
@@ -24,12 +24,6 @@ public class QmFaiDocInfo implements BaseDomain {
 	@Column(name = "ID", pk = true)
 	@JsonProperty("id")
 	private String id;
-	/**
-	* 审核时间
-	*/
-	@Column(name = "CHECK_TIME")
-	@JsonProperty("checkTime")
-	private Date checkTime;
 	/**
 	* 部门
 	*/
@@ -66,6 +60,12 @@ public class QmFaiDocInfo implements BaseDomain {
 	@Column(name = "DATA_AUTH")
 	@JsonProperty("dataAuth")
 	private String dataAuth;
+	/**
+	* 审核时间
+	*/
+	@Column(name = "CHECK_TIME")
+	@JsonProperty("checkTime")
+	private Date checkTime;
 	/**
 	* 审核人
 	*/
@@ -133,7 +133,7 @@ public class QmFaiDocInfo implements BaseDomain {
 	@JsonProperty("qcGroup")
 	private String qcGroup;
 	/**
-	* 已抽数量
+	* 抽检数量
 	*/
 	@Column(name = "QC_QTY")
 	@JsonProperty("qcQty")
@@ -282,6 +282,12 @@ public class QmFaiDocInfo implements BaseDomain {
 	@Column(name = "AREA_SN")
 	@JsonProperty("areaSn")
 	private String areaSn;
+	/**
+	* 检验类型
+	*/
+	@Column(name = "TEST_TYPE")
+	@JsonProperty("testType")
+	private String testType;
 
 	@Override
 	public String getId() {
@@ -291,14 +297,6 @@ public class QmFaiDocInfo implements BaseDomain {
 	@Override
 	public void setId(String id) {
 		this.id = id;
-	}
-
-	public Date getCheckTime() {
-		return this.checkTime;
-	}
-
-	public void setCheckTime(Date checkTime) {
-		this.checkTime = checkTime;
 	}
 
 	@Override
@@ -359,6 +357,14 @@ public class QmFaiDocInfo implements BaseDomain {
 	@Override
 	public void setDataAuth(String dataAuth) {
 		this.dataAuth = dataAuth;
+	}
+
+	public Date getCheckTime() {
+		return this.checkTime;
+	}
+
+	public void setCheckTime(Date checkTime) {
+		this.checkTime = checkTime;
 	}
 
 	public String getCheckUser() {
@@ -647,6 +653,14 @@ public class QmFaiDocInfo implements BaseDomain {
 
 	public void setAreaSn(String areaSn) {
 		this.areaSn = areaSn;
+	}
+
+	public String getTestType() {
+		return this.testType;
+	}
+
+	public void setTestType(String testType) {
+		this.testType = testType;
 	}
 
 

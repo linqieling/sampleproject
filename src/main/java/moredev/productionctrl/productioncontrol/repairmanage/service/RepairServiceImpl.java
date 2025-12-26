@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,7 +63,7 @@ import moredev.productionctrl.technologymanagement.processflow.model.entity.CoTe
 public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements IRepairService {
 	private static final Logger logger = LoggerFactory.getLogger(CommonMethod.class);
 	@Autowired
-	private IRepairDao repairDaoImpl;
+	IRepairDao repairDaoImpl;
 
 	@Autowired
 	FixtureInfoDao fixtureInfoDaoImpl;
@@ -135,7 +136,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 
 	@Override
 	public Object getErrorDesc(RepairHttpVo httpVo) {
-		// TODO Auto-generated method stub 
+		// TODO Auto-generated method stub
 		String dataAuth = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getDataAuth();
 		logger.info("httpVo.getErrorCode()=>" + httpVo.getErrorCode() + ",dataAuth=>" + dataAuth);
 
@@ -423,10 +424,12 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 		String userId = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getUserId();
 		String deptId = HttpRequestContextHolder.getHttpRequestContext().getUserPrincipal().getDeptId();
 		List<ErrorInfoVo> infoVos = null;
+
 		try {
-			logger.info("保存报废/拆解信息，参数：{}", httpVo.getProSn());
-			logger.info("查询产品维修信息，参数：{}", dataAuth);
+			logger.info("检查参数状态 - repairDaoImpl: {}, httpVo: {}, proSn: {}, dataAuth: {}",
+					repairDaoImpl, httpVo, httpVo != null ? httpVo.getProSn() : "null", dataAuth);
 			WipTracking tracking = repairDaoImpl.getTrackIngInfo(httpVo.getProSn(), dataAuth);
+
 			if (null == tracking) {
 				throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(),
 						ServiceFacade.getMessageSource().getProText("当前SN信息不存在", "default_module"));
@@ -437,8 +440,10 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 						ServiceFacade.getMessageSource().getProText("报废数量不能大于产品当前可报废数量", "default_module")
 								+ tracking.getScrapQty().add(httpVo.getScarpNum()).subtract(tracking.getProQty()));
 			}
+
 			repairDaoImpl.delProductScarpRecord(httpVo.getProSn(), httpVo.getMoNumber(), httpVo.getWorkStationId(),
 					dataAuth);
+
 
 			// 获取工单报废数量
 			PmProjectBase projectBase = repairDaoImpl.getScrapQty(httpVo.getMoNumber(), dataAuth);
@@ -481,7 +486,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 			// 修改产品维修信息表维修结果
 			repairDaoImpl.editErrorFlag(httpVo.getProSn(), "3", userId, DateKit.currentTime(), dataAuth);
 			infoVos = repairDaoImpl.getErrorInfo(httpVo.getProSn(), dataAuth);
-			
+
 		} catch (Exception e) {
 			// TODO: handle exception
 			logger.error("保存报废/拆解失败", e);
@@ -491,6 +496,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 		Map<String, Object> resMap = new HashMap<String, Object>();
 		resMap.put("infoVos", infoVos);
 		resMap.put("msg", ServiceFacade.getMessageSource().getProText("保存报废/拆解成功", "default_module"));
+		logger.info("执行结果"+resMap.toString());
 		return Result.success(resMap);
 	}
 
@@ -1110,7 +1116,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 //				} else {
 //					repairDaoImpl.editMidGroupScrapQty(scarpInfo.getMoNumber(), trackingVo.getParentSn(),
 //							trackingVo.getGroupId(), scarpRecord.getScarpNum(), scarpInfo.getDataAuth(), userId);
-//					
+//
 //				}
 				// 修改T_MID_GROUP_STATISTIC 的报废数量
 				repairDaoImpl.editGroupStatisticScarpQty(scarpRecord.getMoNumber(), trackingVo.getGroupId(),
@@ -1122,7 +1128,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 			logger.error("维修管理审核异常", ex);
 			throw new ExtApiException(ResponseCode.BAD_REQUEST.getCode(),
 					ServiceFacade.getMessageSource().getProText("审核失败", "make_center"));
-			
+
 		}
 		return Result.success(ServiceFacade.getMessageSource().getProText("审核成功", "default_module"));
 	}
@@ -1165,7 +1171,7 @@ public class RepairServiceImpl extends BaseServiceImpl<WipTracking> implements I
 		} else {
 			// 检验SN
 			String res = fixtureInfoDaoImpl.checkSnByProcedure(dataAuth, keypSnReplace, RuleId);
-			if ("OK".equals(res)) { 
+			if ("OK".equals(res)) {
 				return Result.success("OK", res);
 			} else {
 				return Result.fail(ServiceFacade.getMessageSource().getProText("该替换组件SN不符合物料个体规则", "default_module"));
