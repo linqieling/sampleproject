@@ -20,3 +20,6 @@ lib/
 .mc/tmp/
 src/main/resources/*.tmp
 src/main/resources/application-dev.yml
+.mc/.tmp/.download/lib-sys.zip
+.mc/.tmp/
+lib/
