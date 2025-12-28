@@ -15,6 +15,7 @@ import sync.WriteBackPurchaseWarehousing;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  *
@@ -39,7 +40,7 @@ public class WriteBackOtherOutbound extends SyncBase implements Job {
     public void execute(ExecutionWorkContext context) throws JobExecutionException {
         // TODO
         LOGGER.info("【其他出库单回写定时任务】：回写其他出库单开始-------------》start");
-        getOtherOutbound("");
+        getOtherOutbound("CKSQD003554");
         LOGGER.info("【其他出库单回写定时任务】：回写其他出库单结束-------------》end");
     }
 
@@ -53,7 +54,7 @@ public class WriteBackOtherOutbound extends SyncBase implements Job {
         if (StringUtils.isNotBlank(docNo)){
             sql = "\tSELECT t1.doc_no FROM t_wms_outstock_doc t1\n" +
                     "\tLEFT JOIN t_wms_outstock_item t2 on t1.id = t2.outstock_doc_id\n" +
-                    "\tWHERE t1.doc_status = '3' AND t1.doc_type = 'DJ14' AND t2.erp_return_status is null AND t1.doc_no = ? \n" +
+                    "\tWHERE t1.doc_status = '3' AND t1.doc_type = 'DJ14' AND t2.erp_return_status != 1 AND t1.doc_no = ? \n" +
                     "\tGROUP BY t1.doc_no";
             list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{docNo});
         }else {
@@ -63,12 +64,15 @@ public class WriteBackOtherOutbound extends SyncBase implements Job {
                     "\tGROUP BY t1.doc_no";
             list = ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{});
         }
-        saveOtherOutboundToErp(list);
+        for (Map<String, Object> map : list) {
+            saveOtherOutboundToErp(map.get("DOC_NO").toString());
+        }
+
     }
 
     /**
      * 更具入库单号获取需要回传给erp的信息
-     * @param docNo
+     * @param docNo 
      * @return
      */
     public List<Map<String, Object>> getUploadInfo(String docNo){
@@ -81,12 +85,24 @@ public class WriteBackOtherOutbound extends SyncBase implements Job {
         return ServiceFacade.getDaoSupport().queryForMapList(sql, new Object[]{docNo});
     }
 
+
     /**
-     * 拼接传输erp的json
+     * 保存其他出库单到erp
      * @param list
-     * @return
      */
-    public String getJson(List<Map<String, Object>> list){
+    public void saveOtherOutboundToErp(String docNo) throws JobExecutionException {
+
+//        String docNo = String.valueOf(map.get("doc_no"));
+        List<Map<String, Object>> list = getUploadInfo(docNo);
+        String fromId = "STK_OutStockApply";
+        String keys = "FID,FEntity_FEntryID,FMaterialId.FNumber,FMaterialName";
+        String filter = "FBillNo = '"+ docNo +"'";
+        List<Map<String, Object>> erpList = getErpInfo(client, fromId, keys, filter);
+
+        if (erpList.isEmpty()) { throw new JobExecutionException("查询ERP信息失败！请检查。"); }
+
+        String fId = erpList.get(0).get("FID").toString();
+
         String json = "{\n" +
                 "    \"NeedUpDateFields\": [],\n" +
                 "    \"NeedReturnFields\": [],\n" +
@@ -103,107 +119,56 @@ public class WriteBackOtherOutbound extends SyncBase implements Job {
                 "    \"IsControlPrecision\": \"false\",\n" +
                 "    \"ValidateRepeatJson\": \"false\",\n" +
                 "    \"Model\": {\n" +
-                "        \"FID\": 0,\n" +
-                "        \"FBillNo\": \""+list.get(0).get("DOC_NO")+"\",\n" +
-                "        \"FBillTypeID\": {\n" +
-                "            \"FNUMBER\": \"QTCKD06_SYS\"\n" +
-                "        },\n" +
-                "        \"FStockOrgId\": {\n" +
-                "            \"FNumber\": \"100\"\n" +
-                "        },\n" +
-                "        \"FPickOrgId\": {\n" +
-                "            \"FNumber\": \"100\"\n" +
-                "        },\n" +
-                "        \"FStockDirect\": \"GENERAL\",\n" +
-                "        \"FDate\": \""+getCurrDateStr()+"\",\n" +
-                "        \"FDeptId\": {\n" +
-                "            \"FNumber\": \"22\"\n" +
-                "        },\n" +
-                "        \"FBizType\": \"0\",\n" +
-                "        \"FOwnerTypeIdHead\": \"BD_OwnerOrg\",\n" +
-                "        \"FOwnerIdHead\": {\n" +
-                "            \"FNumber\": \"100\"\n" +
-                "        },\n" +
-                "        \"FBaseCurrId\": {\n" +
-                "            \"FNumber\": \"PRE001\"\n" +
-                "        },\n" +
-                "        \"F_PJTS_Assistant_qtr\": {\n" +
-                "            \"FNumber\": \"14\"\n" +
-                "        },\n" +
-                "        \"FEntity\": [" ;
+                "        \"FID\": \""+fId+"\",\n" +
+                "        \"FEntity\": [";
         int index = 0;
         for (Map<String, Object> map : list) {
-            json+=  "{\n" +
-                    "                \"FMaterialId\": {\n" +
-                    "                    \"FNumber\": \""+map.get("ITEM_CODE")+"\"\n" +
-                    "                },\n" +
-                    "                \"FUnitID\": {\n" +
-                    "                    \"FNumber\": \""+map.get("UNIT")+"\"\n" +
-                    "                },\n" +
-                    "                \"FQty\": "+map.get("HANDOVER_QTY")+",\n" +
-                    "                \"FBaseUnitId\": {\n" +
-                    "                    \"FNumber\": \""+map.get("UNIT")+"\"\n" +
-                    "                },\n" +
-                    "                \"FStockId\": {\n" +
-                    "                    \"FNumber\": \""+map.get("AREA_SN")+"\"\n" +
-                    "                },\n" +
-                    "                \"FSrcBillTypeId\": \"\",\n" +
-                    "                \"FOwnerTypeId\": \"BD_OwnerOrg\",\n" +
-                    "                \"FSrcBillNo\": \"\",\n" +
-                    "                \"FOwnerId\": {\n" +
-                    "                    \"FNumber\": \"100\"\n" +
-                    "                },\n" +
-                    "                \"FStockStatusId\": {\n" +
-                    "                    \"FNumber\": \"KCZT01_SYS\"\n" +
-                    "                },\n" +
-                    "                \"FKeeperTypeId\": \"BD_KeeperOrg\",\n" +
-                    "                \"FDistribution\": false,\n" +
-                    "                \"FKeeperId\": {\n" +
-                    "                    \"FNumber\": \"100\"\n" +
-                    "                },\n" +
-                    "                \"FExtAuxUnitQty\": 0.0,\n" +
-                    "                \"F_LXVA_Amount_re5\": 0.0\n" +
+            String receiveNum = String.valueOf(map.get("RECEIVE_NUM"));
+            if (StringUtils.isBlank(receiveNum)) continue;
+            String itemCode = String.valueOf(map.get("ITEM_CODE"));
+            //用物料编码找出对应的erp信息
+            List<Map<String, Object>> erpMap = erpList.stream()
+                    .filter(fMap -> itemCode.equals(fMap.get("FMaterialId.FNumber")))
+                    .collect(Collectors.toList());
+            String fEntryID = String.valueOf(erpMap.get(0).get("FEntity_FEntryID"));
+            json += "            {\n" +
+                    "                \"FEntryID\": \""+fEntryID+"\",\n" +
+                    "                \"FQty\": "+receiveNum+"\n" +
                     "            }";
-            if (index < list.size()-1) json += ",";
+            if (index < list.size() -1) json+= ",";
             index++;
         }
         json += "        ]\n" +
                 "    }\n" +
                 "}";
-        return json;
-    }
 
-    /**
-     * 保存其他出库单到erp
-     * @param list
-     */
-    public void saveOtherOutboundToErp(List<Map<String, Object>> list) throws JobExecutionException {
-        for (Map<String, Object> map : list) {
-            String docNo = String.valueOf(map.get("doc_no"));
-            List<Map<String, Object>> uploadList = getUploadInfo(docNo);
-            //请求参数，要求为json字符串
-            String jsonData = getJson(uploadList);
-            LOGGER.info("【其他出库单回写】 json字符传------------>"+jsonData);
-            try {
-                //业务对象标识
-                String formId = "STK_MisDelivery";
-                //调用接口
-                String resultJson = client.save(formId, jsonData);
-                //用于记录结果
-                Gson gson = new Gson();
-                //对返回结果进行解析和校验
-                RepoRet repoRet = gson.fromJson(resultJson, RepoRet.class);
-                if (repoRet.getResult().getResponseStatus().isIsSuccess()) {
-                    updateStatus(docNo,"1","回写成功！");
-                    LOGGER.info("【其他出库单回写】 回写erp成功：---------》"+gson.toJson(repoRet.getResult()));
-                } else {
-                    updateStatus(docNo,null,gson.toJson(repoRet.getResult().getResponseStatus()));
-                    LOGGER.info("【其他出库单回写】 回写erp失败：---------》"+gson.toJson(repoRet.getResult().getResponseStatus()));
-                }
-            } catch (Exception e) {
-                LOGGER.error("【其他出库单回写】 回写erp异常！---------》"+e.getMessage());
-                throw new JobExecutionException(e.getMessage());
+        LOGGER.info("【回写其他出库通知单】 回写数量 json -------》"+json);
+        //调用接口
+        String resultJson;
+        try {
+            resultJson = client.save(fromId,json);
+        } catch (Exception e) {
+            throw new JobExecutionException(e.getMessage());
+        }
+
+        //用于记录结果
+        Gson gson = new Gson();
+        String msg = "";
+        //对返回结果进行解析和校验
+        RepoRet repoRet = gson.fromJson(resultJson, RepoRet.class);
+        if (repoRet.getResult().getResponseStatus().isIsSuccess()) {
+            msg = gson.toJson(repoRet.getResult());
+            LOGGER.info("【回写其他出库通知单】 修改数量成功！接口返回结果: %s%n", msg);
+            if (pushErpOrder(client,docNo,"OutStockApply-MisDelivery",fromId) == 1){
+                updateStatus(docNo,"1","回写成功！");
+            }else {
+                updateStatus(docNo,"","修改数量成功，下推失败！");
             }
+        } else {
+            msg = gson.toJson(repoRet.getResult().getResponseStatus());
+            LOGGER.info("【回写其他出库通知单】 修改数量失败！接口返回结果: " + msg);
+            updateStatus(docNo,"",msg);
+            throw new JobExecutionException("【回写其他出库通知单】 修改数量失败！接口返回结果: " + gson.toJson(repoRet.getResult().getResponseStatus()));
         }
     }
 

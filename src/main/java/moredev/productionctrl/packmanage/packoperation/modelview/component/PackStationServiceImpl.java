@@ -1017,7 +1017,24 @@ public class PackStationServiceImpl implements FuncService
                   }
             	  //获取成功后，给BoxSn赋值
                   operaBoxSn=outList[0];//可用箱
-                  //若可用容器为空，则提示输入全层级容器SN/若可用容器不为空，则提示输入其下的所有层级的容器SN
+
+				  if (StringUtils.isBlank(operaBoxSn)) {
+					  String sql = "SELECT container_sn FROM t_pack_container_info " +
+							  "WHERE capacity > pack_qty " +
+							  "AND mo_number = ? " +
+							  "AND container_flag = '0' " +
+							  "AND data_auth = ? " +
+							  "ORDER BY pack_level ASC, container_sn ASC " +
+							  "LIMIT 1";
+					  List<Map<String, Object>> list = ServiceFacade.getDaoSupport()
+							  .queryForMapList(sql, new Object[]{moNumber, dataAuth});
+					  if (list != null && !list.isEmpty()) {
+						  operaBoxSn = list.get(0).get("CONTAINER_SN").toString();
+					  }
+				  }
+
+
+				  //若可用容器为空，则提示输入全层级容器SN/若可用容器不为空，则提示输入其下的所有层级的容器SN
                   //获取层级（若层级为 1，则默认为最小包装层级；不进行新增容器操作）
                   String doHand = outList[4];//是否需要手动创建容器SN（0：否 1：是）
                   String lvobj = outList[1];//可用容器的层级
