@@ -1,0 +1,22 @@
+## 这里存放的无需提交的文件 ##
+com.more.SampleprojectApplication
+
+.settings/*
+extlib/*
+lib/*
+logs/*
+target/*
+work/*
+.mc/*
+target/
+logs/
+.mc/
+.idea/
+.metadata
+
+src/main/resources/
+lib/
+.mc/tmp/.download/lib-sys.zip
+.mc/tmp/
+src/main/resources/*.tmp
+src/main/resources/application-dev.yml
